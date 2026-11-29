@@ -39,7 +39,7 @@ class ResourceIntegrityTest {
             "config/slider_hover", "config/field", "config/field_active", "config/field_hover",
             "config/page_slider", "config/page_slider_hover",
             "config/curseforge", "config/modrinth", "config/menu_title", "config/menu_config", "config/delete", "config/delete_hover",
-            "config/control_button", "config/control_button_hover", "config/modal", "config/drop", "config/error");
+            "config/control_button", "config/control_button_hover", "config/modal", "config/drop", "config/error", "config/toast");
 
     private static final List<String> SPACE_TEXTURES = List.of(
             "blue_giant", "orange_dwarf", "quasi_star",

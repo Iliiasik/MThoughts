@@ -7,12 +7,13 @@ final class Reveal implements DoubleSupplier {
     static final float DURATION_MS = 250.0f;
 
     private static final float REFERENCE_HEIGHT = 120.0f;
-    private static final float MAX_STRETCH = 3.0f;
+    private static final float MAX_STRETCH = 2.0f;
     private static final float NANOS_PER_MS = 1_000_000.0f;
 
     private final BooleanSupplier target;
     private float duration;
     private float value;
+    private boolean gentle;
     private long last = System.nanoTime();
 
     Reveal(BooleanSupplier target) {
@@ -26,12 +27,18 @@ final class Reveal implements DoubleSupplier {
     }
 
     void fitHeight(int height) {
-        duration = DURATION_MS * Math.max(1.0f, Math.min(MAX_STRETCH, (float) Math.sqrt(height / REFERENCE_HEIGHT)));
+        duration = DURATION_MS * Math.max(1.0f, Math.min(MAX_STRETCH, (float) Math.cbrt(height / REFERENCE_HEIGHT)));
+        gentle = true;
     }
 
     static float ease(float t) {
         float clamped = Math.max(0.0f, Math.min(1.0f, t));
         return clamped * clamped * (3.0f - 2.0f * clamped);
+    }
+
+    static float smoother(float t) {
+        float clamped = Math.max(0.0f, Math.min(1.0f, t));
+        return clamped * clamped * clamped * (clamped * (clamped * 6.0f - 15.0f) + 10.0f);
     }
 
     static float easeInOut(float t) {
@@ -45,6 +52,6 @@ final class Reveal implements DoubleSupplier {
         float step = (now - last) / NANOS_PER_MS / duration;
         last = now;
         value = target.getAsBoolean() ? Math.min(1.0f, value + step) : Math.max(0.0f, value - step);
-        return ease(value);
+        return gentle ? smoother(value) : ease(value);
     }
 }

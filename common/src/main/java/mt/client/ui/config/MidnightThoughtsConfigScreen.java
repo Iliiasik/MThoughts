@@ -799,12 +799,12 @@ public class MidnightThoughtsConfigScreen extends Screen {
         float alpha = elapsed < TOAST_IN_MS ? elapsed / TOAST_IN_MS
                 : Math.min(1.0f, 1.0f - (elapsed - TOAST_IN_MS - TOAST_HOLD_MS) / TOAST_OUT_MS);
         if (openTab != null) {
-            note(graphics, toastFit, toast, ConfigStyle.MODAL, MARGIN + BUTTON_WIDTH + GRID_GAP,
+            note(graphics, toastFit, toast, ConfigStyle.TOAST, MARGIN + BUTTON_WIDTH + GRID_GAP,
                     saveX(openTab) - BUTTON_GAP - BUTTON_WIDTH - GRID_GAP, alpha);
         } else if (current.main != null) {
             MainLayout layout = current.main;
             int to = layout.configScale() > 0 ? Math.round(layout.configX()) - GRID_GAP : width - MARGIN;
-            note(graphics, toastFit, toast, ConfigStyle.MODAL, layout.bottomRight() + GRID_GAP, to, alpha);
+            note(graphics, toastFit, toast, ConfigStyle.TOAST, layout.bottomRight() + GRID_GAP, to, alpha);
         }
     }
 
