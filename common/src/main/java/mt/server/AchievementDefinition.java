@@ -1,9 +1,11 @@
 package mt.server;
 
+import mt.common.LocalizedText;
+
 public class AchievementDefinition {
     public String id;
-    public String name;
-    public String tooltip;
+    public LocalizedText name;
+    public LocalizedText tooltip;
     public Conditions conditions;
 
     public static class Conditions {

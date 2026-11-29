@@ -1,0 +1,232 @@
+package mt.client.ui.config;
+
+import mt.MTConstants;
+import mt.client.render.NightmareField;
+import mt.client.render.OverlayRect;
+import mt.client.render.SleepOverlayRenderer;
+import mt.client.render.SpaceField;
+import mt.client.render.StarField;
+import mt.client.ui.engine.RenderHelper;
+import mt.client.ui.engine.RenderUtils;
+import mt.config.MidnightThoughtsConfig;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import org.joml.Matrix4f;
+
+import java.util.List;
+
+final class OverlayPreview {
+    static final int MIN_SCREEN_WIDTH = 640;
+
+    private static final String KEY = "screen.midnightthoughts.config.preview.";
+    private static final ResourceLocation MOON = MTConstants.id("textures/gui/shared/overlay/moon_phases/full_moon.png");
+    private static final ResourceLocation SKULL = MTConstants.id("textures/gui/shared/overlay/nightmares/skull.png");
+    private static final ResourceLocation PROGRESS = MTConstants.id("textures/gui/shared/overlay/space/progress.png");
+    private static final ResourceLocation NIGHTMARE_PROGRESS = MTConstants.id("textures/gui/shared/overlay/nightmares/progress.png");
+    private static final float BASE_W = 1920.0f;
+    private static final float BASE_H = 1080.0f;
+    private static final int VIRTUAL_IMAGE_SIZE = 252;
+    private static final int VIRTUAL_GAP = 56;
+    private static final int VIRTUAL_TEXT_WIDTH = 1040;
+    private static final float VIRTUAL_TEXT_SCALE = 3.4f;
+    private static final int VIRTUAL_LINE_SPACING = 6;
+    private static final int VIRTUAL_PROGRESS_WIDTH = 220;
+    private static final int VIRTUAL_PROGRESS_HEIGHT = 15;
+    private static final int VIRTUAL_TEXT_DRIFT = 12;
+    private static final float GROUP_TOP_PERCENT = 0.30f;
+    private static final float PROGRESS_TRACK_ALPHA = 0.18f;
+    private static final float PROGRESS_RATIO = 3f / 44f;
+    private static final long STALL_MS = 60000;
+    private static final int SLIDES = 2;
+    private static final int WORLD = 0x1B2A3A;
+    private static final float BORDER_ALPHA = 0.25f;
+
+    private final StarField stars = new StarField();
+    private final SpaceField space = new SpaceField();
+    private final NightmareField nightmares = new NightmareField();
+    private final boolean nightmare;
+    private long origin = System.currentTimeMillis();
+    private long phaseStart = origin;
+    private long phaseLength = 1;
+    private Phase phase = Phase.IN;
+    private int slide;
+    private String wrappedText;
+    private int wrappedWidth;
+    private List<String> wrapped = List.of();
+
+    OverlayPreview(boolean nightmare) {
+        this.nightmare = nightmare;
+    }
+
+    void restart() {
+        long now = System.currentTimeMillis();
+        origin = now;
+        phaseStart = now;
+        phaseLength = 1;
+        phase = Phase.OUT;
+        stars.reset(now);
+        space.reset(now);
+        nightmares.reset(now);
+    }
+
+    void tick(long now) {
+        stars.tick(now);
+    }
+
+    void paint(GuiGraphics graphics, MidnightThoughtsConfig.SleepOverlaySettings o, int x, int y, int w, int h,
+               float alpha) {
+        Font font = Minecraft.getInstance().font;
+        Timeline time = timeline(o, System.currentTimeMillis());
+        Matrix4f pose = graphics.pose().last().pose();
+        int shiftX = Math.round(pose.m30());
+        int shiftY = Math.round(pose.m31());
+        graphics.enableScissor(x + shiftX, y + shiftY, x + w + shiftX, y + h + shiftY);
+        graphics.fill(x, y, x + w, y + h, ConfigStyle.argb(WORLD, alpha));
+        graphics.pose().pushPose();
+        graphics.pose().translate(x, y, 0);
+
+        float presence = time.overlay * alpha;
+        int rgb = nightmare ? 0x1A0000 : 0x000000;
+        float strength = o.overlayOpacity * presence;
+        int wash = (RenderUtils.alphaByte(strength * 0.6f) << 24) | rgb;
+        int edge = (RenderUtils.alphaByte(strength) << 24) | rgb;
+        if (o.enableOverlay) {
+            SleepOverlayRenderer.drawVignette(graphics, w, h, wash, Math.round(h * 0.42f), Math.round(w * 0.30f), edge, rgb);
+        }
+
+        float base = Math.min(w / BASE_W, h / BASE_H);
+        float imageScale = base * o.imageScale;
+        float textScale = base * o.textScale;
+        int imageSize = Math.max(1, Math.round(VIRTUAL_IMAGE_SIZE * imageScale));
+        int gap = Math.round(VIRTUAL_GAP * imageScale);
+        int centerX = w / 2;
+        int imageTop = Math.round(h * GROUP_TOP_PERCENT);
+        int progressHeight = Math.max(1, Math.round(VIRTUAL_PROGRESS_HEIGHT * (o.enableImage ? imageScale : base)));
+        int textTop = imageTop + (o.enableImage ? imageSize + gap : o.showSlideProgress ? progressHeight * 2 : 0);
+        int textWidth = Math.round(VIRTUAL_TEXT_WIDTH * textScale);
+        List<OverlayRect> zones = List.of(
+                new OverlayRect(centerX - imageSize / 2, imageTop, centerX + imageSize / 2, imageTop + imageSize),
+                new OverlayRect(centerX - textWidth / 2, textTop, centerX + textWidth / 2, h - Math.round(h * 0.15f)));
+
+        if (o.enableOverlay) {
+            if (nightmare) {
+                if (o.enableStarDust) nightmares.render(graphics, w, h, presence);
+            } else {
+                if (o.enableSpaceObjects) {
+                    space.layout(w, h, base, zones);
+                    space.render(graphics, presence);
+                }
+                if (o.enableStarDust) {
+                    stars.render(graphics, w, h, zones, base, o.enableSpaceObjects ? space : null, presence);
+                }
+            }
+            if (o.enableImage) {
+                RenderHelper.blitTexture(graphics, nightmare ? SKULL : MOON, centerX - imageSize / 2, imageTop,
+                        imageSize, imageSize, o.imageOpacity * presence);
+            }
+            if (time.slide >= 0) {
+                float textAlpha = time.text * presence;
+                float drift = VIRTUAL_TEXT_DRIFT * base * (time.leaving ? -(1f - time.text) : 1f - time.text);
+                drawText(graphics, font, sample(time.slide), centerX + drift, textTop, textWidth, textScale,
+                        o.textOpacity * textAlpha);
+                if (o.showSlideProgress) {
+                    int progressTop = o.enableImage
+                            ? imageTop + imageSize + Math.max(0, (gap - progressHeight) / 2)
+                            : imageTop;
+                    drawProgress(graphics, centerX, progressTop, progressHeight, o.enableImage ? imageScale : base,
+                            time.progress, textAlpha, presence);
+                }
+            }
+        }
+        graphics.pose().popPose();
+        graphics.flush();
+        graphics.disableScissor();
+        int border = ConfigStyle.argb(ConfigStyle.TEXT, alpha * BORDER_ALPHA);
+        graphics.fill(x, y, x + w, y + 1, border);
+        graphics.fill(x, y + h - 1, x + w, y + h, border);
+        graphics.fill(x, y + 1, x + 1, y + h - 1, border);
+        graphics.fill(x + w - 1, y + 1, x + w, y + h - 1, border);
+    }
+
+    private Component sample(int slide) {
+        return Component.translatable(KEY + (nightmare ? "nightmare." : "sample.") + (slide + 1));
+    }
+
+    private void drawText(GuiGraphics graphics, Font font, Component text, float centerX, int top, int width,
+                          float textScale, float alpha) {
+        int a = RenderUtils.alphaByte(alpha);
+        if (a < 4) return;
+        float scale = Math.max(0.25f, VIRTUAL_TEXT_SCALE * textScale);
+        List<String> lines = wrap(font, text.getString(), Math.max(1, Math.round(width / scale)));
+        int lineHeight = font.lineHeight + VIRTUAL_LINE_SPACING;
+        graphics.pose().pushPose();
+        graphics.pose().translate(centerX, top, 0);
+        graphics.pose().scale(scale, scale, 1.0f);
+        for (int i = 0; i < lines.size(); i++) {
+            String line = lines.get(i);
+            graphics.drawString(font, line, -font.width(line) / 2, i * lineHeight, (a << 24) | 0xFFFFFF, true);
+        }
+        graphics.pose().popPose();
+    }
+
+    private List<String> wrap(Font font, String text, int width) {
+        if (!text.equals(wrappedText) || width != wrappedWidth) {
+            wrapped = SleepOverlayRenderer.wrapText(text, font, width);
+            wrappedText = text;
+            wrappedWidth = width;
+        }
+        return wrapped;
+    }
+
+    private void drawProgress(GuiGraphics graphics, int centerX, int y, int height, float scale, float fraction,
+                              float fill, float presence) {
+        int barWidth = Math.max(4, Math.round(VIRTUAL_PROGRESS_WIDTH * scale));
+        int barHeight = Math.max(1, Math.round(barWidth * PROGRESS_RATIO));
+        int x = centerX - barWidth / 2;
+        int top = y + (height - barHeight) / 2;
+        ResourceLocation texture = nightmare ? NIGHTMARE_PROGRESS : PROGRESS;
+        RenderHelper.blitTexture(graphics, texture, x, top, barWidth, barHeight, PROGRESS_TRACK_ALPHA * presence);
+        RenderHelper.blitTextureLeft(graphics, texture, x, top, barWidth, barHeight, barWidth * (1f - fraction), fill);
+    }
+
+    private Timeline timeline(MidnightThoughtsConfig.SleepOverlaySettings o, long now) {
+        if (now - phaseStart > STALL_MS) {
+            phaseStart = now;
+            phase = Phase.IN;
+            phaseLength = Math.max(1, o.fadeInDurationMs);
+        }
+        while (now - phaseStart >= phaseLength) {
+            phaseStart += phaseLength;
+            switch (phase) {
+                case IN -> {
+                    phase = Phase.HOLD;
+                    int spread = Math.max(0, o.maxSlideDisplayTimeMs - o.minSlideDisplayTimeMs);
+                    phaseLength = Math.max(1, o.minSlideDisplayTimeMs + spread / 2);
+                }
+                case HOLD -> {
+                    phase = Phase.OUT;
+                    phaseLength = Math.max(1, o.fadeOutDurationMs);
+                }
+                case OUT -> {
+                    phase = Phase.IN;
+                    phaseLength = Math.max(1, o.fadeInDurationMs);
+                    slide = (slide + 1) % SLIDES;
+                }
+            }
+        }
+        float overlay = Reveal.easeInOut((now - origin) / (float) Math.max(1, o.overlayFadeInMs));
+        float local = (now - phaseStart) / (float) phaseLength;
+        return switch (phase) {
+            case IN -> new Timeline(overlay, slide, Reveal.easeInOut(local), 0, false);
+            case HOLD -> new Timeline(overlay, slide, 1, local, false);
+            case OUT -> new Timeline(overlay, slide, 1 - Reveal.easeInOut(local), 1, true);
+        };
+    }
+
+    private enum Phase { IN, HOLD, OUT }
+
+    private record Timeline(float overlay, int slide, float text, float progress, boolean leaving) {}
+}

@@ -1,10 +1,15 @@
 package mt.platform;
 
+import mt.api.event.AchievementUnlockedCallback;
 import mt.api.event.ComfortCalculatedCallback;
 import mt.api.event.MvpDeterminedCallback;
+import mt.api.event.NightCompletedCallback;
 import mt.api.event.NightmareCallback;
+import mt.api.event.RecordBrokenCallback;
+import mt.api.event.SleepBlockedCallback;
 import mt.api.event.WellRestedAppliedCallback;
 import mt.api.event.WellRestedExpiredCallback;
+import mt.common.NightResult;
 import mt.fabric.PersistentDataHolder;
 import mt.network.NetworkHandler;
 import net.fabricmc.loader.api.FabricLoader;
@@ -41,6 +46,26 @@ public final class FabricBridges {
             @Override
             public void mvpDetermined(ServerPlayer mvp) {
                 MvpDeterminedCallback.EVENT.invoker().onMvpDetermined(mvp);
+            }
+
+            @Override
+            public boolean sleepBlocked(ServerPlayer player, int comfortLevel) {
+                return SleepBlockedCallback.EVENT.invoker().onSleepBlocked(player, comfortLevel, true);
+            }
+
+            @Override
+            public void recordBroken(ServerPlayer player, String stat, int value) {
+                RecordBrokenCallback.EVENT.invoker().onRecordBroken(player, stat, value);
+            }
+
+            @Override
+            public void achievementUnlocked(ServerPlayer player, String id) {
+                AchievementUnlockedCallback.EVENT.invoker().onAchievementUnlocked(player, id);
+            }
+
+            @Override
+            public void nightCompleted(ServerPlayer player, NightResult result) {
+                NightCompletedCallback.EVENT.invoker().onNightCompleted(player, result);
             }
         });
 

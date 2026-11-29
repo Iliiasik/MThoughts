@@ -70,6 +70,10 @@ public class SummaryConstants {
         return themed("tooltip");
     }
 
+    public static ResourceLocation getComfortTexture(boolean achieved) {
+        return themed(achieved ? "comfort_achieved" : "comfort_locked");
+    }
+
     public static ResourceLocation getButtonTexture(boolean next) {
         return themed(next ? "button_right" : "button_left");
     }

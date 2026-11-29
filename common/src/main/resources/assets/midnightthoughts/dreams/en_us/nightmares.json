@@ -1,11 +1,116 @@
 {
   "entries": [
-    {"text": "You cannot sleep in such a dreadful place.", "rarity": 1.0},
-    {"text": "A shiver runs down your spine.", "rarity": 1.0},
-    {"text": "You are haunted by nightmares.", "rarity": 1.0},
-    {"text": "Make your resting place more comfortable.", "rarity": 1.0},
-    {"text": "Something watches you from the shadows.", "rarity": 0.8},
-    {"text": "The darkness feels suffocating tonight.", "rarity": 0.9},
-    {"text": "Rest is impossible in this grim surrounding.", "rarity": 1.0}
+    {
+      "text": "You cannot sleep in such a dreadful place.",
+      "rarity": 1.0
+    },
+    {
+      "text": "A shiver runs down your spine.",
+      "rarity": 1.0
+    },
+    {
+      "text": "You are haunted by nightmares.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Make your resting place more comfortable.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Something watches you from the shadows.",
+      "rarity": 0.8
+    },
+    {
+      "text": "The darkness feels suffocating tonight.",
+      "rarity": 0.9
+    },
+    {
+      "text": "Rest is impossible in this grim surrounding.",
+      "rarity": 1.0
+    },
+    {
+      "text": "The bed is cold, as if someone else just left it.",
+      "rarity": 1.0
+    },
+    {
+      "text": "You hear footsteps that stop whenever you hold your breath.",
+      "rarity": 1.0
+    },
+    {
+      "text": "A door creaks somewhere, though you closed them all.",
+      "rarity": 1.0
+    },
+    {
+      "text": "The torchlight flickers, and the shadows lean closer.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Something scratches softly beneath the floor.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Your name is whispered from the far corner of the room.",
+      "rarity": 0.9
+    },
+    {
+      "text": "The walls feel closer than they were at sunset.",
+      "rarity": 1.0
+    },
+    {
+      "text": "You dream of a long corridor with no doors at all.",
+      "rarity": 0.9
+    },
+    {
+      "text": "In the dark, the ceiling seems to breathe.",
+      "rarity": 0.8
+    },
+    {
+      "text": "A cold draft brushes your face, but the window is shut.",
+      "rarity": 1.0
+    },
+    {
+      "text": "You wake inside the dream, and the room is wrong.",
+      "rarity": 0.8
+    },
+    {
+      "text": "The silence is so loud it hums in your ears.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Somewhere below, a stone shifts in the dark.",
+      "rarity": 1.0
+    },
+    {
+      "text": "A lantern might keep these dreams away.",
+      "rarity": 1.0
+    },
+    {
+      "text": "The shadows here do not move with the light.",
+      "rarity": 0.9
+    },
+    {
+      "text": "You count the corners of the room and get a different number each time.",
+      "rarity": 0.7
+    },
+    {
+      "text": "Something knocks three times, then waits.",
+      "rarity": 0.8
+    },
+    {
+      "text": "You try to run, but the ground turns soft as wool.",
+      "rarity": 1.0
+    },
+    {
+      "text": "The moon is gone, and the stars are watching instead.",
+      "rarity": 0.8
+    },
+    {
+      "text": "A warmer room would make the night kinder.",
+      "rarity": 1.0
+    },
+    {
+      "text": "You feel a gaze on your back, patient and unblinking.",
+      "rarity": 0.9
+    }
   ]
 }

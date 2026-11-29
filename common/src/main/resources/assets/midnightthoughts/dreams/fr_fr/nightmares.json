@@ -27,6 +27,90 @@
     {
       "text": "Le repos est impossible dans ce cadre sinistre.",
       "rarity": 1.0
+    },
+    {
+      "text": "Le lit est froid, comme si quelqu'un venait de le quitter.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Vous entendez des pas qui s'arrêtent dès que vous retenez votre souffle.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Une porte grince quelque part, alors que vous les avez toutes fermées.",
+      "rarity": 1.0
+    },
+    {
+      "text": "La lumière de la torche vacille, et les ombres se rapprochent.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Quelque chose gratte doucement sous le plancher.",
+      "rarity": 1.0
+    },
+    {
+      "text": "On murmure votre nom depuis le coin le plus éloigné de la pièce.",
+      "rarity": 0.9
+    },
+    {
+      "text": "Les murs semblent plus proches qu'au coucher du soleil.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Vous rêvez d'un long couloir sans aucune porte.",
+      "rarity": 0.9
+    },
+    {
+      "text": "Dans le noir, le plafond semble respirer.",
+      "rarity": 0.8
+    },
+    {
+      "text": "Un courant d'air froid effleure votre visage, mais la fenêtre est fermée.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Vous vous réveillez dans le rêve, et la pièce n'est pas la bonne.",
+      "rarity": 0.8
+    },
+    {
+      "text": "Le silence est si fort qu'il bourdonne dans vos oreilles.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Quelque part en dessous, une pierre bouge dans l'obscurité.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Une lanterne éloignerait peut-être ces rêves.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Ici, les ombres ne suivent pas la lumière.",
+      "rarity": 0.9
+    },
+    {
+      "text": "Vous comptez les coins de la pièce et trouvez un nombre différent à chaque fois.",
+      "rarity": 0.7
+    },
+    {
+      "text": "Quelque chose frappe trois fois, puis attend.",
+      "rarity": 0.8
+    },
+    {
+      "text": "Vous essayez de courir, mais le sol devient mou comme de la laine.",
+      "rarity": 1.0
+    },
+    {
+      "text": "La lune a disparu, et ce sont les étoiles qui regardent à sa place.",
+      "rarity": 0.8
+    },
+    {
+      "text": "Une pièce plus chaude rendrait la nuit plus douce.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Vous sentez un regard dans votre dos, patient et sans ciller.",
+      "rarity": 0.9
     }
   ]
 }

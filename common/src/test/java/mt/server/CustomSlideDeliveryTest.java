@@ -3,6 +3,7 @@ package mt.server;
 import io.netty.buffer.Unpooled;
 import mt.client.service.UserContentLoader;
 import mt.common.SupportedLanguages;
+import mt.common.UserSlide;
 import mt.network.packet.UserContentPacket;
 import net.minecraft.network.FriendlyByteBuf;
 import org.junit.jupiter.api.AfterEach;
@@ -83,10 +84,26 @@ class CustomSlideDeliveryTest {
         return decoded;
     }
 
+    private static List<String> texts(UserContentLoader loader, String language, String category) {
+        return loader.loadEntries(language, category).stream().map(UserSlide::text).toList();
+    }
+
     private UserContentLoader connectedClient() {
         UserContentLoader loader = new UserContentLoader();
         loader.applyServerContent(overTheWire(UserContentInitializer.buildPacket()).content());
         return loader;
+    }
+
+    @Test
+    void customRarityReachesTheClient() throws IOException {
+        Path file = dreamsDir().resolve("en_us").resolve("special.json");
+        Files.createDirectories(file.getParent());
+        Files.writeString(file, "{\"entries\":[{\"text\":\"Rare one\",\"rarity\":0.05},{\"text\":\"Plain one\"}]}",
+                StandardCharsets.UTF_8);
+
+        List<UserSlide> entries = connectedClient().loadEntries("en_us", "special");
+
+        assertEquals(List.of(new UserSlide("Rare one", 0.05f), UserSlide.of("Plain one")), entries);
     }
 
     @Test
@@ -97,7 +114,7 @@ class CustomSlideDeliveryTest {
 
         for (String language : SupportedLanguages.codes()) {
             for (String category : CATEGORIES) {
-                List<String> entries = loader.loadEntries(language, category);
+                List<String> entries = texts(loader, language, category);
                 assertEquals(3, entries.size(),
                         "wrong entry count for " + language + "/" + category);
                 for (int i = 0; i < 3; i++) {
@@ -116,7 +133,7 @@ class CustomSlideDeliveryTest {
 
         for (String language : SupportedLanguages.codes()) {
             for (String category : CATEGORIES) {
-                for (String text : loader.loadEntries(language, category)) {
+                for (String text : texts(loader, language, category)) {
                     assertTrue(text.startsWith(language + " "),
                             "slide \"" + text + "\" leaked into " + language + "/" + category);
                 }
@@ -132,7 +149,7 @@ class CustomSlideDeliveryTest {
 
         for (String language : SupportedLanguages.codes()) {
             for (String category : CATEGORIES) {
-                for (String text : loader.loadEntries(language, category)) {
+                for (String text : texts(loader, language, category)) {
                     assertTrue(text.contains(" " + category + " "),
                             "slide \"" + text + "\" landed in the wrong category " + category);
                 }
@@ -146,10 +163,10 @@ class CustomSlideDeliveryTest {
 
         UserContentLoader loader = connectedClient();
 
-        assertEquals(List.of("Кастомный факт", "Второй факт"), loader.loadEntries("ru_ru", "facts"));
+        assertEquals(List.of("Кастомный факт", "Второй факт"), texts(loader, "ru_ru", "facts"));
         for (String language : SupportedLanguages.codes()) {
             if (language.equals("ru_ru")) continue;
-            assertTrue(loader.loadEntries(language, "facts").isEmpty(),
+            assertTrue(texts(loader, language, "facts").isEmpty(),
                     language + " received content it was not given");
         }
     }
@@ -163,10 +180,10 @@ class CustomSlideDeliveryTest {
 
         UserContentLoader loader = connectedClient();
 
-        assertEquals(List.of("这是一个梦", "夜晚记得一切"), loader.loadEntries("zh_cn", "lore"));
-        assertEquals(List.of("これは夢です"), loader.loadEntries("ja_jp", "surreal"));
-        assertEquals(List.of("깨어나라"), loader.loadEntries("ko_kr", "nightmares"));
-        assertEquals(List.of("Ніч памʼятає все"), loader.loadEntries("uk_ua", "special"));
+        assertEquals(List.of("这是一个梦", "夜晚记得一切"), texts(loader, "zh_cn", "lore"));
+        assertEquals(List.of("これは夢です"), texts(loader, "ja_jp", "surreal"));
+        assertEquals(List.of("깨어나라"), texts(loader, "ko_kr", "nightmares"));
+        assertEquals(List.of("Ніч памʼятає все"), texts(loader, "uk_ua", "special"));
     }
 
     @Test
@@ -175,9 +192,9 @@ class CustomSlideDeliveryTest {
 
         UserContentLoader loader = connectedClient();
 
-        assertEquals(List.of("only facts"), loader.loadEntries("en_us", "facts"));
-        assertTrue(loader.loadEntries("en_us", "lore").isEmpty());
-        assertTrue(loader.loadEntries("en_us", "nightmares").isEmpty());
+        assertEquals(List.of("only facts"), texts(loader, "en_us", "facts"));
+        assertTrue(texts(loader, "en_us", "lore").isEmpty());
+        assertTrue(texts(loader, "en_us", "nightmares").isEmpty());
     }
 
     @Test
@@ -188,7 +205,7 @@ class CustomSlideDeliveryTest {
 
         for (String language : SupportedLanguages.codes()) {
             for (String category : CATEGORIES) {
-                assertTrue(loader.loadEntries(language, category).isEmpty(),
+                assertTrue(texts(loader, language, category).isEmpty(),
                         "empty server library produced content for " + language + "/" + category);
             }
         }
@@ -207,7 +224,7 @@ class CustomSlideDeliveryTest {
         UserContentLoader loader = connectedClient();
 
         for (String language : SupportedLanguages.codes()) {
-            List<String> entries = loader.loadEntries(language, "facts");
+            List<String> entries = texts(loader, language, "facts");
             for (int i = 0; i < 25; i++) {
                 assertEquals(language + " ordered " + i, entries.get(i),
                         "slide order changed for " + language + " at index " + i);
@@ -222,12 +239,12 @@ class CustomSlideDeliveryTest {
 
         writeCustomEntries("de_de", "facts", List.of("lokal"));
 
-        assertEquals(List.of("vom Server"), loader.loadEntries("de_de", "facts"),
+        assertEquals(List.of("vom Server"), texts(loader, "de_de", "facts"),
                 "while connected the server library must win over local files");
 
         loader.clearServerContent();
 
-        assertEquals(List.of("lokal"), loader.loadEntries("de_de", "facts"),
+        assertEquals(List.of("lokal"), texts(loader, "de_de", "facts"),
                 "after disconnecting the client must read its own files");
     }
 
@@ -235,13 +252,13 @@ class CustomSlideDeliveryTest {
     void aReloadDeliversEditedSlidesToTheClient() throws IOException {
         writeCustomEntries("en_us", "facts", List.of("before reload"));
         UserContentLoader loader = connectedClient();
-        assertEquals(List.of("before reload"), loader.loadEntries("en_us", "facts"));
+        assertEquals(List.of("before reload"), texts(loader, "en_us", "facts"));
 
         writeCustomEntries("en_us", "facts", List.of("after reload"));
         UserContentInitializer.invalidateCache();
         loader.applyServerContent(overTheWire(UserContentInitializer.buildPacket()).content());
 
-        assertEquals(List.of("after reload"), loader.loadEntries("en_us", "facts"));
+        assertEquals(List.of("after reload"), texts(loader, "en_us", "facts"));
     }
 
     @Test
@@ -251,7 +268,7 @@ class CustomSlideDeliveryTest {
 
         UserContentLoader loader = connectedClient();
 
-        assertEquals(List.of("kept"), loader.loadEntries("en_us", "facts"));
+        assertEquals(List.of("kept"), texts(loader, "en_us", "facts"));
     }
 
     @Test
@@ -262,11 +279,11 @@ class CustomSlideDeliveryTest {
 
         UserContentLoader loader = connectedClient();
 
-        assertTrue(loader.loadEntries("fr_fr", "facts").isEmpty());
-        assertEquals(3, loader.loadEntries("fr_fr", "lore").size());
+        assertTrue(texts(loader, "fr_fr", "facts").isEmpty());
+        assertEquals(3, texts(loader, "fr_fr", "lore").size());
         for (String language : SupportedLanguages.codes()) {
             if (language.equals("fr_fr")) continue;
-            assertEquals(3, loader.loadEntries(language, "facts").size(),
+            assertEquals(3, texts(loader, language, "facts").size(),
                     language + " lost its content because another language was broken");
         }
     }

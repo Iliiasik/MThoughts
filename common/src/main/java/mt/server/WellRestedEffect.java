@@ -16,7 +16,7 @@ public class WellRestedEffect {
     private static final String PHASE_KEY = "mt_well_rested_phase";
     private static final String MVP_KEY = "mt_well_rested_mvp_flag";
 
-    private static final int MAX_LEVEL = 5;
+    public static final int MAX_LEVEL = 5;
     private static final int PHASES = 3;
     private static final int REGEN_INTERVAL_TICKS = 100;
 

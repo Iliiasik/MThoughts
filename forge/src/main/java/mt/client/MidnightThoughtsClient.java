@@ -65,6 +65,8 @@ public final class MidnightThoughtsClient {
                 (gui, graphics, partialTick, width, height) -> MTClient.renderSleepOverlay(graphics));
         event.registerBelow(VanillaGuiOverlay.CHAT_PANEL.id(), "sleeping_players_hud",
                 (gui, graphics, partialTick, width, height) -> MTClient.renderSleepingPlayersHud(graphics));
+        event.registerAbove(VanillaGuiOverlay.CROSSHAIR.id(), "comfort_tooltip",
+                (gui, graphics, partialTick, width, height) -> MTClient.renderComfortTooltip(graphics));
     }
 
     private static class ForgeClientEvents {

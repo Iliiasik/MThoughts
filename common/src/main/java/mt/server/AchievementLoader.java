@@ -40,7 +40,7 @@ public class AchievementLoader {
             AchievementsFile parsed = GSON.fromJson(json, AchievementsFile.class);
             if (parsed != null && parsed.achievements() != null) {
                 cached = parsed.achievements().stream()
-                        .filter(a -> a != null && a.id != null && !a.id.isBlank() && a.name != null)
+                        .filter(a -> a != null && a.id != null && !a.id.isBlank() && a.name != null && !a.name.isBlank())
                         .toList();
                 LOGGER.info("Loaded {} custom achievements", cached.size());
                 return cached;
@@ -61,6 +61,11 @@ public class AchievementLoader {
         } catch (IOException e) {
             LOGGER.warn("Failed to write achievements file: {}", e.getMessage());
         }
+    }
+
+    public static void save(List<AchievementDefinition> achievements) throws IOException {
+        mt.common.AtomicFiles.writeString(getFilePath(), GSON.toJson(new AchievementsFile(achievements)));
+        cached = null;
     }
 
     private static Path getFilePath() {

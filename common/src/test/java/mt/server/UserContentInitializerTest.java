@@ -2,6 +2,7 @@ package mt.server;
 
 import io.netty.buffer.Unpooled;
 import mt.common.SupportedLanguages;
+import mt.common.UserSlide;
 import mt.network.packet.UserContentPacket;
 import net.minecraft.network.FriendlyByteBuf;
 import org.junit.jupiter.api.AfterEach;
@@ -77,7 +78,7 @@ class UserContentInitializerTest {
 
         UserContentInitializer.writeDefaultFiles();
 
-        assertEquals(List.of("kept"), UserContentInitializer.buildPacket().content().get("en_us:facts"));
+        assertEquals(List.of("kept"), texts(UserContentInitializer.buildPacket().content().get("en_us:facts")));
     }
 
     @Test
@@ -94,7 +95,7 @@ class UserContentInitializerTest {
 
         UserContentPacket packet = UserContentInitializer.buildPacket();
 
-        assertEquals(List.of("первая", "вторая"), packet.content().get("ru_ru:lore"));
+        assertEquals(List.of("первая", "вторая"), texts(packet.content().get("ru_ru:lore")));
         assertEquals(1, packet.content().size());
     }
 
@@ -102,7 +103,7 @@ class UserContentInitializerTest {
     void blankEntriesAreDropped() throws IOException {
         writeEntries("en_us", "facts", List.of("real", "   ", ""));
 
-        assertEquals(List.of("real"), UserContentInitializer.buildPacket().content().get("en_us:facts"));
+        assertEquals(List.of("real"), texts(UserContentInitializer.buildPacket().content().get("en_us:facts")));
     }
 
     @Test
@@ -122,7 +123,7 @@ class UserContentInitializerTest {
 
         writeEntries("en_us", "facts", List.of("after"));
 
-        assertEquals(List.of("before"), UserContentInitializer.buildPacket().content().get("en_us:facts"));
+        assertEquals(List.of("before"), texts(UserContentInitializer.buildPacket().content().get("en_us:facts")));
     }
 
     @Test
@@ -135,7 +136,7 @@ class UserContentInitializerTest {
         UserContentPacket second = UserContentInitializer.buildPacket();
 
         assertNotSame(first, second);
-        assertEquals(List.of("after"), second.content().get("en_us:facts"));
+        assertEquals(List.of("after"), texts(second.content().get("en_us:facts")));
     }
 
     @Test
@@ -143,7 +144,7 @@ class UserContentInitializerTest {
         String oversized = "x".repeat(UserContentInitializer.MAX_ENTRY_LENGTH + 1);
         writeEntries("en_us", "facts", List.of("short", oversized, "also short"));
 
-        List<String> accepted = UserContentInitializer.buildPacket().content().get("en_us:facts");
+        List<String> accepted = texts(UserContentInitializer.buildPacket().content().get("en_us:facts"));
 
         assertEquals(List.of("short", "also short"), accepted);
     }
@@ -153,7 +154,7 @@ class UserContentInitializerTest {
         String atLimit = "x".repeat(UserContentInitializer.MAX_ENTRY_LENGTH);
         writeEntries("en_us", "facts", List.of(atLimit));
 
-        assertEquals(List.of(atLimit), UserContentInitializer.buildPacket().content().get("en_us:facts"));
+        assertEquals(List.of(atLimit), texts(UserContentInitializer.buildPacket().content().get("en_us:facts")));
     }
 
     @Test
@@ -163,12 +164,16 @@ class UserContentInitializerTest {
         assertFalse(UserContentInitializer.buildPacket().content().containsKey("en_us:facts"));
     }
 
+    private static List<String> texts(List<UserSlide> slides) {
+        return slides == null ? null : slides.stream().map(UserSlide::text).toList();
+    }
+
     private static int contentBytes(UserContentPacket packet) {
         int bytes = 0;
-        for (Map.Entry<String, List<String>> entry : packet.content().entrySet()) {
+        for (Map.Entry<String, List<UserSlide>> entry : packet.content().entrySet()) {
             bytes += entry.getKey().getBytes(StandardCharsets.UTF_8).length;
-            for (String text : entry.getValue()) {
-                bytes += text.getBytes(StandardCharsets.UTF_8).length;
+            for (UserSlide slide : entry.getValue()) {
+                bytes += slide.text().getBytes(StandardCharsets.UTF_8).length + Float.BYTES;
             }
         }
         return bytes;
@@ -231,7 +236,7 @@ class UserContentInitializerTest {
         UserContentPacket packet = UserContentInitializer.buildPacket();
 
         assertFalse(packet.content().containsKey("en_us:facts"));
-        assertEquals(List.of("survives"), packet.content().get("en_us:lore"));
+        assertEquals(List.of("survives"), texts(packet.content().get("en_us:lore")));
     }
 
     @Test
@@ -249,7 +254,7 @@ class UserContentInitializerTest {
         Files.createDirectories(file.getParent());
         Files.writeString(file, "{\"entries\":[{\"rarity\":1.0},{\"text\":\"kept\"},\"a bare string\"]}");
 
-        assertEquals(List.of("kept"), UserContentInitializer.buildPacket().content().get("en_us:facts"));
+        assertEquals(List.of("kept"), texts(UserContentInitializer.buildPacket().content().get("en_us:facts")));
     }
 
     @Test
@@ -262,7 +267,7 @@ class UserContentInitializerTest {
 
         assertEquals(SupportedLanguages.codes().size(), packet.content().size());
         for (String language : SupportedLanguages.codes()) {
-            assertEquals(List.of(language + " entry"), packet.content().get(language + ":special"));
+            assertEquals(List.of(language + " entry"), texts(packet.content().get(language + ":special")));
         }
     }
 }

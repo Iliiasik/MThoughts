@@ -64,7 +64,6 @@ class MidnightThoughtsConfigTest {
         assertEquals(6000, config.getSleepOverlay().minSlideDisplayTimeMs);
         assertEquals(8000, config.getSleepOverlay().maxSlideDisplayTimeMs);
         assertEquals("classic", config.getUi().theme);
-        assertFalse(config.getSleepOverlay().useFactsApi);
         assertEquals(5, config.getWellRested().levels.size());
     }
 
@@ -194,13 +193,13 @@ class MidnightThoughtsConfigTest {
     }
 
     @Test
-    void randomSlideTimeStaysWithinTheConfiguredRange() throws IOException {
+    void slideTimeStaysWithinTheConfiguredRange() throws IOException {
         writeConfig("{\"sleepOverlay\":{\"minSlideDisplayTimeMs\":5000,\"maxSlideDisplayTimeMs\":5200}}");
         MidnightThoughtsConfig config = MidnightThoughtsConfig.load();
 
-        for (int i = 0; i < 100_000; i++) {
-            int value = config.getRandomSlideDisplayTime();
-            assertTrue(value >= 5000 && value < 5200, "slide time out of range: " + value);
+        for (int i = -10; i <= 20; i++) {
+            int value = config.getSlideDisplayTime(i / 10.0f);
+            assertTrue(value >= 5000 && value <= 5200, "slide time out of range: " + value);
         }
     }
 
@@ -209,8 +208,8 @@ class MidnightThoughtsConfigTest {
         writeConfig("{\"sleepOverlay\":{\"minSlideDisplayTimeMs\":7000,\"maxSlideDisplayTimeMs\":7000}}");
         MidnightThoughtsConfig config = MidnightThoughtsConfig.load();
 
-        for (int i = 0; i < 1000; i++) {
-            assertEquals(7000, config.getRandomSlideDisplayTime());
+        for (int i = 0; i <= 10; i++) {
+            assertEquals(7000, config.getSlideDisplayTime(i / 10.0f));
         }
     }
 

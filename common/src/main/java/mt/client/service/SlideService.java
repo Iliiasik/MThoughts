@@ -1,79 +1,71 @@
 package mt.client.service;
 
-import mt.config.MidnightThoughtsConfig;
 import mt.client.model.Slide;
 import mt.client.model.SlideCategory;
 import mt.client.repository.SlideRepository;
+import mt.common.SupportedLanguages;
+import mt.common.UserSlide;
+import mt.config.MidnightThoughtsConfig;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
 public class SlideService {
     private final SlideRepository slideRepository;
+    private final UserContentLoader userContent;
     private final MidnightThoughtsConfig config;
-    private final FactProvider factProvider;
+    private final SlideHistory history = new SlideHistory();
 
-    public SlideService(SlideRepository slideRepository, MidnightThoughtsConfig config, FactProvider factProvider) {
+    public SlideService(SlideRepository slideRepository, UserContentLoader userContent, MidnightThoughtsConfig config) {
         this.slideRepository = slideRepository;
+        this.userContent = userContent;
         this.config = config;
-        this.factProvider = factProvider;
     }
 
-    public Slide getSlideByCategory(String language, SlideCategory category) {
-        if (category == SlideCategory.FACT) {
-            return factProvider.getNextFact(language);
-        }
-
-        Slide userSlide = factProvider.getNextForCategory(language, category);
-        if (userSlide != null) {
-            return userSlide;
-        }
-
-        return slideRepository.getRandomSlide(language, category);
+    public Slide next(String language, SlideCategory category) {
+        List<Slide> builtIn = slideRepository.getSlidesByCategory(language, category);
+        List<Slide> custom = custom(language, category);
+        if (custom.isEmpty()) return history.pick(category, builtIn, List.of());
+        if (config.isUserContentReplaces()) return history.pick(category, custom, List.of());
+        return ThreadLocalRandom.current().nextBoolean()
+                ? history.pick(category, custom, builtIn)
+                : history.pick(category, builtIn, custom);
     }
 
-    public Slide getNextSlide() {
-        String language = getCurrentLanguage();
-
-        if (shouldShowSpecialSlide()) {
-            Slide userSpecial = factProvider.getNextForCategory(language, SlideCategory.SPECIAL);
-            if (userSpecial != null) {
-                return userSpecial;
-            }
-            Slide special = slideRepository.getRandomSlideByRarity(language, SlideCategory.SPECIAL);
-            if (special != null) {
-                return special;
-            }
+    public Slide next() {
+        String language = currentLanguage();
+        if (ThreadLocalRandom.current().nextFloat() < config.getSpecialSlideChance()) {
+            Slide special = next(language, SlideCategory.SPECIAL);
+            if (special != null) return special;
         }
-
-        SlideCategory category = selectRandomCategory();
-        Slide slide = getSlideByCategory(language, category);
-
-        if (slide == null) {
-            return slideRepository.getRandomSlide(language, SlideCategory.FACT);
-        }
-
-        return slide;
+        Slide slide = next(language, randomCategory());
+        return slide != null ? slide : next(language, SlideCategory.FACT);
     }
 
-    private boolean shouldShowSpecialSlide() {
-        return ThreadLocalRandom.current().nextFloat() < config.getSpecialSlideChance();
+    public float relativeLength(Slide slide) {
+        if (slide == null) return 0.5f;
+        String plain = ChatFormatting.stripFormatting(slide.text());
+        return slideRepository.lengthRange(currentLanguage()).position(plain == null ? 0 : plain.length());
     }
 
-    private SlideCategory selectRandomCategory() {
+    private List<Slide> custom(String language, SlideCategory category) {
+        List<UserSlide> entries = userContent.loadEntries(language, category.fileName());
+        List<Slide> slides = new ArrayList<>(entries.size());
+        for (UserSlide entry : entries) slides.add(Slide.ofRare(entry.text(), category, entry.rarity()));
+        return slides;
+    }
+
+    private static SlideCategory randomCategory() {
         float random = ThreadLocalRandom.current().nextFloat();
-
-        if (random < 0.4f) {
-            return SlideCategory.FACT;
-        } else if (random < 0.7f) {
-            return SlideCategory.LORE;
-        } else {
-            return SlideCategory.SURREAL;
-        }
+        if (random < 0.4f) return SlideCategory.FACT;
+        if (random < 0.7f) return SlideCategory.LORE;
+        return SlideCategory.SURREAL;
     }
 
-    public String getCurrentLanguage() {
-        Minecraft mc = Minecraft.getInstance();
-        return mt.common.SupportedLanguages.fromLocale(mc.getLanguageManager().getSelected());
+    public String currentLanguage() {
+        return SupportedLanguages.fromLocale(Minecraft.getInstance().getLanguageManager().getSelected());
     }
 }

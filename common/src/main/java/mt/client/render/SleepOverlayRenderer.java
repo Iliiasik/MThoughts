@@ -12,6 +12,7 @@ import mt.client.ui.engine.RenderUtils;
 import mt.integration.mca.McaCompat;
 import mt.network.packet.RequestMoonPhasePacket;
 import mt.platform.MTClientNetwork;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -180,7 +181,7 @@ public class SleepOverlayRenderer {
         outgoingSlide = null;
         outgoingAlpha = 0f;
         incomingAlpha = 1f;
-        currentSlideDuration = config.getRandomSlideDisplayTime();
+        currentSlideDuration = config.getSlideDisplayTime(slideService.relativeLength(currentSlide));
         visibleStartTime = now;
         slideState = SlideState.VISIBLE;
 
@@ -203,7 +204,7 @@ public class SleepOverlayRenderer {
         incomingAlpha = 1f;
         currentSlide = getNightmareAwareSlide();
         nextSlide = getNightmareAwareSlide();
-        currentSlideDuration = config.getRandomSlideDisplayTime();
+        currentSlideDuration = config.getSlideDisplayTime(slideService.relativeLength(currentSlide));
         visibleStartTime = System.currentTimeMillis();
         slideState = SlideState.VISIBLE;
         if (isNightmareOverlay) {
@@ -235,10 +236,10 @@ public class SleepOverlayRenderer {
 
     private Slide getNightmareAwareSlide() {
         if (WellRestedClientState.isNightmareMode()) {
-            Slide s = slideService.getSlideByCategory(slideService.getCurrentLanguage(), SlideCategory.NIGHTMARE);
+            Slide s = slideService.next(slideService.currentLanguage(), SlideCategory.NIGHTMARE);
             if (s != null) return s;
         }
-        return slideService.getNextSlide();
+        return slideService.next();
     }
 
     private void updateSlideState() {
@@ -270,7 +271,7 @@ public class SleepOverlayRenderer {
                     outgoingAlpha = 0f;
                     incomingAlpha = 1f;
                     visibleStartTime = now;
-                    currentSlideDuration = config.getRandomSlideDisplayTime();
+                    currentSlideDuration = config.getSlideDisplayTime(slideService.relativeLength(currentSlide));
                     slideState = SlideState.VISIBLE;
                 }
             }
@@ -317,7 +318,7 @@ public class SleepOverlayRenderer {
         drawVignette(context, w, h, (baseA << 24) | rgb, bandH, bandW, (edgeA << 24) | rgb, rgb);
     }
 
-    static void drawVignette(GuiGraphics context, int w, int h, int wash, int bandH, int bandW, int edge, int clear) {
+    public static void drawVignette(GuiGraphics context, int w, int h, int wash, int bandH, int bandW, int edge, int clear) {
         RenderHelper.fillQuad(context, 0, 0, w, h, wash, wash, wash, wash);
         RenderHelper.fillQuad(context, 0, 0, w, bandH, edge, clear, clear, edge);
         RenderHelper.fillQuad(context, 0, h - bandH, w, h, clear, edge, edge, clear);
@@ -507,8 +508,9 @@ public class SleepOverlayRenderer {
         return clamp01(elapsed / (float) currentSlideDuration);
     }
 
-    static List<String> wrapText(String text, Font font, int maxWidth) {
+    public static List<String> wrapText(String raw, Font font, int maxWidth) {
         List<String> lines = new ArrayList<>();
+        String text = raw == null ? null : ChatFormatting.stripFormatting(raw);
         if (text == null || text.isEmpty()) return lines;
 
         StringBuilder currentLine = new StringBuilder();

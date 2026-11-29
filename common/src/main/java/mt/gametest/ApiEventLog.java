@@ -8,16 +8,29 @@ import java.util.UUID;
 
 public final class ApiEventLog {
 
-    public record Entry(String event, UUID player, int value, boolean flag, int extra) {}
+    public record Entry(String event, UUID player, int value, boolean flag, int extra, String text) {}
 
     private static final List<Entry> ENTRIES = new ArrayList<>();
     private static int comfortBonus;
+    private static boolean allowBlockedSleep;
 
     private ApiEventLog() {}
 
     public static void record(String event, ServerPlayer player, int value, boolean flag, int extra) {
+        record(event, player, value, flag, extra, "");
+    }
+
+    public static void record(String event, ServerPlayer player, int value, boolean flag, int extra, String text) {
         if (!TestHarness.isInstalled()) return;
-        ENTRIES.add(new Entry(event, player.getUUID(), value, flag, extra));
+        ENTRIES.add(new Entry(event, player.getUUID(), value, flag, extra, text));
+    }
+
+    public static boolean allowBlockedSleep() {
+        return allowBlockedSleep;
+    }
+
+    public static void setAllowBlockedSleep(boolean allow) {
+        allowBlockedSleep = allow;
     }
 
     public static int comfortBonus() {
@@ -39,5 +52,6 @@ public final class ApiEventLog {
     public static void reset() {
         ENTRIES.clear();
         comfortBonus = 0;
+        allowBlockedSleep = false;
     }
 }

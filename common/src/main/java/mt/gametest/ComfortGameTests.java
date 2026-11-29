@@ -3,14 +3,17 @@ package mt.gametest;
 import mt.config.MidnightThoughtsConfig;
 import mt.gametest.TestContext.Bed;
 import mt.gametest.TestContext.Decor;
+import mt.network.packet.ComfortInfoPacket;
 import mt.network.packet.PlayerSleepStatePacket;
 import mt.server.ComfortCalculator;
 import mt.server.WellRestedEffect;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Blocks;
 
 import java.util.List;
 import java.util.Map;
 
+@SuppressWarnings("resource")
 final class ComfortGameTests {
 
     private static final String ID = "comfort";
@@ -27,7 +30,9 @@ final class ComfortGameTests {
                 "the comfort, nightmare and sleep block switches and thresholds work on their own",
                 "the comfort event from the API can change the final value",
                 "the scan reaches up and down as far as it reaches sideways",
-                "comfort is fixed when the player lies down, changing the room during the night changes nothing")));
+                "comfort is fixed when the player lies down, changing the room during the night changes nothing",
+                "the bed tooltip answers only for a bed in reach, for either half, and scans at most four times a second",
+                "a block that is only tagged as a bed and has no bed halves still gets a tooltip without errors")));
 
         cases.add(new GameTestCase(ID, "measured_around_the_bed", "Comfort is measured around the bed, not the player", 200, ctx -> {
             ctx.config().getComfort().scanRadius = 2;
@@ -73,6 +78,42 @@ final class ComfortGameTests {
                 ctx.clear(bed.head().offset(8, 0, 0));
                 ctx.place(bed.head().offset(9, 0, 0), Blocks.GLOWSTONE);
                 ctx.equal(0, ctx.comfortAt(player, bed), "comfort with a lamp 9 blocks away");
+            });
+        }));
+
+        cases.add(new GameTestCase(ID, "bed_tooltip", "The bed tooltip reports the bed in reach", 100, ctx -> {
+            ctx.config().getComfort().scanRadius = 2;
+            Bed bed = ctx.bed(10, 10);
+            ctx.place(bed.head().offset(-1, 0, 1), Blocks.GLOWSTONE);
+            MockPlayer player = ctx.joinAt("Inspector", bed);
+            ctx.then(() -> {
+                ComfortInfoPacket info = ctx.notNull(ComfortCalculator.inspect(player.get(), bed.foot()), "the answer for the foot of the bed");
+                ctx.equal(1, info.total(), "comfort in the tooltip");
+                ctx.check(info.has(0), "lighting is found");
+                ctx.check(ComfortCalculator.inspect(player.get(), bed.foot()) == info, "the same bed asked again right away gets the remembered answer");
+                ctx.check(ComfortCalculator.inspect(player.get(), bed.head()) == null, "another position right away is not scanned");
+            }).idle(6).then(() -> ctx.check(ComfortCalculator.inspect(player.get(), bed.head().offset(-1, 0, 1)) == null,
+                    "a lamp is not a bed")).idle(11).then(() -> {
+                ctx.check(ComfortCalculator.inspect(player.get(), bed.head().offset(30, 0, 0)) == null, "a far block gets no answer");
+                ctx.config().getComfort().enabled = false;
+            }).idle(11).then(() -> ctx.check(ComfortCalculator.inspect(player.get(), bed.head()) == null,
+                    "no answer while comfort is off"));
+        }));
+
+        cases.add(new GameTestCase(ID, "tagged_bed_without_halves", "A block tagged as a bed without bed halves works", 100, ctx -> {
+            ctx.config().getComfort().scanRadius = 2;
+            MockPlayer player = ctx.join("Inspector");
+            BlockPos cot = ctx.at(10, 1, 6);
+            ctx.then(() -> {
+                ctx.place(cot, Blocks.HAY_BLOCK);
+                ctx.place(cot.offset(1, 0, 0), Blocks.GLOWSTONE);
+                ctx.check(ComfortCalculator.inspect(player.get(), cot) == null, "an untagged block is not a bed");
+            }).idle(11).then(() -> {
+                TestDataPack.install(ctx.server(), Map.of("minecraft:beds", TestDataPack.tag(false, "minecraft:hay_block")));
+                ctx.check(ComfortCalculator.bedOrigin(ctx.level().getBlockState(cot), cot) != null, "the tag makes it a bed");
+                ComfortInfoPacket info = ctx.notNull(ComfortCalculator.inspect(player.get(), cot), "the answer for the tagged block");
+                ctx.equal(1, info.total(), "comfort measured around the tagged block");
+                TestDataPack.uninstall(ctx.server());
             });
         }));
 

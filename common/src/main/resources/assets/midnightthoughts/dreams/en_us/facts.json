@@ -25,10 +25,6 @@
       "rarity": 0.8
     },
     {
-      "text": "Cats have a specialized collarbone that allows them to always land on their feet.",
-      "rarity": 1.0
-    },
-    {
       "text": "A cat's nose print is unique, like a human fingerprint.",
       "rarity": 1.0
     },
@@ -73,10 +69,6 @@
       "rarity": 0.7
     },
     {
-      "text": "The largest known star, UY Scuti, could fit 5 billion Suns.",
-      "rarity": 0.6
-    },
-    {
       "text": "Olympus Mons on Mars is the largest volcano in the solar system.",
       "rarity": 1.0
     },
@@ -113,10 +105,6 @@
       "rarity": 1.0
     },
     {
-      "text": "The inventor of the Pringles can is buried in one.",
-      "rarity": 0.8
-    },
-    {
       "text": "A cloud can weigh more than a million pounds.",
       "rarity": 1.0
     },
@@ -137,10 +125,6 @@
       "rarity": 1.0
     },
     {
-      "text": "Elephants are the only animals that can't jump.",
-      "rarity": 1.0
-    },
-    {
       "text": "Polar bear fur is not white – it's transparent.",
       "rarity": 0.9
     },
@@ -151,10 +135,6 @@
     {
       "text": "The shortest war in history lasted 38 to 45 minutes.",
       "rarity": 0.7
-    },
-    {
-      "text": "The first oranges weren't orange – they were green.",
-      "rarity": 0.9
     },
     {
       "text": "Your brain uses about 20% of your total energy.",
@@ -177,20 +157,12 @@
       "rarity": 0.8
     },
     {
-      "text": "Humans share 60% of their DNA with bananas.",
-      "rarity": 1.0
-    },
-    {
       "text": "The longest hiccuping spree lasted 68 years.",
       "rarity": 0.6
     },
     {
       "text": "Venus is the only planet that spins clockwise.",
       "rarity": 1.0
-    },
-    {
-      "text": "A single lightning bolt can power 150,000 homes for a minute.",
-      "rarity": 0.8
     },
     {
       "text": "The Great Wall of China is not visible from space with the naked eye.",
@@ -229,10 +201,6 @@
       "rarity": 0.9
     },
     {
-      "text": "An octopus can squeeze through any gap bigger than its eye.",
-      "rarity": 1.0
-    },
-    {
       "text": "The Mona Lisa has no eyebrows.",
       "rarity": 1.0
     },
@@ -245,16 +213,8 @@
       "rarity": 1.0
     },
     {
-      "text": "It is physically impossible for pigs to look up into the sky.",
-      "rarity": 1.0
-    },
-    {
       "text": "The 'sixth sick sheik's sixth sheep's sick' is believed to be the toughest tongue twister in the English language.",
       "rarity": 0.7
-    },
-    {
-      "text": "Rats multiply so quickly that in 18 months, two rats could have over a million descendants.",
-      "rarity": 0.8
     },
     {
       "text": "The placement of a donkey's eyes in its head enables it to see all four of its feet at the same time.",
@@ -269,36 +229,8 @@
       "rarity": 1.0
     },
     {
-      "text": "A flea can jump 350 times its body length.",
-      "rarity": 1.0
-    },
-    {
-      "text": "A crocodile can't move its tongue and cannot chew.",
-      "rarity": 1.0
-    },
-    {
-      "text": "The heart of a blue whale is so big, a human can swim through the arteries.",
-      "rarity": 0.8
-    },
-    {
       "text": "The world's oldest piece of chewing gum is 9,000 years old.",
       "rarity": 0.7
-    },
-    {
-      "text": "A cockroach can live several weeks with its head cut off.",
-      "rarity": 1.0
-    },
-    {
-      "text": "Dragonflies have 6 legs but cannot walk.",
-      "rarity": 0.9
-    },
-    {
-      "text": "The name of all the continents end with the same letter that they start with.",
-      "rarity": 0.8
-    },
-    {
-      "text": "The human brain has a memory capacity which is the equivalent of more than four terabytes on a hard drive.",
-      "rarity": 1.0
     },
     {
       "text": "You are born with 300 bones, but by the time you are an adult, you have 206.",
@@ -309,31 +241,7 @@
       "rarity": 1.0
     },
     {
-      "text": "The strongest muscle in the body is the tongue.",
-      "rarity": 1.0
-    },
-    {
-      "text": "The most common name in the world is Mohammed.",
-      "rarity": 1.0
-    },
-    {
-      "text": "Carbon monoxide can kill a person in less than 15 minutes.",
-      "rarity": 1.0
-    },
-    {
-      "text": "The average person falls asleep in seven minutes.",
-      "rarity": 1.0
-    },
-    {
-      "text": "The brain is more active at night than during the day.",
-      "rarity": 1.0
-    },
-    {
       "text": "It's impossible to hum while holding your nose.",
-      "rarity": 1.0
-    },
-    {
-      "text": "A sneeze travels about 100 miles per hour.",
       "rarity": 1.0
     },
     {
@@ -341,19 +249,11 @@
       "rarity": 1.0
     },
     {
-      "text": "The 100 folds in a chef's hat represent 100 ways to cook an egg.",
-      "rarity": 0.9
-    },
-    {
       "text": "Honeybees can recognize individual human faces.",
       "rarity": 0.8
     },
     {
       "text": "A day on Pluto is 6.4 Earth days or 153.3 hours long.",
-      "rarity": 1.0
-    },
-    {
-      "text": "The driest place on Earth is the Atacama Desert in Chile.",
       "rarity": 1.0
     },
     {
@@ -453,19 +353,7 @@
       "rarity": 1.0
     },
     {
-      "text": "The longest English word is 189,819 letters long.",
-      "rarity": 0.6
-    },
-    {
       "text": "Some penguins propose to their mate with a pebble.",
-      "rarity": 1.0
-    },
-    {
-      "text": "The indentation at the bottom of a wine bottle is called a punt.",
-      "rarity": 1.0
-    },
-    {
-      "text": "The original color of Coca-Cola was green.",
       "rarity": 1.0
     },
     {
@@ -493,10 +381,6 @@
       "rarity": 0.9
     },
     {
-      "text": "There are more fake flamingos in the world than real ones.",
-      "rarity": 1.0
-    },
-    {
       "text": "The opposite of a 'deja vu' is a 'jamais vu'.",
       "rarity": 0.8
     },
@@ -511,10 +395,6 @@
     {
       "text": "The longest time between two twins being born is 87 days.",
       "rarity": 0.7
-    },
-    {
-      "text": "The cornea is one of only two parts of the human body without blood vessels.",
-      "rarity": 1.0
     },
     {
       "text": "The world's deepest postbox is in Susami Bay, Japan. It's 10 meters underwater.",
@@ -537,16 +417,8 @@
       "rarity": 0.7
     },
     {
-      "text": "The Queen owns all the swans in England.",
-      "rarity": 1.0
-    },
-    {
       "text": "The King of Hearts is the only king without a mustache.",
       "rarity": 1.0
-    },
-    {
-      "text": "A bolt of lightning contains enough energy to toast 100,000 slices of bread.",
-      "rarity": 0.8
     },
     {
       "text": "The first product to have a barcode was Wrigley's gum.",
@@ -562,14 +434,6 @@
     },
     {
       "text": "The average person has four to six dreams a night.",
-      "rarity": 1.0
-    },
-    {
-      "text": "The inventor of the frisbee was turned into a frisbee after he died.",
-      "rarity": 0.8
-    },
-    {
-      "text": "The first computer was invented in the 1940s.",
       "rarity": 1.0
     },
     {
@@ -605,10 +469,6 @@
       "rarity": 1.0
     },
     {
-      "text": "The first video game was created in 1958.",
-      "rarity": 1.0
-    },
-    {
       "text": "The first video game console was the Magnavox Odyssey.",
       "rarity": 1.0
     },
@@ -617,367 +477,1487 @@
       "rarity": 0.8
     },
     {
-      "text": "The first video game character was Pac-Man.",
+      "text": "A full sleep cycle lasts about 90 minutes, and a night usually holds four to six of them.",
       "rarity": 1.0
     },
     {
-      "text": "The first video game to have a story was 'Colossal Cave Adventure'.",
+      "text": "Most vivid dreams happen during REM sleep, when your eyes dart around behind closed lids.",
+      "rarity": 1.0
+    },
+    {
+      "text": "During REM sleep most of your muscles go limp, so you don't act out your dreams.",
+      "rarity": 1.0
+    },
+    {
+      "text": "The sudden twitch you sometimes feel while falling asleep is called a hypnic jerk.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Your body temperature drops slightly while you sleep.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Sounds in the room, like rain or an alarm, can sneak into your dreams.",
+      "rarity": 1.0
+    },
+    {
+      "text": "People who were born blind dream with sound, touch and smell instead of pictures.",
       "rarity": 0.9
     },
     {
-      "text": "The first video game to have a female protagonist was 'Metroid'.",
+      "text": "Sleep helps the brain sort and store what you learned during the day.",
       "rarity": 1.0
     },
     {
-      "text": "The first video game to have a save feature was 'The Legend of Zelda'.",
+      "text": "Most dreams fade from memory within minutes of waking up.",
       "rarity": 1.0
     },
     {
-      "text": "The first video game to have a multiplayer mode was 'Pong'.",
-      "rarity": 1.0
-    },
-    {
-      "text": "The first video game to have a 3D world was 'Battlezone'.",
-      "rarity": 1.0
-    },
-    {
-      "text": "The first video game to have a first-person perspective was 'Maze War'.",
-      "rarity": 0.9
-    },
-    {
-      "text": "The first video game to have a cover system was 'Kill Switch'.",
+      "text": "When most TV was black and white, more people reported dreaming in black and white.",
       "rarity": 0.8
     },
     {
-      "text": "The first video game to have a regenerating health system was 'Halo: Combat Evolved'.",
+      "text": "In a 2002 study, imagining a calm scene helped people fall asleep faster than counting sheep.",
+      "rarity": 0.9
+    },
+    {
+      "text": "A lucid dream is one where you realise you are dreaming while it is still going on.",
       "rarity": 1.0
     },
     {
-      "text": "The first video game to have a physics engine was 'Jurassic Park: Trespasser'.",
+      "text": "Humans spend roughly a third of their lives asleep.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Some birds can sleep with one half of the brain while the other half stays alert.",
+      "rarity": 0.9
+    },
+    {
+      "text": "Frigatebirds can take short naps while flying over the ocean.",
       "rarity": 0.8
     },
     {
-      "text": "The first video game to have a day/night cycle was 'The Legend of Zelda: Ocarina of Time'.",
-      "rarity": 1.0
-    },
-    {
-      "text": "The first video game to have a branching storyline was 'Dragon's Lair'.",
+      "text": "Common swifts can stay in the air for about ten months without landing.",
       "rarity": 0.9
     },
     {
-      "text": "The first video game to have a moral choice system was 'Fable'.",
+      "text": "Giraffes often sleep less than two hours a day, in short naps.",
       "rarity": 1.0
     },
     {
-      "text": "The first video game to have a crafting system was 'Minecraft'.",
+      "text": "Little brown bats can sleep up to 20 hours a day.",
       "rarity": 1.0
     },
     {
-      "text": "The first video game to have a battle royale mode was 'H1Z1: King of the Kill'.",
+      "text": "Bats sleep hanging upside down, ready to drop into flight.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Owls can fly almost silently thanks to the soft fringes on their feathers.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Fireflies flash in special patterns to find each other in the dark.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Some cactus flowers bloom for just a single night and wilt by morning.",
       "rarity": 0.9
     },
     {
-      "text": "The first video game to have a season pass was 'L.A. Noire'.",
+      "text": "The moonflower opens its petals in the evening and closes them after sunrise.",
+      "rarity": 1.0
+    },
+    {
+      "text": "A full moon comes around about every 29.5 days.",
+      "rarity": 1.0
+    },
+    {
+      "text": "The same side of the Moon always faces Earth.",
+      "rarity": 1.0
+    },
+    {
+      "text": "A blue moon is the second full moon in a single calendar month.",
+      "rarity": 1.0
+    },
+    {
+      "text": "A supermoon can look about 14% bigger and 30% brighter than the faintest full moon.",
+      "rarity": 0.9
+    },
+    {
+      "text": "Stars twinkle because their light is bent by moving air in Earth's atmosphere.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Sirius is the brightest star in the night sky.",
+      "rarity": 1.0
+    },
+    {
+      "text": "The North Star is not the brightest star, but it barely moves across the sky.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Shooting stars are tiny grains of space dust burning up in the atmosphere.",
+      "rarity": 1.0
+    },
+    {
+      "text": "The Perseid meteor shower peaks every year in August.",
+      "rarity": 1.0
+    },
+    {
+      "text": "On a dark night you can see the Andromeda Galaxy, 2.5 million light-years away, with no telescope.",
+      "rarity": 0.9
+    },
+    {
+      "text": "Light pollution hides the Milky Way from about a third of people on Earth.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Moonlight is just sunlight reflected off the Moon's grey surface.",
+      "rarity": 1.0
+    },
+    {
+      "text": "The Moon has no light of its own and is about as dark as worn asphalt.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Venus is often the brightest object in the night sky after the Moon.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Light from the Sun takes about 8 minutes and 20 seconds to reach Earth.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Jupiter has the shortest day of any planet, less than 10 hours long.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Saturn's rings are made mostly of chunks of ice.",
+      "rarity": 1.0
+    },
+    {
+      "text": "The Moon drifts about 3.8 centimetres further from Earth every year.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Venus is the hottest planet, even though Mercury is closer to the Sun.",
+      "rarity": 1.0
+    },
+    {
+      "text": "A year on Neptune lasts about 165 Earth years.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Uranus spins on its side, as if it were rolling around the Sun.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Sound cannot travel through the empty vacuum of space.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Hydrogen is the most common element in the universe.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Saturn's moon Titan has lakes and rivers of liquid methane.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Comet 67P smells like rotten eggs, according to the Rosetta spacecraft.",
+      "rarity": 0.9
+    },
+    {
+      "text": "Astronomers call the average colour of the universe 'cosmic latte', a beige close to white.",
+      "rarity": 0.9
+    },
+    {
+      "text": "Earth's spin is slowly slowing down, so days are getting a tiny bit longer.",
+      "rarity": 1.0
+    },
+    {
+      "text": "About 600 million years ago, a day on Earth lasted only around 21 hours.",
       "rarity": 0.8
     },
     {
-      "text": "The first video game to have a loot box system was 'FIFA 09'.",
-      "rarity": 0.9
-    },
-    {
-      "text": "The first video game to have a microtransaction system was 'The Elder Scrolls IV: Oblivion'.",
+      "text": "The Moon is very slowly shrinking as its core cools.",
       "rarity": 1.0
     },
     {
-      "text": "The first video game to have a cloud gaming service was 'OnLive'.",
+      "text": "On average, Mercury is the closest planet to Earth.",
+      "rarity": 0.9
+    },
+    {
+      "text": "There are more than 100 billion galaxies in the observable universe.",
+      "rarity": 1.0
+    },
+    {
+      "text": "The Sun takes about 230 million years to travel once around the centre of the Milky Way.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Mars looks red because its dust is full of rusty iron.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Sunsets on Mars look blue.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Jupiter's Great Red Spot is a storm wider than Earth.",
+      "rarity": 1.0
+    },
+    {
+      "text": "One day on Mars lasts about 24 hours and 37 minutes.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Pluto's heart-shaped plain is a giant field of frozen nitrogen.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Pluto is smaller than Earth's Moon.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Astronauts can grow up to 3% taller while living in space.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Astronauts on the space station see around 16 sunrises every day.",
+      "rarity": 0.9
+    },
+    {
+      "text": "The Apollo 11 guidance computer had only about 4 kilobytes of memory.",
       "rarity": 0.8
     },
     {
-      "text": "The first video game to have a virtual reality mode was 'Dactyl Nightmare'.",
-      "rarity": 0.7
-    },
-    {
-      "text": "The first video game to have an augmented reality mode was 'ARQuake'.",
-      "rarity": 0.7
-    },
-    {
-      "text": "The first video game to have a motion control system was the Nintendo Wii.",
+      "text": "The Sun makes up about 99.8% of all the mass in our solar system.",
       "rarity": 1.0
     },
     {
-      "text": "The first video game to have a voice command system was 'Hey You, Pikachu!'.",
+      "text": "Neptune has the fastest winds in the solar system.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Earth is the only planet not named after a Greek or Roman god.",
+      "rarity": 1.0
+    },
+    {
+      "text": "A lightning bolt strikes somewhere on Earth about 40 to 50 times every second.",
+      "rarity": 1.0
+    },
+    {
+      "text": "About 71% of Earth's surface is covered by water.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Only about 3% of Earth's water is fresh water.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Antarctica holds about 90% of all the ice on Earth.",
+      "rarity": 1.0
+    },
+    {
+      "text": "The Pacific Ocean is larger than all of Earth's land put together.",
+      "rarity": 1.0
+    },
+    {
+      "text": "The Dead Sea is so salty that people float on it with ease.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Lake Baikal is the deepest lake on Earth and holds about a fifth of its fresh surface water.",
+      "rarity": 1.0
+    },
+    {
+      "text": "The Sahara was green with lakes and grassland until about 5,000 years ago.",
       "rarity": 0.9
     },
     {
-      "text": "The first video game to have a touch screen was the Nintendo DS.",
-      "rarity": 1.0
-    },
-    {
-      "text": "The first video game to have a dual screen was the Nintendo DS.",
-      "rarity": 1.0
-    },
-    {
-      "text": "The first video game to have a rumble feature was 'Star Fox 64'.",
-      "rarity": 1.0
-    },
-    {
-      "text": "The first video game to have a memory card was the Neo Geo.",
+      "text": "The Stromboli volcano in Italy has been erupting almost non-stop for over 2,000 years.",
       "rarity": 0.9
     },
     {
-      "text": "The first video game to have a CD-ROM was the Sega CD.",
+      "text": "Earth is not a perfect sphere, it bulges slightly at the equator.",
       "rarity": 1.0
     },
     {
-      "text": "The first video game to have a DVD-ROM was the PlayStation 2.",
+      "text": "Earth races around the Sun at about 107,000 kilometres per hour.",
       "rarity": 1.0
     },
     {
-      "text": "The first video game to have a Blu-ray Disc was the PlayStation 3.",
+      "text": "There is no land at the North Pole, only drifting sea ice.",
       "rarity": 1.0
     },
     {
-      "text": "The first video game to have an online multiplayer mode was 'Snipes'.",
-      "rarity": 0.8
-    },
-    {
-      "text": "The first video game to have a persistent online world was 'MUD1'.",
-      "rarity": 0.7
-    },
-    {
-      "text": "The first video game to have a graphical user interface was 'The Oregon Trail'.",
+      "text": "About 300 million years ago, the continents were joined in one giant landmass called Pangaea.",
       "rarity": 1.0
     },
     {
-      "text": "The first video game to have a point-and-click interface was 'Maniac Mansion'.",
+      "text": "The deepest point in the ocean, in the Mariana Trench, is nearly 11 kilometres down.",
+      "rarity": 1.0
+    },
+    {
+      "text": "If Mount Everest sat in the Mariana Trench, its peak would still be about 2 kilometres underwater.",
       "rarity": 0.9
     },
     {
-      "text": "The first video game to have a real-time strategy genre was 'Dune II'.",
+      "text": "The longest mountain range on Earth runs along the ocean floor.",
       "rarity": 1.0
     },
     {
-      "text": "The first video game to have a tower defense genre was 'Rampart'.",
+      "text": "Measured from its base on the sea floor, Mauna Kea is taller than Mount Everest.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Mount Everest grows a few millimetres taller every year.",
+      "rarity": 1.0
+    },
+    {
+      "text": "In the wet season, a storm nicknamed Hector the Convector forms over Australia's Tiwi Islands almost every afternoon.",
       "rarity": 0.9
     },
     {
-      "text": "The first video game to have a stealth genre was '005'.",
-      "rarity": 0.8
-    },
-    {
-      "text": "The first video game to have a survival horror genre was 'Resident Evil'.",
+      "text": "No bridge crosses the main stretch of the Amazon River.",
       "rarity": 1.0
     },
     {
-      "text": "The first video game to have a rhythm game genre was 'PaRappa the Rapper'.",
+      "text": "Russia stretches across 11 time zones.",
       "rarity": 1.0
     },
     {
-      "text": "The first video game to have a party game genre was 'Mario Party'.",
+      "text": "Australia is wider than the Moon.",
       "rarity": 1.0
     },
     {
-      "text": "The first video game to have a life simulation genre was 'Little Computer People'.",
+      "text": "Canada has more lakes than any other country.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Much of Venice stands on millions of wooden posts driven into the mud.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Earth's inner core is about as hot as the surface of the Sun.",
+      "rarity": 1.0
+    },
+    {
+      "text": "The Earth's crust is thinnest under the oceans.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Earth's magnetic north pole slowly wanders across the Arctic.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Earth is the densest planet in the solar system.",
+      "rarity": 1.0
+    },
+    {
+      "text": "The Amazon is home to about one in ten known species on Earth.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Earth's tallest waterfall, Angel Falls in Venezuela, drops nearly a kilometre.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Snowflakes always have six sides because of the way water molecules fit together.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Aomori in Japan is one of the snowiest cities in the world.",
       "rarity": 0.9
     },
     {
-      "text": "The first video game to have a pet simulation genre was 'Petz'.",
+      "text": "A rainbow is actually a full circle, but the ground usually hides the bottom half.",
       "rarity": 1.0
     },
     {
-      "text": "The first video game to have a dating sim genre was 'Dōkyūsei'.",
-      "rarity": 0.7
+      "text": "Fog is simply a cloud that touches the ground.",
+      "rarity": 1.0
     },
     {
-      "text": "The first video game to have a visual novel genre was 'The Portopia Serial Murder Case'.",
-      "rarity": 0.7
+      "text": "The air around a lightning bolt expands so fast that it makes the sound of thunder.",
+      "rarity": 1.0
     },
     {
-      "text": "The first video game to have an interactive movie genre was 'Astron Belt'.",
-      "rarity": 0.7
+      "text": "Coral reefs are the largest structures ever built by living things.",
+      "rarity": 1.0
     },
     {
-      "text": "The first video game to have a full motion video was 'Dragon's Lair'.",
+      "text": "The Great Barrier Reef can be seen from space.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Glass sponges in the deep sea can live for more than 10,000 years.",
       "rarity": 0.9
     },
     {
-      "text": "The first video game to have a cel-shaded art style was 'Jet Set Radio'.",
+      "text": "Earth has one natural satellite and thousands of human-made ones.",
       "rarity": 1.0
     },
     {
-      "text": "The first video game to have a pixel art style was 'Space Invaders'.",
+      "text": "The word 'planet' comes from a Greek word meaning 'wanderer'.",
       "rarity": 1.0
     },
     {
-      "text": "The first video game to have a voxel art style was 'Comanche: Maximum Overkill'.",
-      "rarity": 0.8
+      "text": "Horseshoe crabs have blue blood that contains copper.",
+      "rarity": 1.0
     },
     {
-      "text": "The first video game to have a procedural generation was 'Rogue'.",
+      "text": "Bats are not blind, and many can see quite well.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Giraffes have been recorded humming to each other at night.",
       "rarity": 0.9
     },
     {
-      "text": "The first video game to have a dynamic difficulty was 'Zanac'.",
-      "rarity": 0.8
-    },
-    {
-      "text": "The first video game to have a New Game Plus mode was 'Chrono Trigger'.",
+      "text": "Flamingos are born grey and turn pink from the food they eat.",
       "rarity": 1.0
     },
     {
-      "text": "The first video game to have an achievement system was 'E-Motion'.",
-      "rarity": 0.8
-    },
-    {
-      "text": "The first video game to have a leaderboard was 'Star Fire'.",
+      "text": "Some orcas have been seen swimming with salmon balanced on their heads like hats.",
       "rarity": 0.9
     },
     {
-      "text": "The first video game to have a replay system was 'Replay'.",
-      "rarity": 0.8
-    },
-    {
-      "text": "The first video game to have a photo mode was 'Gran Turismo 4'.",
+      "text": "Hippos can't really swim, they walk or bounce along the river bottom.",
       "rarity": 1.0
     },
     {
-      "text": "The first video game to have a character creator was 'The Character Creator'.",
+      "text": "Beavers live in cosy lodges, not inside their dams.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Most ginger cats are male.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Emperor penguins can dive deeper than 500 metres.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Each arm of an octopus can taste and act partly on its own.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Crows can remember human faces for years.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Sea otters keep a favourite rock in a pocket of skin under their arm.",
+      "rarity": 1.0
+    },
+    {
+      "text": "A group of owls is called a parliament.",
+      "rarity": 1.0
+    },
+    {
+      "text": "A baby kangaroo is called a joey.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Hummingbirds are the only birds that can fly backwards.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Cheetahs can't roar, but they can purr.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Axolotls can regrow lost legs and even parts of their heart.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Tiny tardigrades can survive the cold vacuum of space.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Honeybees dance to tell each other where to find flowers.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Bees can see ultraviolet patterns on flowers that are invisible to us.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Elephants can recognise themselves in a mirror.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Sharks have no bones, their skeletons are made of cartilage.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Koala fingerprints are so similar to ours that they could confuse an investigator.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Owls can't move their eyes, so they turn their heads instead, up to about 270 degrees.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Sloths move so slowly that algae grows in their fur.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Wood frogs can freeze solid in winter and thaw back to life in spring.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Male seahorses carry the eggs until the babies hatch.",
+      "rarity": 1.0
+    },
+    {
+      "text": "The blue whale is the largest animal alive today.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Squirrels forget where they buried many of their nuts, which helps new trees grow.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Giant pandas spend 10 to 16 hours a day eating.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Earthworms breathe through their skin.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Cats have a third eyelid that helps protect their eyes.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Dogs have about 40 times more smell receptors in their noses than people.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Rabbits' teeth never stop growing.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Goldfish can remember things for months, not just a few seconds.",
+      "rarity": 1.0
+    },
+    {
+      "text": "A group of jellyfish is called a smack.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Penguins only live in the Southern Hemisphere, apart from one species near the equator.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Polar bears have black skin under their fur.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Starfish can regrow lost arms.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Butterflies were once caterpillars that rebuilt their whole bodies inside a chrysalis.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Ants can carry many times their own body weight.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Some parrots can live for more than 80 years.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Woodpeckers have tongues that wrap around the inside of their skulls.",
+      "rarity": 1.0
+    },
+    {
+      "text": "A chameleon's tongue can be longer than its body.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Zebras' stripes are as unique as fingerprints.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Camels store fat, not water, in their humps.",
+      "rarity": 1.0
+    },
+    {
+      "text": "A hedgehog has around 5,000 to 7,000 spines.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Platypuses are mammals that lay eggs.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Kangaroos can't easily walk backwards.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Pigeons can find their way home from hundreds of kilometres away.",
+      "rarity": 1.0
+    },
+    {
+      "text": "A hummingbird's wings can beat more than 50 times a second.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Snakes smell with their tongues.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Male lions' manes get darker as they get older.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Sea stars can turn their stomachs inside out to eat.",
+      "rarity": 1.0
+    },
+    {
+      "text": "An eagle can spot a rabbit from more than a kilometre away.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Ladybugs are a kind of beetle.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Bumblebees can fly in cooler weather than most other bees.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Dolphins call each other by unique whistles, a bit like names.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Humpback whales sing songs that can travel for kilometres underwater.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Electric eels are not true eels, they are a kind of knifefish.",
+      "rarity": 1.0
+    },
+    {
+      "text": "A group of hedgehogs is called an array.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Penguins can drink salt water because a special gland removes the salt.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Grasshoppers have ears on their bellies.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Crickets can tell you the temperature by how fast they chirp.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Mosquitoes are drawn to the carbon dioxide we breathe out.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Some fish, like clownfish, can change from male to female.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Bats are the only mammals that can truly fly.",
+      "rarity": 1.0
+    },
+    {
+      "text": "The okapi looks like a zebra but is actually a close relative of the giraffe.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Gorillas can catch human colds.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Cows have four compartments in their stomachs.",
+      "rarity": 1.0
+    },
+    {
+      "text": "A hippo's sweat is reddish and works a bit like sunscreen.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Identical twins do not have identical fingerprints.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Your own voice sounds different on recordings because you normally also hear it through your bones.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Goosebumps are left over from ancestors who fluffed up their fur to keep warm.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Yawning is contagious, even between people and dogs.",
+      "rarity": 1.0
+    },
+    {
+      "text": "The smallest bone in your body is in your ear and is about the size of a grain of rice.",
+      "rarity": 1.0
+    },
+    {
+      "text": "The thigh bone is the longest and strongest bone in the human body.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Laughter existed long before people learned to speak.",
+      "rarity": 1.0
+    },
+    {
+      "text": "The human eye can tell apart around a million different colours.",
+      "rarity": 1.0
+    },
+    {
+      "text": "You blink about 15 to 20 times a minute.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Fingernails grow faster than toenails.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Your nails tend to grow faster in summer.",
+      "rarity": 1.0
+    },
+    {
+      "text": "The lining of your stomach renews itself every few days.",
+      "rarity": 1.0
+    },
+    {
+      "text": "About 60% of an adult's body is water.",
+      "rarity": 1.0
+    },
+    {
+      "text": "The human body glows very faintly, but it is far too dim for our eyes to see.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Your heart beats around 100,000 times a day.",
+      "rarity": 1.0
+    },
+    {
+      "text": "An adult has about five litres of blood.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Your brain cannot feel pain itself.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Babies are born without kneecaps that show up on X-rays, they harden later.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Humans are the only animals known to blush.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Most people have a dominant eye, just like a dominant hand.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Your sense of smell is closely linked to memory, so scents can bring back old moments.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Your tongue has thousands of taste buds that are replaced every couple of weeks.",
+      "rarity": 1.0
+    },
+    {
+      "text": "The skin is the largest organ of the human body.",
+      "rarity": 1.0
+    },
+    {
+      "text": "You are a little taller in the morning than in the evening.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Hair grows about one centimetre a month.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Bananas are slightly radioactive because of the potassium inside them.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Peanuts are not nuts, they are legumes like peas and beans.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Early cultivated carrots were purple or yellow, orange ones became common later.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Apples float in water because about a quarter of an apple is air.",
+      "rarity": 1.0
+    },
+    {
+      "text": "In the 1830s, ketchup was sold as a medicine.",
       "rarity": 0.9
     },
     {
-      "text": "The first video game to have a level editor was 'Lode Runner'.",
+      "text": "Cucumbers, tomatoes and avocados are all fruits.",
       "rarity": 1.0
     },
     {
-      "text": "The first video game to have a modding community was 'Doom'.",
+      "text": "A pineapple takes about two years to grow.",
       "rarity": 1.0
     },
     {
-      "text": "The first video game to have an esports tournament was 'The Intergalactic Spacewar Olympics'.",
-      "rarity": 0.7
+      "text": "The Aztecs used cacao beans as money.",
+      "rarity": 1.0
     },
     {
-      "text": "The first video game to have a speedrunning community was 'Dragster'.",
-      "rarity": 0.8
+      "text": "Popcorn pops because the water inside each kernel turns into steam.",
+      "rarity": 1.0
     },
     {
-      "text": "The first video game to have a glitch was 'Computer Space'.",
+      "text": "Rice is the main food for more than half of the people on Earth.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Vanilla comes from the pods of an orchid.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Almonds are the seeds of a fruit closely related to peaches.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Potatoes were the first vegetable grown in space.",
+      "rarity": 1.0
+    },
+    {
+      "text": "There are thousands of different varieties of apples.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Chocolate was first enjoyed as a bitter drink, not a sweet bar.",
+      "rarity": 1.0
+    },
+    {
+      "text": "White chocolate contains no cocoa solids, only cocoa butter.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Cashews grow at the bottom of a fruit called the cashew apple.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Bamboo can grow almost a metre in a single day.",
+      "rarity": 1.0
+    },
+    {
+      "text": "The oldest known living tree is more than 4,800 years old.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Sunflowers track the Sun across the sky while they are young.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Pine cones close up when the air is damp and open when it is dry.",
+      "rarity": 1.0
+    },
+    {
+      "text": "A single oak tree can drop tens of thousands of acorns in a good year.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Venus flytraps count touches and only close after being touched twice.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Coffee beans are actually the seeds of a cherry-like fruit.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Honey bees visit about two million flowers to make one jar of honey.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Oxford University was already teaching students before the Aztec Empire was founded.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Cleopatra lived closer in time to the Moon landing than to the building of the Great Pyramid.",
+      "rarity": 1.0
+    },
+    {
+      "text": "The Great Pyramid of Giza was the tallest human-made structure for about 3,800 years.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Vikings did not wear horned helmets.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Napoleon was about average height for a Frenchman of his time.",
+      "rarity": 1.0
+    },
+    {
+      "text": "The Eiffel Tower was meant to stand for only 20 years.",
+      "rarity": 1.0
+    },
+    {
+      "text": "The Statue of Liberty was originally a shiny copper brown before it turned green.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Paper money was first used in China more than a thousand years ago.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Chess grew out of an old Indian game called chaturanga.",
+      "rarity": 1.0
+    },
+    {
+      "text": "The word 'robot' was first used in a 1920 Czech play.",
+      "rarity": 1.0
+    },
+    {
+      "text": "The word 'alphabet' comes from alpha and beta, the first two Greek letters.",
+      "rarity": 1.0
+    },
+    {
+      "text": "The '&' sign, called an ampersand, was once taught as the last letter of the English alphabet.",
+      "rarity": 1.0
+    },
+    {
+      "text": "In Italian the '@' sign is called 'chiocciola', which means snail.",
+      "rarity": 1.0
+    },
+    {
+      "text": "In Russian the '@' sign is nicknamed 'sobaka', which means dog.",
+      "rarity": 1.0
+    },
+    {
+      "text": "About 7,000 languages are spoken in the world today.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Papua New Guinea has more than 800 living languages.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Japanese is written with three different writing systems.",
+      "rarity": 1.0
+    },
+    {
+      "text": "The word 'OK' started as a joke abbreviation in an American newspaper in 1839.",
+      "rarity": 1.0
+    },
+    {
+      "text": "The word 'quarantine' comes from the Italian for 'forty days'.",
+      "rarity": 1.0
+    },
+    {
+      "text": "The ancient Egyptians played a board game called senet.",
+      "rarity": 1.0
+    },
+    {
+      "text": "The first known zoo was built in ancient Egypt.",
+      "rarity": 1.0
+    },
+    {
+      "text": "The Romans used concrete that is still standing after 2,000 years.",
+      "rarity": 1.0
+    },
+    {
+      "text": "The first Olympic Games were held in ancient Greece in 776 BC.",
+      "rarity": 1.0
+    },
+    {
+      "text": "The Great Wall of China is actually many walls built over centuries.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Machu Picchu was built without mortar, its stones fit together tightly.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Ancient Egyptians used toothpaste made from crushed eggshells and ash.",
+      "rarity": 1.0
+    },
+    {
+      "text": "The printing press was developed in Europe by Johannes Gutenberg around 1440.",
+      "rarity": 1.0
+    },
+    {
+      "text": "The Library of Alexandria tried to collect a copy of every book in the known world.",
+      "rarity": 1.0
+    },
+    {
+      "text": "The first wheels were used for making pottery, not for carts.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Stonehenge is older than the Great Pyramid of Giza.",
+      "rarity": 1.0
+    },
+    {
+      "text": "The Leaning Tower of Pisa started leaning while it was still being built.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Big Ben is the name of the bell, not the clock tower.",
+      "rarity": 1.0
+    },
+    {
+      "text": "London's Underground, opened in 1863, is the oldest metro in the world.",
+      "rarity": 1.0
+    },
+    {
+      "text": "The first passenger train service opened in England in 1825.",
+      "rarity": 1.0
+    },
+    {
+      "text": "The first photograph that still exists was taken around 1826 and needed hours of exposure.",
+      "rarity": 1.0
+    },
+    {
+      "text": "The Wright brothers' first flight was shorter than the wingspan of a modern jumbo jet.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Ancient sailors navigated at night by the stars.",
+      "rarity": 1.0
+    },
+    {
+      "text": "The first computer mouse was carved out of wood.",
+      "rarity": 1.0
+    },
+    {
+      "text": "The QWERTY keyboard layout was designed for typewriters.",
+      "rarity": 1.0
+    },
+    {
+      "text": "The first webcam was set up to watch a coffee pot at Cambridge University.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Bluetooth is named after a Danish king, Harald Bluetooth.",
+      "rarity": 1.0
+    },
+    {
+      "text": "The 'save' icon is still a floppy disk, even though few people use them now.",
+      "rarity": 1.0
+    },
+    {
+      "text": "CAPTCHA stands for 'Completely Automated Public Turing test to tell Computers and Humans Apart'.",
+      "rarity": 1.0
+    },
+    {
+      "text": "In 1947, engineers found a real moth stuck inside a computer and taped it into their logbook.",
       "rarity": 0.9
     },
     {
-      "text": "The first video game to have an easter egg was 'Adventure'.",
+      "text": "The first image ever uploaded to the web was a photo of a comedy band.",
       "rarity": 1.0
     },
     {
-      "text": "The first video game to have a cheat code was 'The Konami Code'.",
+      "text": "A 1980 hard drive that held one gigabyte weighed over 200 kilograms.",
       "rarity": 1.0
     },
     {
-      "text": "The first video game to have a demo was 'Super Mario Bros. 3'.",
+      "text": "The '@' sign in email addresses was chosen in 1971 by Ray Tomlinson.",
       "rarity": 1.0
     },
     {
-      "text": "The first video game to have a trailer was 'Super Mario 64'.",
+      "text": "The first iPhone was released in 2007.",
       "rarity": 1.0
     },
     {
-      "text": "The first video game to have a review was 'Computer Space'.",
+      "text": "Most of the world's internet traffic travels through cables on the ocean floor.",
+      "rarity": 1.0
+    },
+    {
+      "text": "The first text message ever sent simply said 'Merry Christmas'.",
+      "rarity": 1.0
+    },
+    {
+      "text": "The first known computer programmer was Ada Lovelace, in the 1840s.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Wi-Fi works using radio waves, the same kind of waves used by radio stations.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Van Gogh sold very few paintings during his lifetime.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Beethoven kept composing music after he lost his hearing.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Mozart wrote his first pieces of music when he was five.",
+      "rarity": 1.0
+    },
+    {
+      "text": "A standard piano has 88 keys.",
+      "rarity": 1.0
+    },
+    {
+      "text": "A single LEGO brick can hold the weight of over 350,000 other bricks.",
+      "rarity": 1.0
+    },
+    {
+      "text": "The name LEGO comes from the Danish words 'leg godt', meaning 'play well'.",
+      "rarity": 1.0
+    },
+    {
+      "text": "A Rubik's Cube has about 43 quintillion possible positions.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Any scrambled Rubik's Cube can be solved in 20 moves or fewer.",
+      "rarity": 1.0
+    },
+    {
+      "text": "The oldest known musical instruments are flutes made of bird bone.",
+      "rarity": 1.0
+    },
+    {
+      "text": "The yo-yo has been played with for more than 2,000 years.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Crayola has made hundreds of different crayon colours.",
+      "rarity": 1.0
+    },
+    {
+      "text": "The Persona series began as a spin-off of the Megami Tensei games.",
+      "rarity": 1.0
+    },
+    {
+      "text": "In Persona 3, the Dark Hour is a hidden hour that begins at midnight.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Social Links, the bonds you build with friends, were introduced in Persona 3.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Composer Shoji Meguro created the music for Persona 3, 4 and 5.",
+      "rarity": 1.0
+    },
+    {
+      "text": "The word 'persona' comes from Latin for a mask worn by actors.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Persona games mix school life and daily routines with dungeon exploring.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Tennis for Two, made in 1958, was one of the earliest video games and ran on an oscilloscope.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Mario first appeared in Donkey Kong as a carpenter called Jumpman.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Mario got his moustache because early pixels could not show a mouth clearly.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Pac-Man was almost released in the West as Puck-Man.",
+      "rarity": 1.0
+    },
+    {
+      "text": "The famous Konami Code first appeared in the game Gradius.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Nintendo was founded in 1889 and started out making playing cards.",
+      "rarity": 1.0
+    },
+    {
+      "text": "The name Atari comes from a term in the board game Go.",
+      "rarity": 1.0
+    },
+    {
+      "text": "The Legend of Zelda was inspired by Shigeru Miyamoto exploring fields and caves as a child.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Tetris was created by Alexey Pajitnov in Moscow in 1984.",
+      "rarity": 1.0
+    },
+    {
+      "text": "The Tetris theme is based on a 19th-century Russian folk song called Korobeiniki.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Sonic the Hedgehog is blue to match the colour of Sega's logo.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Among Us was originally going to be called SpaceMafia.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Plants vs. Zombies was almost named Lawn of the Dead.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Many characters in Undertale are named after fonts, like Sans and Papyrus.",
+      "rarity": 1.0
+    },
+    {
+      "text": "The Sims started as an idea for an architecture game.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Counter-Strike began as a fan-made mod for Half-Life.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Assassin's Creed began as a spin-off idea for Prince of Persia.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Pikachu's name mixes the Japanese sounds for a sparkle and a squeak.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Kirby's early placeholder name was Popopo.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Link was left-handed in most early Zelda games.",
+      "rarity": 1.0
+    },
+    {
+      "text": "The original Game Boy came out in 1989.",
+      "rarity": 1.0
+    },
+    {
+      "text": "The first PlayStation grew out of a CD add-on project with Nintendo.",
+      "rarity": 1.0
+    },
+    {
+      "text": "In Super Mario Bros., the bushes and the clouds use the same picture in different colours.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Pong was Atari's first big arcade hit, released in 1972.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Atari's Adventure hid one of gaming's most famous early secrets: the creator's name in a hidden room.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Stardew Valley was made almost entirely by one developer, Eric Barone.",
+      "rarity": 1.0
+    },
+    {
+      "text": "The first Resident Evil helped make the term 'survival horror' popular.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Dota 2's lead designer is known only by the nickname IceFrog.",
+      "rarity": 1.0
+    },
+    {
+      "text": "The 1993 Super Mario Bros. movie was one of the first Hollywood films based on a video game.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Chrono Trigger helped popularise the 'New Game Plus' mode.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Dune II set many of the rules that later real-time strategy games followed.",
+      "rarity": 1.0
+    },
+    {
+      "text": "PaRappa the Rapper is often called the first modern rhythm game.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Jet Set Radio helped make the cel-shaded art style famous.",
+      "rarity": 1.0
+    },
+    {
+      "text": "In 1972, Stanford students held a Spacewar tournament, one of the first video game competitions.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Minecraft is the best-selling video game of all time.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Minecraft was first released to the public in May 2009.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Minecraft's very first name was 'Cave Game'.",
+      "rarity": 1.0
+    },
+    {
+      "text": "The Creeper was born from a coding mistake while making a pig.",
+      "rarity": 1.0
+    },
+    {
+      "text": "The sounds of the Ghast were recorded from C418's cat.",
+      "rarity": 1.0
+    },
+    {
+      "text": "C418, the composer of Minecraft's music, is Daniel Rosenfeld.",
+      "rarity": 1.0
+    },
+    {
+      "text": "The word 'mojang' means 'gadget' in Swedish.",
+      "rarity": 1.0
+    },
+    {
+      "text": "A full day and night in Minecraft lasts 20 real minutes.",
+      "rarity": 1.0
+    },
+    {
+      "text": "The Minecraft world border sits 30 million blocks away from the centre.",
+      "rarity": 1.0
+    },
+    {
+      "text": "In old versions of Minecraft, the strange 'Far Lands' appeared about 12.5 million blocks from the centre.",
       "rarity": 0.9
     },
     {
-      "text": "The first video game to have a magazine was 'Computer and Video Games'.",
-      "rarity": 0.9
-    },
-    {
-      "text": "The first video game to have a TV show was 'Video Power'.",
-      "rarity": 0.8
-    },
-    {
-      "text": "The first video game to have a movie was 'Super Mario Bros.'.",
+      "text": "Herobrine was never in Minecraft, though update notes jokingly say he was removed.",
       "rarity": 1.0
     },
     {
-      "text": "The first video game to have a theme park was 'Nintendo Land'.",
+      "text": "Naming a mob 'Dinnerbone' with a name tag flips it upside down.",
       "rarity": 1.0
     },
     {
-      "text": "The first video game to have a museum was 'The Art of Video Games'.",
-      "rarity": 0.9
-    },
-    {
-      "text": "The first video game to have a Nobel Prize was 'Foldit'.",
-      "rarity": 0.7
-    },
-    {
-      "text": "The first video game to have a Guinness World Record was 'Pac-Man'.",
+      "text": "Naming a sheep 'jeb_' makes its wool cycle through rainbow colours.",
       "rarity": 1.0
     },
     {
-      "text": "The first video game to have a star on the Hollywood Walk of Fame was 'Pac-Man'.",
+      "text": "In Minecraft, one block is meant to be one cubic metre.",
       "rarity": 1.0
     },
     {
-      "text": "The first video game to have a postage stamp was 'Space Invaders'.",
-      "rarity": 0.9
-    },
-    {
-      "text": "The first video game to have a coin was 'Pong'.",
+      "text": "Lightning can turn a pig into a zombified piglin and a villager into a witch.",
       "rarity": 1.0
     },
     {
-      "text": "The first video game to have a toy was 'Pong'.",
+      "text": "Creepers are afraid of cats and ocelots.",
       "rarity": 1.0
     },
     {
-      "text": "The first video game to have a cereal was 'Pac-Man'.",
+      "text": "Phantoms appear if you go three in-game days without sleeping.",
       "rarity": 1.0
     },
     {
-      "text": "The first video game to have a soda was 'Donkey Kong'.",
+      "text": "Beds explode if you try to sleep in the Nether or the End.",
       "rarity": 1.0
     },
     {
-      "text": "The first video game to have a candy was 'Pac-Man'.",
+      "text": "Villagers go to bed at night in Minecraft.",
       "rarity": 1.0
     },
     {
-      "text": "The first video game to have a comic book was 'Pac-Man'.",
+      "text": "Foxes in Minecraft sleep during the day.",
       "rarity": 1.0
     },
     {
-      "text": "The first video game to have a novel was 'Pac-Man'.",
+      "text": "Bees in Minecraft fly home to their nest at night and when it rains.",
       "rarity": 1.0
     },
     {
-      "text": "The first video game to have a manga was 'Pac-Man'.",
+      "text": "Parrots dance when a jukebox is playing nearby.",
       "rarity": 1.0
     },
     {
-      "text": "The first video game to have an anime was 'Pac-Man'.",
+      "text": "Dolphins will lead you to treasure if you feed them raw fish.",
       "rarity": 1.0
     },
     {
-      "text": "The first video game to have a soundtrack was 'Pac-Man'.",
+      "text": "Endermen take damage from water and rain.",
       "rarity": 1.0
     },
     {
-      "text": "The first video game to have a concert was 'The Legend of Zelda'.",
+      "text": "Snow golems melt in hot biomes.",
       "rarity": 1.0
     },
     {
-      "text": "The first video game to have a musical was 'Pac-Man'.",
+      "text": "The Minecraft music disc '11' looks cracked.",
       "rarity": 1.0
     },
     {
-      "text": "The first video game to have a play was 'Pac-Man'.",
+      "text": "The End Poem in Minecraft was written by Irish author Julian Gough.",
       "rarity": 1.0
     },
     {
-      "text": "The first video game to have a ballet was 'Pac-Man'.",
+      "text": "The Wither is a boss that players build themselves from soul sand and skulls.",
       "rarity": 1.0
     },
     {
-      "text": "The first video game to have an opera was 'Pac-Man'.",
+      "text": "Netherite items don't burn in lava, they float on top of it.",
+      "rarity": 1.0
+    },
+    {
+      "text": "In Minecraft, a note block's sound changes with the block placed under it.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Turtle eggs in Minecraft are more likely to hatch at night.",
+      "rarity": 1.0
+    },
+    {
+      "text": "The Allay was chosen by players in the 2021 Minecraft mob vote.",
+      "rarity": 1.0
+    },
+    {
+      "text": "The Sniffer won the 2022 Minecraft mob vote.",
+      "rarity": 1.0
+    },
+    {
+      "text": "The Glow Squid won the 2020 Minecraft mob vote.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Minecraft Java Edition is written in Java, while Bedrock Edition is written in C++.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Goats in Minecraft can drop their horns when they ram into hard blocks.",
+      "rarity": 1.0
+    },
+    {
+      "text": "In Minecraft, cats sometimes bring gifts to players who sleep nearby.",
+      "rarity": 1.0
+    },
+    {
+      "text": "A Minecraft player is 1.8 blocks tall.",
+      "rarity": 1.0
+    },
+    {
+      "text": "In Minecraft, sleeping resets the timer that summons Phantoms.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Every block you travel in the Nether equals eight blocks in the Overworld.",
       "rarity": 1.0
     }
   ]

@@ -29,11 +29,17 @@ class ResourceIntegrityTest {
 
     private static final List<String> THEMED_TEXTURES = List.of(
             "frame", "info", "info_mvp", "badge", "days", "stats_panel",
-            "achievement_badge", "tooltip", "button_left", "button_right", "sleeping_hud");
+            "achievement_badge", "tooltip", "button_left", "button_right", "sleeping_hud",
+            "comfort_achieved", "comfort_locked");
 
     private static final List<String> SHARED_TEXTURES = List.of(
             "overlay/nightmares/skull", "hud/scale", "hud/fill", "hud/well_rested",
-            "hud/mvp", "icon", "overlay/space/progress", "overlay/nightmares/progress");
+            "hud/mvp", "icon", "overlay/space/progress", "overlay/nightmares/progress",
+            "config/button", "config/button_hover", "config/slide_area", "config/slider",
+            "config/slider_hover", "config/field", "config/field_active", "config/field_hover",
+            "config/page_slider", "config/page_slider_hover",
+            "config/curseforge", "config/modrinth", "config/menu_title", "config/menu_config", "config/delete", "config/delete_hover",
+            "config/control_button", "config/control_button_hover", "config/modal", "config/drop", "config/error");
 
     private static final List<String> SPACE_TEXTURES = List.of(
             "blue_giant", "orange_dwarf", "quasi_star",

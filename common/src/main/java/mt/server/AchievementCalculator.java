@@ -61,6 +61,23 @@ public class AchievementCalculator {
         return (eq == null || value == eq) && (min == null || value >= min) && (max == null || value <= max);
     }
 
+    public static String recordStat(String id) {
+        return switch (id) {
+            case "distance_record" -> "distance";
+            case "blocks_record" -> "blocks";
+            case "mobs_record" -> "mobs";
+            default -> null;
+        };
+    }
+
+    public static int recordValue(String stat, StatsStorage.SavedPlayerStats saved) {
+        return switch (stat) {
+            case "distance" -> saved.recordDistance;
+            case "blocks" -> saved.recordBlocks;
+            default -> saved.recordMobs;
+        };
+    }
+
     public static String determineMvp(List<PlayerSummaryData> players) {
         MidnightThoughtsConfig.MvpSettings mvpSettings = CONFIG.getMvp();
         if (!mvpSettings.enabled || players.size() <= 1) return null;

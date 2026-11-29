@@ -1,0 +1,49 @@
+package mt.client.ui.config;
+
+import java.util.function.BooleanSupplier;
+import java.util.function.DoubleSupplier;
+
+final class Reveal implements DoubleSupplier {
+    static final float DURATION_MS = 250.0f;
+
+    private static final float REFERENCE_HEIGHT = 120.0f;
+    private static final float MAX_STRETCH = 3.0f;
+
+    private final BooleanSupplier target;
+    private float duration;
+    private float value;
+    private long last = System.currentTimeMillis();
+
+    Reveal(BooleanSupplier target) {
+        this(target, DURATION_MS);
+    }
+
+    Reveal(BooleanSupplier target, float duration) {
+        this.target = target;
+        this.duration = duration;
+        this.value = target.getAsBoolean() ? 1.0f : 0.0f;
+    }
+
+    void fitHeight(int height) {
+        duration = DURATION_MS * Math.max(1.0f, Math.min(MAX_STRETCH, (float) Math.sqrt(height / REFERENCE_HEIGHT)));
+    }
+
+    static float ease(float t) {
+        float clamped = Math.max(0.0f, Math.min(1.0f, t));
+        return clamped * clamped * (3.0f - 2.0f * clamped);
+    }
+
+    static float easeInOut(float t) {
+        float clamped = Math.max(0.0f, Math.min(1.0f, t));
+        return clamped < 0.5f ? 2 * clamped * clamped : 1 - (float) Math.pow(-2 * clamped + 2, 2) / 2;
+    }
+
+    @Override
+    public double getAsDouble() {
+        long now = System.currentTimeMillis();
+        float step = (now - last) / duration;
+        last = now;
+        value = target.getAsBoolean() ? Math.min(1.0f, value + step) : Math.max(0.0f, value - step);
+        return ease(value);
+    }
+}

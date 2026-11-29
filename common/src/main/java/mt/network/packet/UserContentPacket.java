@@ -1,6 +1,7 @@
 package mt.network.packet;
 
 import mt.MTConstants;
+import mt.common.UserSlide;
 import mt.network.MTPacket;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
@@ -10,18 +11,19 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-public record UserContentPacket(Map<String, List<String>> content) implements MTPacket {
+public record UserContentPacket(Map<String, List<UserSlide>> content) implements MTPacket {
     public static final ResourceLocation ID = MTConstants.id("user_content");
 
     public static UserContentPacket read(FriendlyByteBuf buf) {
         int mapSize = buf.readVarInt();
-        Map<String, List<String>> map = new HashMap<>();
+        Map<String, List<UserSlide>> map = new HashMap<>();
         for (int i = 0; i < mapSize; i++) {
             String key = buf.readUtf();
             int listSize = buf.readVarInt();
-            List<String> list = new ArrayList<>();
+            List<UserSlide> list = new ArrayList<>();
             for (int j = 0; j < listSize; j++) {
-                list.add(buf.readUtf());
+                String text = buf.readUtf();
+                list.add(new UserSlide(text, UserSlide.clampRarity(buf.readFloat())));
             }
             map.put(key, list);
         }
@@ -31,11 +33,12 @@ public record UserContentPacket(Map<String, List<String>> content) implements MT
     @Override
     public void write(FriendlyByteBuf buf) {
         buf.writeVarInt(content().size());
-        for (Map.Entry<String, List<String>> entry : content().entrySet()) {
+        for (Map.Entry<String, List<UserSlide>> entry : content().entrySet()) {
             buf.writeUtf(entry.getKey());
             buf.writeVarInt(entry.getValue().size());
-            for (String s : entry.getValue()) {
-                buf.writeUtf(s);
+            for (UserSlide slide : entry.getValue()) {
+                buf.writeUtf(slide.text());
+                buf.writeFloat(slide.rarity());
             }
         }
     }

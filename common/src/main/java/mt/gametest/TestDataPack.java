@@ -29,10 +29,13 @@ final class TestDataPack {
         try {
             Files.createDirectories(root);
             Files.writeString(root.resolve("pack.mcmeta"), PACK_META, StandardCharsets.UTF_8);
-            Path tags = root.resolve("data/midnightthoughts/tags/blocks");
-            Files.createDirectories(tags);
             for (Map.Entry<String, String> tag : blockTags.entrySet()) {
-                Files.writeString(tags.resolve(tag.getKey() + ".json"), tag.getValue(), StandardCharsets.UTF_8);
+                String key = tag.getKey();
+                int split = key.indexOf(':');
+                String namespace = split < 0 ? "midnightthoughts" : key.substring(0, split);
+                Path file = root.resolve("data/" + namespace + "/tags/blocks/" + key.substring(split + 1) + ".json");
+                Files.createDirectories(file.getParent());
+                Files.writeString(file, tag.getValue(), StandardCharsets.UTF_8);
             }
         } catch (IOException exception) {
             throw new UncheckedIOException(exception);

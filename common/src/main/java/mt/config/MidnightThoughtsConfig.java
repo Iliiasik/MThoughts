@@ -16,7 +16,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Function;
 
 public final class MidnightThoughtsConfig {
@@ -127,6 +126,64 @@ public final class MidnightThoughtsConfig {
         adopt(load());
     }
 
+    public void resetSection(String section) {
+        switch (section) {
+            case "sleepOverlay" -> sleepOverlay = new SleepOverlaySettings();
+            case "mvp" -> {
+                mvp = new MvpSettings();
+                experience = new ExperienceSettings();
+            }
+            case "comfort" -> comfort = new ComfortSettings();
+            case "server" -> server = new ServerSettings();
+            case "integrations" -> integrations = new IntegrationSettings();
+            case "wellRested" -> wellRested = new WellRestedSettings();
+            case "ui" -> {
+                UISettings fresh = new UISettings();
+                fresh.copyPersonal(ui);
+                ui = fresh;
+            }
+            case "personal" -> ui.copyPersonal(new UISettings());
+            default -> { }
+        }
+    }
+
+    public static MidnightThoughtsConfig defaults() {
+        return new MidnightThoughtsConfig();
+    }
+
+    public static void backupCurrent() {
+        Path configPath = getConfigPath();
+        if (!Files.exists(configPath)) return;
+        try {
+            Files.copy(configPath, configPath.resolveSibling(BACKUP_CONFIG_FILE), StandardCopyOption.REPLACE_EXISTING);
+        } catch (IOException e) {
+            LOGGER.error("Failed to back up configuration: {}", e.getMessage());
+        }
+    }
+
+    public static MidnightThoughtsConfig fromJson(String json) {
+        try {
+            return GSON.fromJson(json, MidnightThoughtsConfig.class);
+        } catch (RuntimeException exception) {
+            return null;
+        }
+    }
+
+    public MidnightThoughtsConfig copy() {
+        return GSON.fromJson(GSON.toJson(this), MidnightThoughtsConfig.class);
+    }
+
+    public String toJson() {
+        return GSON.toJson(this);
+    }
+
+    public static void applyEdited(MidnightThoughtsConfig edited) {
+        MidnightThoughtsConfig fresh = edited.copy();
+        fresh.validate();
+        adopt(fresh);
+        getInstance().save();
+    }
+
     private static void adopt(MidnightThoughtsConfig fresh) {
         if (instance == null) {
             instance = fresh;
@@ -234,10 +291,6 @@ public final class MidnightThoughtsConfig {
         return synced(SyncConfigPacket::enableDailySummaryScreen, sleepOverlay.enableDailySummaryScreen);
     }
 
-    public boolean isUseFactsApi() {
-        return synced(SyncConfigPacket::useFactsApi, sleepOverlay.useFactsApi);
-    }
-
     public boolean isUserContentReplaces() {
         return synced(SyncConfigPacket::userContentReplaces, sleepOverlay.userContentReplaces);
     }
@@ -286,11 +339,11 @@ public final class MidnightThoughtsConfig {
         return synced(SyncConfigPacket::showSlideProgress, sleepOverlay.showSlideProgress);
     }
 
-    public int getRandomSlideDisplayTime() {
+    public int getSlideDisplayTime(float length) {
         int min = synced(SyncConfigPacket::minSlideDisplayTimeMs, sleepOverlay.minSlideDisplayTimeMs);
         int max = synced(SyncConfigPacket::maxSlideDisplayTimeMs, sleepOverlay.maxSlideDisplayTimeMs);
         if (min >= max) return min;
-        return ThreadLocalRandom.current().nextInt(min, max);
+        return min + Math.round((max - min) * Math.max(0.0f, Math.min(1.0f, length)));
     }
 
     private static <T> T synced(Function<SyncConfigPacket, T> fromServer, T local) {
@@ -315,7 +368,6 @@ public final class MidnightThoughtsConfig {
         public boolean enableOverlay = true;
         public boolean enableImage = true;
         public boolean enableDailySummaryScreen = true;
-        public boolean useFactsApi = false;
         public boolean userContentReplaces = false;
         public boolean hideChatWhenSleeping = true;
         public boolean hideHudMessagesWhenSleeping = true;
@@ -447,5 +499,17 @@ public final class MidnightThoughtsConfig {
         public boolean hideSleepingPlayersHud = false;
         public int summaryScale = SUMMARY_SCALE_AUTO;
         public String summaryStyle = SUMMARY_STYLE_TABLE;
+        public boolean showComfortTooltip = true;
+
+        public void copyPersonal(UISettings other) {
+            summaryScale = other.summaryScale;
+            summaryStyle = other.summaryStyle;
+            showComfortTooltip = other.showComfortTooltip;
+        }
+
+        public boolean samePersonal(UISettings other) {
+            return summaryScale == other.summaryScale && summaryStyle.equals(other.summaryStyle)
+                    && showComfortTooltip == other.showComfortTooltip;
+        }
     }
 }

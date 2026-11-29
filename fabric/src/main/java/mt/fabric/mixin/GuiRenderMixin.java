@@ -36,5 +36,6 @@ public abstract class GuiRenderMixin {
     )
     private void midnightthoughts$renderSleepingPlayersHud(GuiGraphics guiGraphics, float partialTick, CallbackInfo ci) {
         MTClient.renderSleepingPlayersHud(guiGraphics);
+        MTClient.renderComfortTooltip(guiGraphics);
     }
 }

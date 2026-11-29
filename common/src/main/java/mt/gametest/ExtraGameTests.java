@@ -4,6 +4,7 @@ import mt.gametest.TestContext.Bed;
 import mt.gametest.TestContext.Decor;
 import mt.network.packet.DailySummaryPacket;
 import mt.network.packet.MoonPhasePacket;
+import mt.server.AchievementLoader;
 import mt.server.ComfortCalculator;
 import mt.server.DailyStatsManager;
 import mt.server.MTServer;
@@ -159,6 +160,8 @@ final class ExtraGameTests {
         String id = "api";
         categories.add(new TestCatalog.Category(id, "Events for other mods", List.of(
                 "comfort calculated, nightmare, Well Rested applied, Well Rested expired and MVP determined",
+                "sleep blocked can let the player sleep, the night result carries the stats of the night",
+                "a beaten record and a custom achievement each fire their own event",
                 "each fires exactly once with the right player and values on this loader")));
 
         cases.add(new GameTestCase(id, "comfort_and_nightmare", "Comfort and nightmare events fire once with the right values", 600, ctx -> {
@@ -177,6 +180,67 @@ final class ExtraGameTests {
                 ctx.equal(1, nightmares.size(), "nightmare events");
                 ctx.equal(-1, nightmares.get(0).value(), "comfort in the nightmare event");
             });
+        }));
+
+        cases.add(new GameTestCase(id, "sleep_blocked_event", "The sleep blocked event fires and can let the player sleep", 200, ctx -> {
+            Bed bed = ctx.bed(10, 10);
+            ctx.decorate(bed, Decor.MACABRE, Decor.HOSTILE);
+            MockPlayer player = ctx.joinAt("Stubborn", bed);
+            ctx.night();
+            ctx.idle(2).then(() -> {
+                ctx.check(ctx.sleep(player, bed).left().isPresent(), "the blocked bed accepted the player");
+                List<ApiEventLog.Entry> blocked = ApiEventLog.of("sleep_blocked", player.uuid());
+                ctx.equal(1, blocked.size(), "sleep blocked events");
+                ctx.equal(-2, blocked.get(0).value(), "comfort in the sleep blocked event");
+                ApiEventLog.setAllowBlockedSleep(true);
+                ctx.sleepOrFail(player, bed);
+                ctx.equal(2, ApiEventLog.of("sleep_blocked", player.uuid()).size(), "sleep blocked events after the second try");
+            });
+        }));
+
+        cases.add(new GameTestCase(id, "night_completed_event", "The night completed event carries the stats of the night", 600, ctx -> {
+            Bed bed = SleepGameTests.litBed(ctx, 10);
+            MockPlayer player = ctx.joinAt("Hunter", bed);
+            player.get().awardStat(Stats.MOB_KILLS, 2);
+            ctx.night();
+            ctx.idle(2).then(() -> ctx.sleepOrFail(player, bed))
+                    .sleepThroughTheNight("the night to pass", player)
+                    .then(() -> {
+                        List<ApiEventLog.Entry> nights = ApiEventLog.of("night", player.uuid());
+                        ctx.equal(1, nights.size(), "night completed events");
+                        ctx.equal(2, nights.get(0).extra(), "mobs killed in the night result");
+                        ctx.equal("calm", nights.get(0).text(), "nightmare flag in the night result");
+                    });
+        }));
+
+        cases.add(new GameTestCase(id, "record_and_achievement_events", "A beaten record and a custom achievement fire their events", 1200, ctx -> {
+            CommandGameTests.writeAchievements("{\"achievements\":[{\"id\":\"jumper\",\"name\":\"Jumper\",\"conditions\":{\"jumpsMin\":10}}]}");
+            AchievementLoader.reload();
+            Bed bed = SleepGameTests.litBed(ctx, 10);
+            MockPlayer player = ctx.joinAt("Athlete", bed);
+            player.get().awardStat(Stats.WALK_ONE_CM, 1000);
+            player.get().awardStat(Stats.JUMP, 15);
+            ctx.night();
+            ctx.idle(2).then(() -> ctx.sleepOrFail(player, bed))
+                    .sleepThroughTheNight("the first night", player)
+                    .then(() -> {
+                        List<ApiEventLog.Entry> achievements = ApiEventLog.of("achievement", player.uuid());
+                        ctx.equal(1, achievements.size(), "achievement events");
+                        ctx.equal("jumper", achievements.get(0).text(), "achievement id in the event");
+                        ctx.equal(0, ApiEventLog.of("record", player.uuid()).size(), "record events on the first night");
+                        player.get().awardStat(Stats.WALK_ONE_CM, 3000);
+                        ctx.night();
+                    })
+                    .idle(2)
+                    .then(() -> ctx.sleepOrFail(player, bed))
+                    .sleepThroughTheNight("the second night", player)
+                    .then(() -> {
+                        List<ApiEventLog.Entry> records = ApiEventLog.of("record", player.uuid());
+                        ctx.equal(1, records.size(), "record events");
+                        ctx.equal("distance", records.get(0).text(), "stat of the record");
+                        ctx.check(records.get(0).value() > 0, "record value " + records.get(0).value());
+                        ctx.equal(1, ApiEventLog.of("achievement", player.uuid()).size(), "achievement given again");
+                    });
         }));
 
         cases.add(new GameTestCase(id, "well_rested_events", "Applied and expired events carry level, MVP flag and duration", 100, ctx -> {

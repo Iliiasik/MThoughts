@@ -4,6 +4,7 @@ import mt.cache.ClientAchievementCache;
 import mt.client.ui.engine.RenderHelper;
 import mt.client.ui.engine.RenderUtils;
 import mt.server.AchievementDefinition;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 
@@ -40,8 +41,9 @@ public final class AchievementRenderer {
         for (AchievementDefinition def : ClientAchievementCache.get()) {
             if (def.id.equals(achievementId)) {
                 List<String> lines = new ArrayList<>(2);
-                lines.add(def.name);
-                if (def.tooltip != null && !def.tooltip.isBlank()) lines.add(def.tooltip);
+                String language = Minecraft.getInstance().getLanguageManager().getSelected();
+                lines.add(def.name.get(language));
+                if (def.tooltip != null && !def.tooltip.isBlank()) lines.add(def.tooltip.get(language));
                 return lines;
             }
         }

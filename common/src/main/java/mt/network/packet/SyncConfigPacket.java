@@ -17,7 +17,6 @@ public record SyncConfigPacket(
         boolean enableOverlay,
         boolean enableImage,
         boolean enableDailySummaryScreen,
-        boolean useFactsApi,
         boolean userContentReplaces,
         boolean hideChatWhenSleeping,
         String theme,
@@ -51,7 +50,6 @@ public record SyncConfigPacket(
                 o.enableOverlay,
                 o.enableImage,
                 o.enableDailySummaryScreen,
-                o.useFactsApi,
                 o.userContentReplaces,
                 o.hideChatWhenSleeping,
                 ui.theme,
@@ -88,7 +86,6 @@ public record SyncConfigPacket(
             buf.readBoolean(),
             buf.readBoolean(),
             buf.readBoolean(),
-            buf.readBoolean(),
             buf.readUtf(),
             buf.readUtf(),
             buf.readBoolean(),
@@ -119,7 +116,6 @@ public record SyncConfigPacket(
         buf.writeBoolean(enableOverlay());
         buf.writeBoolean(enableImage());
         buf.writeBoolean(enableDailySummaryScreen());
-        buf.writeBoolean(useFactsApi());
         buf.writeBoolean(userContentReplaces());
         buf.writeBoolean(hideChatWhenSleeping());
         buf.writeUtf(theme());

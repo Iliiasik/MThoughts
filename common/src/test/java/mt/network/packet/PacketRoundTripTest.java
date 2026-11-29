@@ -1,7 +1,10 @@
 package mt.network.packet;
 
 import io.netty.buffer.Unpooled;
+import mt.common.LocalizedText;
+import mt.common.UserSlide;
 import mt.server.AchievementDefinition;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import org.junit.jupiter.api.Test;
 
@@ -66,11 +69,19 @@ class PacketRoundTripTest {
         return decoded;
     }
 
+    private static ComfortInfoPacket roundTrip(ComfortInfoPacket packet) {
+        FriendlyByteBuf buf = buffer();
+        packet.write(buf);
+        ComfortInfoPacket decoded = ComfortInfoPacket.read(buf);
+        assertFullyConsumed(buf);
+        return decoded;
+    }
+
     private static AchievementDefinition definition(String id, String name, String tooltip) {
         AchievementDefinition definition = new AchievementDefinition();
         definition.id = id;
-        definition.name = name;
-        definition.tooltip = tooltip;
+        definition.name = LocalizedText.of(name);
+        definition.tooltip = tooltip == null ? null : LocalizedText.of(tooltip);
         return definition;
     }
 
@@ -168,15 +179,15 @@ class PacketRoundTripTest {
 
     @Test
     void userContentRoundTripsAMultiCategoryMap() {
-        Map<String, List<String>> content = new LinkedHashMap<>();
-        content.put("facts", List.of("first fact", "second fact"));
-        content.put("lore", List.of("a piece of lore"));
+        Map<String, List<UserSlide>> content = new LinkedHashMap<>();
+        content.put("facts", List.of(UserSlide.of("first fact"), new UserSlide("second fact", 0.25f)));
+        content.put("lore", List.of(UserSlide.of("a piece of lore")));
         content.put("nightmares", List.of());
 
         UserContentPacket decoded = roundTrip(new UserContentPacket(content));
 
         assertEquals(content, decoded.content());
-        assertEquals(List.of("first fact", "second fact"), decoded.content().get("facts"));
+        assertEquals(List.of(UserSlide.of("first fact"), new UserSlide("second fact", 0.25f)), decoded.content().get("facts"));
         assertTrue(decoded.content().get("nightmares").isEmpty());
     }
 
@@ -187,20 +198,20 @@ class PacketRoundTripTest {
 
     @Test
     void userContentRoundTripsUnicodeAndLongEntries() {
-        Map<String, List<String>> content = new LinkedHashMap<>();
-        content.put("facts", List.of("Кошки спят 70% жизни", "猫は一日の70%を眠る"));
-        content.put("surreal", List.of("a".repeat(4000)));
+        Map<String, List<UserSlide>> content = new LinkedHashMap<>();
+        content.put("facts", List.of(UserSlide.of("Кошки спят 70% жизни"), UserSlide.of("猫は一日の70%を眠る")));
+        content.put("surreal", List.of(UserSlide.of("a".repeat(4000))));
 
         assertEquals(content, roundTrip(new UserContentPacket(content)).content());
     }
 
     @Test
     void userContentRoundTripsALargePayload() {
-        Map<String, List<String>> content = new LinkedHashMap<>();
+        Map<String, List<UserSlide>> content = new LinkedHashMap<>();
         for (String category : new String[]{"facts", "lore", "nightmares", "special", "surreal"}) {
-            List<String> entries = new ArrayList<>();
+            List<UserSlide> entries = new ArrayList<>();
             for (int i = 0; i < 250; i++) {
-                entries.add(category + " entry number " + i);
+                entries.add(new UserSlide(category + " entry number " + i, 0.5f + i / 1000.0f));
             }
             content.put(category, entries);
         }
@@ -240,7 +251,21 @@ class PacketRoundTripTest {
 
         assertNull(decoded.get(0).tooltip);
         assertEquals("id", decoded.get(0).id);
-        assertEquals("Name", decoded.get(0).name);
+        assertEquals(LocalizedText.of("Name"), decoded.get(0).name);
+    }
+
+    @Test
+    void namesInSeveralLanguagesRoundTrip() {
+        AchievementDefinition definition = definition("id", "Name", null);
+        definition.name = LocalizedText.of(Map.of(LocalizedText.ALL, "Name", "ru_ru", "Имя"));
+        definition.tooltip = LocalizedText.of(Map.of("de_de", "Hinweis"));
+
+        AchievementDefinition decoded = roundTrip(new SyncAchievementsPacket(List.of(definition))).achievements().get(0);
+
+        assertEquals(definition.name, decoded.name);
+        assertEquals("Имя", decoded.name.get("ru_ru"));
+        assertEquals("Name", decoded.name.get("fr_fr"));
+        assertEquals("Hinweis", decoded.tooltip.get("en_us"));
     }
 
     @Test
@@ -294,5 +319,30 @@ class PacketRoundTripTest {
         assertEquals(new PlayerSleepStatePacket(true, 4, 900, 1800, true, false), wellRested);
         assertEquals(new MoonPhasePacket(5), moon);
         assertEquals(new SleepingPlayersPacket(3, 9), sleeping);
+    }
+
+    @Test
+    void comfortRequestCarriesThePosition() {
+        BlockPos pos = new BlockPos(-123, 64, 98765);
+        FriendlyByteBuf buf = buffer();
+        new RequestComfortPacket(pos).write(buf);
+        assertEquals(pos, RequestComfortPacket.read(buf).pos());
+        assertFullyConsumed(buf);
+    }
+
+    @Test
+    void comfortInfoRoundTripsWithNegativeWeights() {
+        ComfortInfoPacket packet = new ComfortInfoPacket(new BlockPos(5, -40, 7), -2, 0b10100101,
+                List.of(1, 2, 0, 1, 3, -1, -4, -10), true, false);
+        assertEquals(packet, roundTrip(packet));
+    }
+
+    @Test
+    void comfortInfoReportsEveryFoundCategory() {
+        ComfortInfoPacket packet = roundTrip(new ComfortInfoPacket(BlockPos.ZERO, 3, 0b101, List.of(1, 1, 1), false, true));
+        assertTrue(packet.has(0));
+        assertFalse(packet.has(1));
+        assertTrue(packet.has(2));
+        assertTrue(packet.sleepBlocked());
     }
 }

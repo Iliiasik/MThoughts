@@ -17,7 +17,6 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -41,17 +40,8 @@ class SupportedLanguagesTest {
     }
 
     @Test
-    void apiSupportedIsSubsetOfCodes() {
-        Set<String> api = SupportedLanguages.apiSupported();
-        assertFalse(api.isEmpty());
-        assertTrue(SupportedLanguages.codes().containsAll(api));
-        assertTrue(api.contains(SupportedLanguages.DEFAULT));
-    }
-
-    @Test
-    void neitherCollectionCanBeChangedFromOutside() {
+    void codesCannotBeChangedFromOutside() {
         assertRejectsChanges(SupportedLanguages.codes());
-        assertRejectsChanges(SupportedLanguages.apiSupported());
     }
 
     private static void assertRejectsChanges(Collection<String> collection) {

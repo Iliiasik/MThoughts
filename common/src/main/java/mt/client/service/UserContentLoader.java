@@ -2,6 +2,7 @@ package mt.client.service;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import mt.common.UserSlide;
 import mt.config.MidnightThoughtsConfig;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -16,9 +17,9 @@ public class UserContentLoader {
     private static final Logger LOGGER = LoggerFactory.getLogger("MidnightThoughts");
     private static final Gson GSON = new GsonBuilder().create();
 
-    private Map<String, List<String>> serverContent = null;
+    private Map<String, List<UserSlide>> serverContent = null;
 
-    public void applyServerContent(Map<String, List<String>> content) {
+    public void applyServerContent(Map<String, List<UserSlide>> content) {
         this.serverContent = content;
         LOGGER.info("Received {} user content entries from server", content.size());
     }
@@ -27,7 +28,7 @@ public class UserContentLoader {
         this.serverContent = null;
     }
 
-    public List<String> loadEntries(String language, String category) {
+    public List<UserSlide> loadEntries(String language, String category) {
         if (serverContent != null) {
             return serverContent.getOrDefault(language + ":" + category, Collections.emptyList());
         }
@@ -41,7 +42,7 @@ public class UserContentLoader {
             if (parsed != null && parsed.entries() != null) {
                 return parsed.entries().stream()
                         .filter(e -> e != null && e.text() != null && !e.text().isBlank())
-                        .map(Entry::text)
+                        .map(e -> new UserSlide(e.text(), UserSlide.clampRarity(e.rarity() == null ? UserSlide.DEFAULT_RARITY : e.rarity())))
                         .toList();
             }
         } catch (Exception e) {
@@ -57,5 +58,5 @@ public class UserContentLoader {
 
     private record EntriesFile(List<Entry> entries) {}
 
-    private record Entry(String text) {}
+    private record Entry(String text, Float rarity) {}
 }

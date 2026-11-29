@@ -1,11 +1,116 @@
 {
   "entries": [
-    {"text": "No puedes dormir en un lugar tan temible.", "rarity": 1.0},
-    {"text": "Un escalofrío recorre tu espalda.", "rarity": 1.0},
-    {"text": "Eres acosado por pesadillas.", "rarity": 1.0},
-    {"text": "Haz que tu lugar de descanso sea más cómodo.", "rarity": 1.0},
-    {"text": "Algo te observa desde las sombras.", "rarity": 0.8},
-    {"text": "La oscuridad se siente sofocante esta noche.", "rarity": 0.9},
-    {"text": "El descanso es imposible en este entorno sombrío.", "rarity": 1.0}
+    {
+      "text": "No puedes dormir en un lugar tan temible.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Un escalofrío recorre tu espalda.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Eres acosado por pesadillas.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Haz que tu lugar de descanso sea más cómodo.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Algo te observa desde las sombras.",
+      "rarity": 0.8
+    },
+    {
+      "text": "La oscuridad se siente sofocante esta noche.",
+      "rarity": 0.9
+    },
+    {
+      "text": "El descanso es imposible en este entorno sombrío.",
+      "rarity": 1.0
+    },
+    {
+      "text": "La cama está fría, como si alguien acabara de levantarse.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Oyes pasos que se detienen en cuanto contienes la respiración.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Cruje una puerta en algún sitio, aunque las cerraste todas.",
+      "rarity": 1.0
+    },
+    {
+      "text": "La luz de la antorcha parpadea y las sombras se acercan.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Algo rasca suavemente bajo el suelo.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Alguien susurra tu nombre desde el rincón más lejano del cuarto.",
+      "rarity": 0.9
+    },
+    {
+      "text": "Las paredes parecen más cerca que al atardecer.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Sueñas con un pasillo largo sin ninguna puerta.",
+      "rarity": 0.9
+    },
+    {
+      "text": "En la oscuridad, el techo parece respirar.",
+      "rarity": 0.8
+    },
+    {
+      "text": "Una corriente fría te roza la cara, pero la ventana está cerrada.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Despiertas dentro del sueño, y la habitación no es como era.",
+      "rarity": 0.8
+    },
+    {
+      "text": "El silencio es tan fuerte que te zumba en los oídos.",
+      "rarity": 1.0
+    },
+    {
+      "text": "En algún lugar de abajo, una piedra se mueve en la oscuridad.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Quizá un farol mantendría lejos estos sueños.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Aquí las sombras no se mueven con la luz.",
+      "rarity": 0.9
+    },
+    {
+      "text": "Cuentas las esquinas del cuarto y cada vez te sale un número distinto.",
+      "rarity": 0.7
+    },
+    {
+      "text": "Algo llama tres veces y luego espera.",
+      "rarity": 0.8
+    },
+    {
+      "text": "Intentas correr, pero el suelo se vuelve blando como la lana.",
+      "rarity": 1.0
+    },
+    {
+      "text": "La luna se ha ido, y en su lugar miran las estrellas.",
+      "rarity": 0.8
+    },
+    {
+      "text": "Un cuarto más cálido haría la noche más amable.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Sientes una mirada en la espalda, paciente y sin parpadear.",
+      "rarity": 0.9
+    }
   ]
 }

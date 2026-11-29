@@ -60,6 +60,7 @@ public final class TestCatalog {
         FileGameTests.register(builtCategories, builtCases);
         ContentGameTests.register(builtCategories, builtCases);
         CommandGameTests.register(builtCategories, builtCases);
+        ConfigEditorGameTests.register(builtCategories, builtCases);
         AchievementGameTests.register(builtCategories, builtCases);
         ExtraGameTests.register(builtCategories, builtCases);
         categories = List.copyOf(builtCategories);

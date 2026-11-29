@@ -11,6 +11,7 @@ import mt.server.AchievementDefinition;
 import mt.server.AchievementLoader;
 import mt.server.ComfortCalculator;
 import mt.server.MTServer;
+import mt.server.ConfigEditing;
 import mt.server.UserContentInitializer;
 import mt.server.WellRestedEffect;
 import net.minecraft.ChatFormatting;
@@ -269,6 +270,7 @@ public final class MidnightThoughtsCommand {
 
     private static int doReloadAchievements(MinecraftServer server) {
         List<AchievementDefinition> achievements = AchievementLoader.reload();
+        ConfigEditing.changed();
         MTNetwork.sendToAll(server, new SyncAchievementsPacket(achievements));
         return achievements.size();
     }
@@ -276,6 +278,7 @@ public final class MidnightThoughtsCommand {
     private static void doReloadContent(MinecraftServer server) {
         UserContentInitializer.writeDefaultFiles();
         UserContentInitializer.invalidateCache();
+        ConfigEditing.changed();
         MTNetwork.sendToAll(server, UserContentInitializer.buildPacket());
     }
 

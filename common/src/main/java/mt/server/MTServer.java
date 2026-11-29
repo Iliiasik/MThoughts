@@ -1,9 +1,12 @@
 package mt.server;
 
 import mt.config.MidnightThoughtsConfig;
+import mt.network.packet.ComfortInfoPacket;
 import mt.network.packet.MoonPhasePacket;
+import mt.network.packet.RequestComfortPacket;
 import mt.network.packet.SyncAchievementsPacket;
 import mt.network.packet.SyncConfigPacket;
+import mt.platform.MTEvents;
 import mt.platform.MTNetwork;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -37,7 +40,7 @@ public final class MTServer {
 
     public static Player.BedSleepingProblem trySleep(ServerPlayer player, BlockPos bedPos) {
         int comfortLevel = ComfortCalculator.calculateComfortLevel(player, bedPos);
-        if (ComfortCalculator.blocksSleep(comfortLevel)) {
+        if (ComfortCalculator.blocksSleep(comfortLevel) && MTEvents.sleepBlocked(player, comfortLevel)) {
             player.displayClientMessage(Component.translatable("midnightthoughts.sleep.nightmare_blocked"), true);
             return Player.BedSleepingProblem.OTHER_PROBLEM;
         }
@@ -75,6 +78,7 @@ public final class MTServer {
     }
 
     public static void onLeave(ServerPlayer player) {
+        ConfigEditing.forget(player.getUUID());
         ComfortCalculator.invalidateCache(player);
         DailyStatsManager.onPlayerLeave(player);
         PlayerSleepStateSync.clear(player.getUUID());
@@ -85,11 +89,17 @@ public final class MTServer {
         UserContentInitializer.invalidateCache();
     }
 
+    public static void inspectComfort(ServerPlayer player, RequestComfortPacket packet) {
+        ComfortInfoPacket info = ComfortCalculator.inspect(player, packet.pos());
+        if (info != null) MTNetwork.sendToPlayer(player, info);
+    }
+
     public static void sendMoonPhase(ServerPlayer player) {
         MTNetwork.sendToPlayer(player, MoonPhasePacket.current(player.server));
     }
 
     public static void syncConfig(MinecraftServer server) {
+        ConfigEditing.changed();
         ComfortCalculator.clearCache();
         MTNetwork.sendToAll(server, SyncConfigPacket.of(MidnightThoughtsConfig.getInstance()));
     }

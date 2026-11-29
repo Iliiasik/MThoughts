@@ -1,0 +1,243 @@
+package mt.client.ui.config;
+
+import mt.config.MidnightThoughtsConfig;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
+
+import java.util.List;
+import java.util.Locale;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
+import java.util.function.DoubleSupplier;
+import java.util.function.IntConsumer;
+import java.util.function.IntFunction;
+
+final class ConfigOptions {
+    static final String OPTION_PREFIX = "option.midnightthoughts.";
+    private static final String TOOLTIP_SUFFIX = ".tooltip";
+
+    static final String PERCENT_KEY = OPTION_PREFIX + "percent";
+    private static final String SECONDS_KEY = OPTION_PREFIX + "seconds";
+    private static final String MILLIS_KEY = OPTION_PREFIX + "milliseconds";
+    private static final String MINUTES_KEY = OPTION_PREFIX + "minutes";
+    private static final String BLOCKS_KEY = OPTION_PREFIX + "blocks";
+    private static final String SCALE_KEY = OPTION_PREFIX + "scale";
+    private static final String SUMMARY_SCALE_AUTO_KEY = OPTION_PREFIX + "summary_scale.auto";
+    private static final String SUMMARY_STYLE_PREFIX = OPTION_PREFIX + "summary_style.";
+    private static final String THEME_PREFIX = "midnightthoughts.theme.";
+    private static final String HUD_POSITION_PREFIX = OPTION_PREFIX + "hud_position.";
+
+    private static final float EXPERIENCE_STEPS = 100f;
+    private static final int EXPERIENCE_SLIDER_MAX = 100;
+    private static final int EXPERIENCE_LIMIT_SLIDER_MAX = 1000;
+    private static final int FADE_STEP_MS = 50;
+
+    private static final String SECTION_PREFIX = "screen.midnightthoughts.config.section.";
+
+    private final ScrollPage page;
+    private final boolean editable;
+    private final Runnable changed;
+    private DoubleSupplier visibility = () -> 1.0;
+
+    private ConfigOptions(ScrollPage page, boolean editable, Runnable changed) {
+        this.page = page;
+        this.editable = editable;
+        this.changed = changed;
+    }
+
+    static void fill(ScrollPage page, ConfigTab tab, MidnightThoughtsConfig draft, boolean editable, Runnable changed) {
+        ConfigOptions options = new ConfigOptions(page, editable, changed);
+        switch (tab) {
+            case OVERLAY -> options.overlay(draft.getSleepOverlay());
+            case INTERFACE -> options.ui(draft.getUi());
+            case MVP -> options.mvp(draft.getMvp(), draft.getExperience());
+            case COMFORT -> options.comfort(draft.getComfort());
+            case SERVER -> options.server(draft.getServer());
+            case INTEGRATIONS -> options.integrations(draft.getIntegrations());
+            case PERSONAL -> options.personal(draft.getUi());
+            default -> { }
+        }
+    }
+
+    private void overlay(MidnightThoughtsConfig.SleepOverlaySettings o) {
+        flag("enable_daily_summary", o.enableDailySummaryScreen, value -> o.enableDailySummaryScreen = value);
+        flag("enable_overlay", o.enableOverlay, value -> o.enableOverlay = value);
+        under(() -> o.enableOverlay, () -> {
+            section("image");
+            flag("enable_image", o.enableImage, value -> o.enableImage = value);
+            under(() -> o.enableImage, () -> {
+                percent("image_opacity", 0, 100, o.imageOpacity, value -> o.imageOpacity = value);
+                percent("image_scale", 50, 150, o.imageScale, value -> o.imageScale = value);
+            });
+            section("background");
+            flag("enable_star_dust", o.enableStarDust, value -> o.enableStarDust = value);
+            flag("enable_space_objects", o.enableSpaceObjects, value -> o.enableSpaceObjects = value);
+            percent("overlay_opacity", 0, 100, o.overlayOpacity, value -> o.overlayOpacity = value);
+            fade("overlay_fade_in", o.overlayFadeInMs, value -> o.overlayFadeInMs = value);
+            fade("overlay_fade_out", o.overlayFadeOutMs, value -> o.overlayFadeOutMs = value);
+            section("slides");
+            flag("show_slide_progress", o.showSlideProgress, value -> o.showSlideProgress = value);
+            flag("user_content_replaces", o.userContentReplaces, value -> o.userContentReplaces = value);
+            number("min_slide_time", SECONDS_KEY, 1, 60, o.minSlideDisplayTimeMs / 1000,
+                    value -> o.minSlideDisplayTimeMs = value * 1000);
+            number("max_slide_time", SECONDS_KEY, 1, 60, o.maxSlideDisplayTimeMs / 1000,
+                    value -> o.maxSlideDisplayTimeMs = value * 1000);
+            fade("fade_in", o.fadeInDurationMs, value -> o.fadeInDurationMs = value);
+            fade("fade_out", o.fadeOutDurationMs, value -> o.fadeOutDurationMs = value);
+            section("text");
+            percent("text_opacity", 0, 100, o.textOpacity, value -> o.textOpacity = value);
+            percent("text_scale", 50, 150, o.textScale, value -> o.textScale = value);
+            section("hud");
+            flag("hide_chat_when_sleeping", o.hideChatWhenSleeping, value -> o.hideChatWhenSleeping = value);
+            flag("hide_hud_messages", o.hideHudMessagesWhenSleeping, value -> o.hideHudMessagesWhenSleeping = value);
+        });
+    }
+
+    private void ui(MidnightThoughtsConfig.UISettings ui) {
+        choice("theme", MidnightThoughtsConfig.THEMES, THEME_PREFIX, ui.theme, value -> ui.theme = value);
+        choice("hud_position", MidnightThoughtsConfig.HUD_POSITIONS, HUD_POSITION_PREFIX, ui.wellRestedHudPosition,
+                value -> ui.wellRestedHudPosition = value);
+        flag("hide_well_rested_hud", ui.hideWellRestedHud, value -> ui.hideWellRestedHud = value);
+        flag("hide_sleeping_players_hud", ui.hideSleepingPlayersHud, value -> ui.hideSleepingPlayersHud = value);
+    }
+
+    private void personal(MidnightThoughtsConfig.UISettings ui) {
+        choice("summary_style", MidnightThoughtsConfig.SUMMARY_STYLES, SUMMARY_STYLE_PREFIX, ui.summaryStyle,
+                value -> ui.summaryStyle = value);
+        slider("summary_scale", MidnightThoughtsConfig.SUMMARY_SCALE_AUTO, MidnightThoughtsConfig.SUMMARY_SCALE_MAX,
+                ui.summaryScale,
+                value -> value == MidnightThoughtsConfig.SUMMARY_SCALE_AUTO
+                        ? Component.translatable(SUMMARY_SCALE_AUTO_KEY)
+                        : Component.translatable(SCALE_KEY, value),
+                value -> ui.summaryScale = value);
+        flag("show_comfort_tooltip", ui.showComfortTooltip, value -> ui.showComfortTooltip = value);
+    }
+
+    private void integrations(MidnightThoughtsConfig.IntegrationSettings integrations) {
+        flag("serene_seasons_integration", integrations.sereneSeasons, value -> integrations.sereneSeasons = value);
+        flag("ecliptic_seasons_integration", integrations.eclipticSeasons,
+                value -> integrations.eclipticSeasons = value);
+    }
+
+    private void mvp(MidnightThoughtsConfig.MvpSettings mvp, MidnightThoughtsConfig.ExperienceSettings experience) {
+        section("mvp");
+        flag("mvp_enabled", mvp.enabled, value -> mvp.enabled = value);
+        under(() -> mvp.enabled, () -> {
+            number("mvp_min_score", null, 0, 500, mvp.minScoreRequired, value -> mvp.minScoreRequired = value);
+            number("mvp_points_distance", null, 0, 50, mvp.pointsPerDistance100, value -> mvp.pointsPerDistance100 = value);
+            number("mvp_points_block", null, 0, 50, mvp.pointsPerBlock, value -> mvp.pointsPerBlock = value);
+            number("mvp_points_mob", null, 0, 100, mvp.pointsPerMob, value -> mvp.pointsPerMob = value);
+            number("mvp_points_jump", null, 0, 50, mvp.pointsPerJump10, value -> mvp.pointsPerJump10 = value);
+            number("mvp_death_penalty", null, 0, 500, mvp.penaltyPerDeath, value -> mvp.penaltyPerDeath = value);
+            number("mvp_well_rested_duration", MINUTES_KEY, 1, 240, mvp.mvpWellRestedDurationMinutes,
+                    value -> mvp.mvpWellRestedDurationMinutes = value);
+        });
+        section("experience");
+        flag("experience_enabled", experience.enabled, value -> experience.enabled = value);
+        under(() -> experience.enabled, () -> experience(experience));
+    }
+
+    private void experience(MidnightThoughtsConfig.ExperienceSettings experience) {
+        slider("experience_per_point", 0, EXPERIENCE_SLIDER_MAX,
+                Math.round(experience.experiencePerPoint * EXPERIENCE_STEPS),
+                value -> Component.literal(String.format(Locale.ROOT, "%.2f", value / EXPERIENCE_STEPS)),
+                value -> experience.experiencePerPoint = value / EXPERIENCE_STEPS);
+        String limitKey = OPTION_PREFIX + "max_experience";
+        slider("max_experience", 0, EXPERIENCE_LIMIT_SLIDER_MAX, experience.maxExperiencePerSleep,
+                value -> value == 0 ? Component.translatable(limitKey + ".none") : Component.literal(String.valueOf(value)),
+                value -> experience.maxExperiencePerSleep = value);
+    }
+
+    private void comfort(MidnightThoughtsConfig.ComfortSettings comfort) {
+        MidnightThoughtsConfig.ComfortWeights w = comfort.weights;
+        flag("comfort_enabled", comfort.enabled, value -> comfort.enabled = value);
+        under(() -> comfort.enabled, () -> {
+            number("comfort_scan_radius", BLOCKS_KEY, 0, 8, comfort.scanRadius, value -> comfort.scanRadius = value);
+            section("nightmares");
+            flag("nightmare_enabled", comfort.nightmareEnabled, value -> comfort.nightmareEnabled = value);
+            under(() -> comfort.nightmareEnabled, () -> number("nightmare_threshold", null, -20, 20,
+                    comfort.nightmareThreshold, value -> comfort.nightmareThreshold = value));
+            section("sleep_block");
+            flag("sleep_block_enabled", comfort.sleepBlockEnabled, value -> comfort.sleepBlockEnabled = value);
+            under(() -> comfort.sleepBlockEnabled, () -> number("sleep_block_threshold", null, -20, 20,
+                    comfort.sleepBlockThreshold, value -> comfort.sleepBlockThreshold = value));
+            section("weights");
+            number("weight_lighting", null, -10, 10, w.lighting, value -> w.lighting = value);
+            number("weight_carpet", null, -10, 10, w.carpet, value -> w.carpet = value);
+            number("weight_furniture", null, -10, 10, w.furniture, value -> w.furniture = value);
+            number("weight_decoration", null, -10, 10, w.decoration, value -> w.decoration = value);
+            number("weight_structure", null, -10, 10, w.structure, value -> w.structure = value);
+            number("weight_macabre", null, -10, 10, w.macabre, value -> w.macabre = value);
+            number("weight_hostile", null, -10, 10, w.hostile, value -> w.hostile = value);
+            number("weight_dark", null, -10, 10, w.dark, value -> w.dark = value);
+        });
+    }
+
+    private void server(MidnightThoughtsConfig.ServerSettings server) {
+        flag("reset_phantom_timer", server.resetPhantomTimerForNonSleepers,
+                value -> server.resetPhantomTimerForNonSleepers = value);
+        flag("suppress_vanilla_messages", server.suppressVanillaSleepMessages,
+                value -> server.suppressVanillaSleepMessages = value);
+    }
+
+    private void flag(String name, boolean current, Consumer<Boolean> setter) {
+        Component title = name(name);
+        add(name, new ToggleButton(PageKit.CONTROL_WIDTH, ConfigStyle.FIELD_HEIGHT, title, current, setter, changed));
+    }
+
+    private void number(String name, String unitKey, int min, int max, int current, IntConsumer setter) {
+        slider(name, min, max, current,
+                value -> unitKey == null ? Component.literal(String.valueOf(value)) : Component.translatable(unitKey, value),
+                setter);
+    }
+
+    private void fade(String name, int currentMs, IntConsumer setter) {
+        int steps = MidnightThoughtsConfig.FADE_MAX_MS / FADE_STEP_MS;
+        slider(name, 0, steps, Mth.clamp(Math.round(currentMs / (float) FADE_STEP_MS), 0, steps),
+                value -> Component.translatable(MILLIS_KEY, value * FADE_STEP_MS),
+                value -> setter.accept(value * FADE_STEP_MS));
+    }
+
+    private void percent(String name, int min, int max, float current, ConfigView.FloatSetter setter) {
+        slider(name, min, max, Math.round(current * 100f),
+                value -> Component.translatable(PERCENT_KEY, value),
+                value -> setter.set(value / 100f));
+    }
+
+    private void slider(String name, int min, int max, int current, IntFunction<Component> label, IntConsumer setter) {
+        add(name, new ValueSlider(PageKit.CONTROL_WIDTH, ConfigStyle.FIELD_HEIGHT, name(name),
+                min, max, current, label, setter, changed));
+    }
+
+    private void choice(String name, List<String> values, String valuePrefix, String current, Consumer<String> setter) {
+        add(name, new CycleSelector<>(PageKit.CONTROL_WIDTH, ConfigStyle.FIELD_HEIGHT, name(name), values,
+                values.contains(current) ? current : values.get(0),
+                value -> Component.translatable(valuePrefix + value), setter, changed));
+    }
+
+    private void under(BooleanSupplier gate, Runnable rows) {
+        DoubleSupplier outer = visibility;
+        Reveal reveal = new Reveal(gate);
+        visibility = () -> outer.getAsDouble() * reveal.getAsDouble();
+        int before = page.fullHeight();
+        rows.run();
+        reveal.fitHeight(page.fullHeight() - before);
+        visibility = outer;
+    }
+
+    private void section(String key) {
+        PageKit.section(page.block(PageKit.SECTION_HEIGHT, visibility), Component.translatable(SECTION_PREFIX + key));
+    }
+
+    private void add(String name, AbstractWidget control) {
+        control.active = editable;
+        ScrollPage.Block block = page.block(PageKit.OPTION_HEIGHT, visibility);
+        PageKit.option(block, page.contentWidth(), name(name),
+                Component.translatable(OPTION_PREFIX + name + TOOLTIP_SUFFIX), true, control);
+    }
+
+    private static Component name(String name) {
+        return Component.translatable(OPTION_PREFIX + name);
+    }
+}

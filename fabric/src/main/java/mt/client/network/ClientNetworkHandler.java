@@ -2,8 +2,11 @@ package mt.client.network;
 
 import mt.network.MTPacket;
 import mt.network.NetworkHandler;
+import mt.network.packet.ComfortInfoPacket;
+import mt.network.packet.ConfigSnapshotPacket;
 import mt.network.packet.DailySummaryPacket;
 import mt.network.packet.MoonPhasePacket;
+import mt.network.packet.SaveConfigResultPacket;
 import mt.network.packet.SleepingPlayersPacket;
 import mt.network.packet.SyncAchievementsPacket;
 import mt.network.packet.SyncConfigPacket;
@@ -29,6 +32,9 @@ public final class ClientNetworkHandler {
         receive(SyncAchievementsPacket.ID, SyncAchievementsPacket::read, ClientPacketHandlers::handleSyncAchievements);
         receive(SyncConfigPacket.ID, SyncConfigPacket::read, ClientPacketHandlers::handleSyncConfig);
         receive(MoonPhasePacket.ID, MoonPhasePacket::read, ClientPacketHandlers::handleMoonPhase);
+        receive(ConfigSnapshotPacket.ID, ConfigSnapshotPacket::read, ClientPacketHandlers::handleConfigSnapshot);
+        receive(SaveConfigResultPacket.ID, SaveConfigResultPacket::read, ClientPacketHandlers::handleSaveConfigResult);
+        receive(ComfortInfoPacket.ID, ComfortInfoPacket::read, ClientPacketHandlers::handleComfortInfo);
 
         MTClientNetwork.setBridge(ClientNetworkHandler::sendToServer);
     }
