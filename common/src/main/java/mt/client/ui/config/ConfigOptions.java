@@ -38,7 +38,8 @@ final class ConfigOptions {
     private final ScrollPage page;
     private final boolean editable;
     private final Runnable changed;
-    private DoubleSupplier visibility = () -> 1.0;
+    private DoubleSupplier space = () -> 1.0;
+    private DoubleSupplier opacity = () -> 1.0;
 
     private ConfigOptions(ScrollPage page, boolean editable, Runnable changed) {
         this.page = page;
@@ -217,22 +218,27 @@ final class ConfigOptions {
     }
 
     private void under(BooleanSupplier gate, Runnable rows) {
-        DoubleSupplier outer = visibility;
+        DoubleSupplier outerSpace = space;
+        DoubleSupplier outerOpacity = opacity;
         Reveal reveal = new Reveal(gate);
-        visibility = () -> outer.getAsDouble() * reveal.getAsDouble();
+        DoubleSupplier ownSpace = reveal.space();
+        DoubleSupplier ownOpacity = reveal.opacity();
+        space = () -> outerSpace.getAsDouble() * ownSpace.getAsDouble();
+        opacity = () -> outerOpacity.getAsDouble() * ownOpacity.getAsDouble();
         int before = page.fullHeight();
         rows.run();
         reveal.fitHeight(page.fullHeight() - before);
-        visibility = outer;
+        space = outerSpace;
+        opacity = outerOpacity;
     }
 
     private void section(String key) {
-        PageKit.section(page.block(PageKit.SECTION_HEIGHT, visibility), Component.translatable(SECTION_PREFIX + key));
+        PageKit.section(page.block(PageKit.SECTION_HEIGHT, space, opacity), Component.translatable(SECTION_PREFIX + key));
     }
 
     private void add(String name, AbstractWidget control) {
         control.active = editable;
-        ScrollPage.Block block = page.block(PageKit.OPTION_HEIGHT, visibility);
+        ScrollPage.Block block = page.block(PageKit.OPTION_HEIGHT, space, opacity);
         PageKit.option(block, page.contentWidth(), name(name),
                 Component.translatable(OPTION_PREFIX + name + TOOLTIP_SUFFIX), true, control);
     }

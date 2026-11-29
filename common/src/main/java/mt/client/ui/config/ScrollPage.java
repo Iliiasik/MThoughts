@@ -50,18 +50,20 @@ final class ScrollPage extends AbstractContainerEventHandler implements Pane {
 
     static final class Block {
         private final int height;
-        private final DoubleSupplier visibility;
+        private final DoubleSupplier space;
+        private final DoubleSupplier opacity;
         private final List<Item> items = new ArrayList<>();
         private final List<Decoration> decorations = new ArrayList<>();
-        private final Mode mode;
-        private int offset;
-        private int visible;
+        private final boolean layer;
+        private float offset;
         private float shown;
+        private float alpha;
 
-        private Block(int height, DoubleSupplier visibility, Mode mode) {
+        private Block(int height, DoubleSupplier space, DoubleSupplier opacity, boolean layer) {
             this.height = height;
-            this.visibility = visibility;
-            this.mode = mode;
+            this.space = space;
+            this.opacity = opacity;
+            this.layer = layer;
         }
 
         void add(AbstractWidget widget, int x, int y) {
@@ -74,28 +76,29 @@ final class ScrollPage extends AbstractContainerEventHandler implements Pane {
     }
 
     Block block(int height) {
-        return block(height, ALWAYS);
+        return add(new Block(height, ALWAYS, ALWAYS, false));
     }
 
-    Block block(int height, DoubleSupplier visibility) {
-        Block block = new Block(height, visibility, Mode.COLLAPSE);
-        blocks.add(block);
-        return block;
+    Block block(int height, Reveal reveal) {
+        return block(height, reveal.space(), reveal.opacity());
+    }
+
+    Block block(int height, DoubleSupplier space, DoubleSupplier opacity) {
+        return add(new Block(height, space, opacity, false));
     }
 
     Block fade(DoubleSupplier visibility) {
-        Block block = new Block(PageKit.OPTION_HEIGHT, visibility, Mode.FADE);
-        blocks.add(block);
-        return block;
+        return add(new Block(PageKit.OPTION_HEIGHT, ALWAYS, visibility, false));
     }
 
     Block layer(int height, DoubleSupplier visibility) {
-        Block block = new Block(height, visibility, Mode.LAYER);
+        return add(new Block(height, ALWAYS, visibility, true));
+    }
+
+    private Block add(Block block) {
         blocks.add(block);
         return block;
     }
-
-    private enum Mode { COLLAPSE, FADE, LAYER }
 
     int fullHeight() {
         int total = 0;
@@ -117,19 +120,19 @@ final class ScrollPage extends AbstractContainerEventHandler implements Pane {
 
     private void layout() {
         float offset = 0;
-        int layerTop = 0;
-        int layerBottom = 0;
+        float layerTop = 0;
+        float layerBottom = 0;
         boolean inLayer = false;
         for (Block block : blocks) {
-            block.shown = (float) Mth.clamp(block.visibility.getAsDouble(), 0.0, 1.0);
-            if (block.mode == Mode.LAYER) {
+            block.shown = (float) Mth.clamp(block.space.getAsDouble(), 0.0, 1.0);
+            block.alpha = (float) Mth.clamp(block.opacity.getAsDouble(), 0.0, 1.0);
+            if (block.layer) {
                 if (!inLayer) {
-                    layerTop = Math.round(offset);
-                    layerBottom = layerTop;
+                    layerTop = offset;
+                    layerBottom = offset;
                     inLayer = true;
                 }
                 block.offset = layerTop;
-                block.visible = block.height;
                 layerBottom = Math.max(layerBottom, layerTop + block.height);
                 continue;
             }
@@ -137,11 +140,10 @@ final class ScrollPage extends AbstractContainerEventHandler implements Pane {
                 offset = layerBottom;
                 inLayer = false;
             }
-            block.offset = Math.round(offset);
-            offset += block.mode == Mode.FADE ? block.height : block.height * block.shown;
-            block.visible = Math.round(offset) - block.offset;
+            block.offset = offset;
+            offset += block.height * block.shown;
         }
-        contentHeight = inLayer ? layerBottom : Math.round(offset);
+        contentHeight = Math.round(inLayer ? layerBottom : offset);
     }
 
     private int maxScroll() {
@@ -179,15 +181,14 @@ final class ScrollPage extends AbstractContainerEventHandler implements Pane {
         int origin = top - (int) scroll;
         graphics.enableScissor(left, top, right, bottom);
         for (Block block : blocks) {
-            if (block.shown <= 0.01f) continue;
-            int blockTop = origin + block.offset;
-            boolean collapse = block.mode == Mode.COLLAPSE;
-            int blockBottom = blockTop + block.visible;
-            if (blockBottom < top || blockTop > bottom) continue;
-            boolean clip = collapse && block.shown < 1.0f;
-            if (clip) graphics.enableScissor(left, Math.max(top, blockTop), right, Math.min(bottom, blockBottom));
-            float shown = pageAlpha * block.shown;
-            boolean live = inside && block.shown >= 0.5f;
+            if (block.alpha <= 0.01f) continue;
+            int whole = (int) Math.floor(block.offset);
+            int blockTop = origin + whole;
+            if (blockTop + block.height < top || blockTop > bottom) continue;
+            graphics.pose().pushPose();
+            graphics.pose().translate(0, block.offset - whole, 0);
+            float shown = pageAlpha * block.alpha;
+            boolean live = inside && block.alpha >= 0.5f;
             int mx = live ? mouseX : -1;
             int my = live ? mouseY : -1;
             for (Decoration decoration : block.decorations) {
@@ -201,7 +202,7 @@ final class ScrollPage extends AbstractContainerEventHandler implements Pane {
                 widget.setAlpha(shown);
                 widget.render(graphics, mx, my, partialTick);
             }
-            if (clip) graphics.disableScissor();
+            graphics.pose().popPose();
         }
         graphics.disableScissor();
         float barAlpha = pageAlpha * (float) scrollbar.getAsDouble();
@@ -222,7 +223,7 @@ final class ScrollPage extends AbstractContainerEventHandler implements Pane {
         if (!shown()) return List.of();
         List<GuiEventListener> visible = new ArrayList<>();
         for (Block block : blocks) {
-            if (block.shown < 0.5f) continue;
+            if (block.alpha < 0.5f) continue;
             for (Item item : block.items) {
                 AbstractWidget widget = item.widget;
                 if (widget.getY() + widget.getHeight() > top && widget.getY() < bottom) visible.add(widget);

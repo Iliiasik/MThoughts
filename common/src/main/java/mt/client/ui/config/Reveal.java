@@ -6,6 +6,8 @@ import java.util.function.DoubleSupplier;
 final class Reveal implements DoubleSupplier {
     static final float DURATION_MS = 250.0f;
 
+    private static final float FADE_MS = 120.0f;
+    private static final float SPACE_MS = 200.0f;
     private static final float REFERENCE_HEIGHT = 120.0f;
     private static final float MAX_STRETCH = 2.0f;
     private static final float NANOS_PER_MS = 1_000_000.0f;
@@ -13,7 +15,6 @@ final class Reveal implements DoubleSupplier {
     private final BooleanSupplier target;
     private float duration;
     private float value;
-    private boolean gentle;
     private long last = System.nanoTime();
 
     Reveal(BooleanSupplier target) {
@@ -27,8 +28,23 @@ final class Reveal implements DoubleSupplier {
     }
 
     void fitHeight(int height) {
-        duration = DURATION_MS * Math.max(1.0f, Math.min(MAX_STRETCH, (float) Math.cbrt(height / REFERENCE_HEIGHT)));
-        gentle = true;
+        float stretch = Math.max(1.0f, Math.min(MAX_STRETCH, (float) Math.cbrt(height / REFERENCE_HEIGHT)));
+        duration = FADE_MS + SPACE_MS * stretch;
+    }
+
+    DoubleSupplier space() {
+        return () -> smoother(linear() / spaceShare());
+    }
+
+    DoubleSupplier opacity() {
+        return () -> {
+            float share = spaceShare();
+            return smoother((linear() - share) / (1.0f - share));
+        };
+    }
+
+    private float spaceShare() {
+        return 1.0f - FADE_MS / duration;
     }
 
     static float ease(float t) {
@@ -48,10 +64,14 @@ final class Reveal implements DoubleSupplier {
 
     @Override
     public double getAsDouble() {
+        return ease(linear());
+    }
+
+    private float linear() {
         long now = System.nanoTime();
         float step = (now - last) / NANOS_PER_MS / duration;
         last = now;
         value = target.getAsBoolean() ? Math.min(1.0f, value + step) : Math.max(0.0f, value - step);
-        return gentle ? smoother(value) : ease(value);
+        return value;
     }
 }

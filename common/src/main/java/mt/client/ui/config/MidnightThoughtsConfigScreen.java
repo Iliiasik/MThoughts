@@ -471,13 +471,13 @@ public class MidnightThoughtsConfigScreen extends Screen {
         int right = preview ? area.left() + area.width() / 2 : area.right();
         ScrollPage page = new ScrollPage(area.left(), area.top(), right + ScrollPage.GUTTER, area.bottom());
         ConfigOptions.fill(page, tab, draft.config, editable(tab), this::changed);
-        if (preview) addPreview(view, page, right + PREVIEW_GAP, area);
+        if (preview) addPreview(view, right + PREVIEW_GAP, area);
         return page;
     }
 
-    private void addPreview(ConfigView view, ScrollPage page, int left, ConfigView.Area area) {
+    private void addPreview(ConfigView view, int left, ConfigView.Area area) {
         int columnWidth = area.right() - left;
-        int column = Math.min(area.height(), page.fullHeight());
+        int column = area.height();
         int previewHeight = Math.min(columnWidth * 9 / 16, (column - GRID_GAP) / 2);
         if (previewHeight < 40) return;
         int previewWidth = Math.min(columnWidth, previewHeight * 16 / 9);
