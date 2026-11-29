@@ -11,7 +11,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
-import java.util.function.DoubleSupplier;
 import java.util.function.IntConsumer;
 import java.util.regex.Pattern;
 
@@ -144,7 +143,7 @@ final class AchievementsEditor {
         view.lists.add(page);
 
         Dropdown<String> languageSelector = new Dropdown<>(SELECTOR_WIDTH, ConfigStyle.FIELD_HEIGHT, text("language"),
-                languages(), language, AchievementsEditor::languageName, value -> language = value, host::swap);
+                languages(), language, AchievementsEditor::languageName, value -> language = value, host::rebuild);
         PageKit.option(page.block(PageKit.OPTION_HEIGHT), width, text("language"), text("language.description"), true,
                 languageSelector);
 
@@ -152,14 +151,14 @@ final class AchievementsEditor {
             all.add(created(all));
             selected = all.size() - 1;
             host.changed();
-            host.swap();
+            host.rebuild();
+            host.announce(null);
         });
         add.active = editable;
         int row = PageKit.OPTION_HEIGHT;
-        DoubleSupplier content = host.content();
         if (selected < 0) {
-            PageKit.option(page.fade(row, content), width, text("achievement"), text("achievement.description"), false, add);
-            PageKit.empty(page.fade(PageKit.ROW + 8, content), 8, text("achievements.empty"));
+            PageKit.option(page.block(row), width, text("achievement"), text("achievement.description"), false, add);
+            PageKit.empty(page.block(PageKit.ROW + 8), 8, text("achievements.empty"));
             return;
         }
 
@@ -167,15 +166,16 @@ final class AchievementsEditor {
         for (int i = 0; i < all.size(); i++) indices.add(i);
         Dropdown<Integer> achievement = new Dropdown<>(SELECTOR_WIDTH, ConfigStyle.FIELD_HEIGHT, text("achievement"),
                 indices, selected, index -> Component.literal(displayName(all.get(index))), value -> selected = value,
-                host::swap);
+                host::rebuild);
         StyledButton delete = new StyledButton(0, 0, BUTTON_WIDTH, ConfigStyle.FIELD_HEIGHT, text("delete"), b -> {
             all.remove(selected);
             selected--;
             host.changed();
-            host.swap();
+            host.rebuild();
+            host.announce(null);
         });
         delete.active = editable;
-        PageKit.option(page.fade(row, content), width, text("achievement"), text("achievement.description"), true,
+        PageKit.option(page.block(row), width, text("achievement"), text("achievement.description"), true,
                 achievement, add, delete);
 
         AchievementDefinition def = all.get(selected);
@@ -192,13 +192,13 @@ final class AchievementsEditor {
             def.id = value;
             host.changed();
         });
-        PageKit.option(page.fade(row, content), width, text("id"), text("id.description"), true, id);
-        PageKit.option(page.fade(row, content), width, text("name"), text("name.description"), true,
+        PageKit.option(page.block(row), width, text("id"), text("id.description"), true, id);
+        PageKit.option(page.block(row), width, text("name"), text("name.description"), true,
                 localized("name", def.name, editable, value -> def.name = value, host));
-        PageKit.option(page.fade(row, content), width, text("tooltip"), text("tooltip.description"), false,
+        PageKit.option(page.block(row), width, text("tooltip"), text("tooltip.description"), false,
                 localized("tooltip", def.tooltip, editable, value -> def.tooltip = value, host));
 
-        ScrollPage.Block conditionsBlock = page.fade(8 + PageKit.ROW * (STATS.length + 1) + 8, content);
+        ScrollPage.Block conditionsBlock = page.block(8 + PageKit.ROW * (STATS.length + 1) + 8);
         int y = 8;
         int modeWidth = modeWidth();
         PageKit.Table table = PageKit.table(width, new int[]{STAT_WIDTH, modeWidth, VALUE_WIDTH, VALUE_WIDTH}, false);

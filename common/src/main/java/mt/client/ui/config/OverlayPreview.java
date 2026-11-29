@@ -93,9 +93,7 @@ final class OverlayPreview {
         float strength = o.overlayOpacity * presence;
         int wash = (RenderUtils.alphaByte(strength * 0.6f) << 24) | rgb;
         int edge = (RenderUtils.alphaByte(strength) << 24) | rgb;
-        if (o.enableOverlay) {
-            SleepOverlayRenderer.drawVignette(graphics, w, h, wash, Math.round(h * 0.42f), Math.round(w * 0.30f), edge, rgb);
-        }
+        SleepOverlayRenderer.drawVignette(graphics, w, h, wash, Math.round(h * 0.42f), Math.round(w * 0.30f), edge, rgb);
 
         float base = Math.min(w / BASE_W, h / BASE_H);
         float imageScale = base * o.imageScale;
@@ -111,34 +109,32 @@ final class OverlayPreview {
                 new OverlayRect(centerX - imageSize / 2, imageTop, centerX + imageSize / 2, imageTop + imageSize),
                 new OverlayRect(centerX - textWidth / 2, textTop, centerX + textWidth / 2, h - Math.round(h * 0.15f)));
 
-        if (o.enableOverlay) {
-            if (nightmare) {
-                if (o.enableStarDust) nightmares.render(graphics, w, h, presence);
-            } else {
-                if (o.enableSpaceObjects) {
-                    space.layout(w, h, base, zones);
-                    space.render(graphics, presence);
-                }
-                if (o.enableStarDust) {
-                    stars.render(graphics, w, h, zones, base, o.enableSpaceObjects ? space : null, presence);
-                }
+        if (nightmare) {
+            if (o.enableStarDust) nightmares.render(graphics, w, h, presence);
+        } else {
+            if (o.enableSpaceObjects) {
+                space.layout(w, h, base, zones);
+                space.render(graphics, presence);
             }
-            if (o.enableImage) {
-                RenderHelper.blitTexture(graphics, nightmare ? SKULL : MOON, centerX - imageSize / 2, imageTop,
-                        imageSize, imageSize, o.imageOpacity * presence);
+            if (o.enableStarDust) {
+                stars.render(graphics, w, h, zones, base, o.enableSpaceObjects ? space : null, presence);
             }
-            if (time.slide >= 0) {
-                float textAlpha = time.text * presence;
-                float drift = VIRTUAL_TEXT_DRIFT * base * (time.leaving ? -(1f - time.text) : 1f - time.text);
-                drawText(graphics, font, sample(time.slide), centerX + drift, textTop, textWidth, textScale,
-                        o.textOpacity * textAlpha);
-                if (o.showSlideProgress) {
-                    int progressTop = o.enableImage
-                            ? imageTop + imageSize + Math.max(0, (gap - progressHeight) / 2)
-                            : imageTop;
-                    drawProgress(graphics, centerX, progressTop, progressHeight, o.enableImage ? imageScale : base,
-                            time.progress, textAlpha, presence);
-                }
+        }
+        if (o.enableImage) {
+            RenderHelper.blitTexture(graphics, nightmare ? SKULL : MOON, centerX - imageSize / 2, imageTop,
+                    imageSize, imageSize, o.imageOpacity * presence);
+        }
+        if (time.slide >= 0) {
+            float textAlpha = time.text * presence;
+            float drift = VIRTUAL_TEXT_DRIFT * base * (time.leaving ? -(1f - time.text) : 1f - time.text);
+            drawText(graphics, font, sample(time.slide), centerX + drift, textTop, textWidth, textScale,
+                    o.textOpacity * textAlpha);
+            if (o.showSlideProgress) {
+                int progressTop = o.enableImage
+                        ? imageTop + imageSize + Math.max(0, (gap - progressHeight) / 2)
+                        : imageTop;
+                drawProgress(graphics, centerX, progressTop, progressHeight, o.enableImage ? imageScale : base,
+                        time.progress, textAlpha, presence);
             }
         }
         graphics.pose().popPose();

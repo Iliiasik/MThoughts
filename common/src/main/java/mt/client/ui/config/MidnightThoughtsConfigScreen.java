@@ -12,6 +12,7 @@ import mt.network.packet.SaveConfigResultPacket;
 import mt.platform.MTClientNetwork;
 import mt.server.AchievementLoader;
 import mt.server.UserContentInitializer;
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -22,6 +23,7 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import org.jetbrains.annotations.NotNull;
 
@@ -68,12 +70,19 @@ public class MidnightThoughtsConfigScreen extends Screen {
     private static final int LINK_GAP = 6;
     private static final int LIST_GAP = 10;
     private static final int PREVIEW_GAP = 36;
+    private static final float PREVIEW_SLIDE_MS = 420.0f;
+    private static final float PREVIEW_STAGGER = 0.2f;
     private static final int TITLE_BAR_WIDTH = 6;
     private static final int SUGGESTION_HEIGHT = 22;
     private static final int SUGGESTION_PADDING = 6;
     private static final int SUGGESTION_ROWS = 6;
     private static final int ERROR_PADDING = 8;
     private static final int ERROR_MIN_WIDTH = 60;
+    private static final float WAVE_MS = 700.0f;
+    private static final float WAVE_SPREAD = 18.0f;
+    private static final float TOAST_IN_MS = 150.0f;
+    private static final float TOAST_HOLD_MS = 1600.0f;
+    private static final float TOAST_OUT_MS = 350.0f;
     private static final int DIALOG_WIDTH = 280;
     private static final int DIALOG_PADDING = 14;
     private static final float DIALOG_DIM = 0.6f;
@@ -104,6 +113,11 @@ public class MidnightThoughtsConfigScreen extends Screen {
     private final Reveal content = new Reveal(() -> !swapping, SWAP_MS);
     private EditorDraft.Snapshot pending;
     private Problem problem;
+    private boolean waving;
+    private long waveStart;
+    private Component toast;
+    private long toastStart;
+    private final ConfigStyle.Fit toastFit = new ConfigStyle.Fit();
 
     private ConfigView current;
     private ConfigView previous;
@@ -251,7 +265,21 @@ public class MidnightThoughtsConfigScreen extends Screen {
         public DoubleSupplier content() {
             return content;
         }
+
+        @Override
+        public void announce(Component message) {
+            MidnightThoughtsConfigScreen.this.announce(message);
+        }
     };
+
+    private void announce(Component message) {
+        waving = true;
+        waveStart = Util.getMillis();
+        if (message != null) {
+            toast = message;
+            toastStart = waveStart;
+        }
+    }
 
     private void reload() {
         mode = Mode.LOADING;
@@ -306,6 +334,8 @@ public class MidnightThoughtsConfigScreen extends Screen {
         swapping = false;
         outMs = openTab == null ? MAIN_OUT_MS : OUT_MS;
         openTab = tab;
+        waving = false;
+        toast = null;
         invalid.clear();
         if (tab == ConfigTab.OVERLAY) {
             preview.restart();
@@ -454,22 +484,30 @@ public class MidnightThoughtsConfigScreen extends Screen {
         int x = left + (columnWidth - previewWidth) / 2;
         int top = area.top() + Math.max(0, (column - previewHeight * 2 - GRID_GAP) / 2);
         MidnightThoughtsConfig.SleepOverlaySettings overlay = draft.config.getSleepOverlay();
-        Reveal shown = new Reveal(() -> overlay.enableOverlay);
+        Reveal shown = new Reveal(() -> overlay.enableOverlay, PREVIEW_SLIDE_MS);
         List<FormattedCharSequence> hint = font.split(Component.translatable(KEY + ".preview.disabled"), previewWidth);
         int hintTop = top + previewHeight + GRID_GAP / 2 - hint.size() * font.lineHeight / 2;
         view.painters.add((graphics, mouseX, mouseY, alpha) -> {
             float visible = (float) shown.getAsDouble();
-            if (visible > 0.0f) {
-                preview.paint(graphics, overlay, x, top, previewWidth, previewHeight, alpha * visible);
-                nightmarePreview.paint(graphics, overlay, x, top + previewHeight + GRID_GAP, previewWidth, previewHeight,
-                        alpha * visible);
-            }
+            slide(graphics, preview, overlay, x, top, previewWidth, previewHeight, visible, 0, alpha);
+            slide(graphics, nightmarePreview, overlay, x, top + previewHeight + GRID_GAP, previewWidth, previewHeight,
+                    visible, 1, alpha);
             for (int i = 0; i < hint.size(); i++) {
                 FormattedCharSequence line = hint.get(i);
                 ConfigStyle.text(graphics, font, line, x + (previewWidth - font.width(line)) / 2,
                         hintTop + i * font.lineHeight, alpha * (1.0f - visible) * ConfigStyle.QUIET);
             }
         });
+    }
+
+    private void slide(GuiGraphics graphics, OverlayPreview target, MidnightThoughtsConfig.SleepOverlaySettings overlay,
+                       int x, int y, int w, int h, float visible, int index, float alpha) {
+        float local = Math.max(0.0f, Math.min(1.0f, visible * (1.0f + PREVIEW_STAGGER) - PREVIEW_STAGGER * index));
+        if (local <= 0.0f) return;
+        graphics.pose().pushPose();
+        graphics.pose().translate(Math.round((1.0f - local) * (width - x)), 0, 0);
+        target.paint(graphics, overlay, x, y, w, h, alpha);
+        graphics.pose().popPose();
     }
 
     private ScrollPage editorMenu(ConfigView.Area area) {
@@ -492,6 +530,7 @@ public class MidnightThoughtsConfigScreen extends Screen {
                     draft.touch();
                     closeDialog();
                     rebuildNow();
+                    announce(Component.translatable(KEY + ".toast.reset_tab"));
                 }),
                 new Choice(CommonComponents.GUI_CANCEL, this::closeDialog))));
     }
@@ -508,6 +547,7 @@ public class MidnightThoughtsConfigScreen extends Screen {
                     draft.touch();
                     closeDialog();
                     rebuildNow();
+                    announce(Component.translatable(KEY + ".toast.reset_all"));
                 }),
                 new Choice(CommonComponents.GUI_CANCEL, this::closeDialog))));
     }
@@ -728,7 +768,9 @@ public class MidnightThoughtsConfigScreen extends Screen {
             float in = moving ? Reveal.easeInOut((elapsed - outMs) / (float) IN_MS) : 1.0f;
             renderView(graphics, current, in, mx, my, partialTick);
         }
-        if (problem != null) renderError(graphics, problem, moving ? 0.0f : 1.0f);
+        boolean error = problem != null && problem.tab() == openTab && openTab != null;
+        if (error) renderError(graphics, problem, moving ? 0.0f : 1.0f);
+        else if (toast != null && !moving) renderToast(graphics);
         if (!moving && !confirming) renderSuggestions(graphics, mouseX, mouseY);
         Dropdown<?> dropdown = Dropdown.open();
         if (dropdown != null && !moving && !confirming) dropdown.renderList(graphics, mouseX, mouseY, height);
@@ -743,17 +785,38 @@ public class MidnightThoughtsConfigScreen extends Screen {
     }
 
     private void renderError(GuiGraphics graphics, Problem problem, float alpha) {
-        if (alpha <= 0.01f || problem.tab() != openTab || openTab == null) return;
-        int from = MARGIN + BUTTON_WIDTH + GRID_GAP;
-        int to = saveX(openTab) - BUTTON_GAP - BUTTON_WIDTH - GRID_GAP;
+        if (alpha <= 0.01f) return;
+        note(graphics, errorFit, problem.message(), ConfigStyle.ERROR, MARGIN + BUTTON_WIDTH + GRID_GAP,
+                saveX(openTab) - BUTTON_GAP - BUTTON_WIDTH - GRID_GAP, alpha);
+    }
+
+    private void renderToast(GuiGraphics graphics) {
+        float elapsed = Util.getMillis() - toastStart;
+        if (elapsed >= TOAST_IN_MS + TOAST_HOLD_MS + TOAST_OUT_MS) {
+            toast = null;
+            return;
+        }
+        float alpha = elapsed < TOAST_IN_MS ? elapsed / TOAST_IN_MS
+                : Math.min(1.0f, 1.0f - (elapsed - TOAST_IN_MS - TOAST_HOLD_MS) / TOAST_OUT_MS);
+        if (openTab != null) {
+            note(graphics, toastFit, toast, ConfigStyle.MODAL, MARGIN + BUTTON_WIDTH + GRID_GAP,
+                    saveX(openTab) - BUTTON_GAP - BUTTON_WIDTH - GRID_GAP, alpha);
+        } else if (current.main != null) {
+            MainLayout layout = current.main;
+            int to = layout.configScale() > 0 ? Math.round(layout.configX()) - GRID_GAP : width - MARGIN;
+            note(graphics, toastFit, toast, ConfigStyle.MODAL, layout.bottomRight() + GRID_GAP, to, alpha);
+        }
+    }
+
+    private void note(GuiGraphics graphics, ConfigStyle.Fit fit, Component message, ResourceLocation texture,
+                      int from, int to, float alpha) {
         if (to - from < ERROR_MIN_WIDTH) return;
-        errorFit.update(font, problem.message(), to - from - ERROR_PADDING * 2);
-        String text = errorFit.text();
-        int boxWidth = errorFit.width() + ERROR_PADDING * 2;
+        fit.update(font, message, to - from - ERROR_PADDING * 2);
+        int boxWidth = fit.width() + ERROR_PADDING * 2;
         int x = to - boxWidth;
         int y = bottomRow();
-        ConfigStyle.panel(graphics, ConfigStyle.ERROR, x, y, boxWidth, BUTTON_HEIGHT, alpha);
-        ConfigStyle.text(graphics, font, text, x + ERROR_PADDING, y + (BUTTON_HEIGHT - font.lineHeight) / 2 + 1,
+        ConfigStyle.panel(graphics, texture, x, y, boxWidth, BUTTON_HEIGHT, alpha);
+        ConfigStyle.text(graphics, font, fit.text(), x + ERROR_PADDING, y + (BUTTON_HEIGHT - font.lineHeight) / 2 + 1,
                 ConfigStyle.TEXT, alpha);
     }
 
@@ -856,7 +919,23 @@ public class MidnightThoughtsConfigScreen extends Screen {
         graphics.pose().pushPose();
         graphics.pose().translate(MARGIN, MARGIN, 0);
         graphics.pose().scale(TITLE_SCALE, TITLE_SCALE, 1.0f);
-        ConfigStyle.text(graphics, font, text, 0, 0, ConfigStyle.TEXT, alpha);
+        float wave = waving ? (Util.getMillis() - waveStart) / WAVE_MS : 1.0f;
+        if (wave >= 1.0f) {
+            waving = false;
+            ConfigStyle.text(graphics, font, text, 0, 0, ConfigStyle.TEXT, alpha);
+        } else {
+            float front = -WAVE_SPREAD + (font.width(text) + WAVE_SPREAD * 2) * Reveal.easeInOut(wave);
+            int x = 0;
+            for (int i = 0; i < text.length(); ) {
+                int point = text.codePointAt(i);
+                String glyph = new String(Character.toChars(point));
+                int glyphWidth = font.width(glyph);
+                float near = Math.max(0.0f, 1.0f - Math.abs(x + glyphWidth / 2.0f - front) / WAVE_SPREAD);
+                ConfigStyle.text(graphics, font, glyph, x, 0, ConfigStyle.waveColor(near), alpha);
+                x += glyphWidth;
+                i += Character.charCount(point);
+            }
+        }
         graphics.pose().popPose();
     }
 

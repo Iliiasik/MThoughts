@@ -14,7 +14,6 @@ import net.minecraft.network.chat.Component;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.function.DoubleSupplier;
 
 final class SlidesEditor {
     private static final String KEY = "screen.midnightthoughts.config.editor.";
@@ -56,14 +55,14 @@ final class SlidesEditor {
                 SupportedLanguages.codes(), language, SlidesEditor::languageName, value -> {
                     language = value;
                     selected = -1;
-                }, host::swap);
+                }, host::rebuild);
         PageKit.option(page.block(row), width, text("language"), text("slides.language.description"), true, languages);
 
         Dropdown<String> categories = new Dropdown<>(SELECTOR_WIDTH, ConfigStyle.FIELD_HEIGHT, text("category"),
                 UserContentInitializer.CATEGORIES, category, value -> text("category." + value), value -> {
                     category = value;
                     selected = -1;
-                }, host::swap);
+                }, host::rebuild);
         PageKit.option(page.block(row), width, text("category"), text("category.description"), true, categories);
 
         MidnightThoughtsConfig.SleepOverlaySettings overlay = host.draft().config.getSleepOverlay();
@@ -79,19 +78,19 @@ final class SlidesEditor {
         for (int i = 0; i < entries.size(); i++) indices.add(i);
         Dropdown<Integer> slides = new Dropdown<>(SELECTOR_WIDTH, ConfigStyle.FIELD_HEIGHT, text("slide"), indices, selected,
                 index -> index < 0 ? text("slide.none") : Component.literal(label(font, entries.get(index).text())),
-                value -> selected = value, host::swap);
+                value -> selected = value, host::rebuild);
         StyledButton delete = new StyledButton(0, 0, BUTTON_WIDTH, ConfigStyle.FIELD_HEIGHT, text("delete"), b -> {
             entries.remove(selected);
             selected = -1;
             host.changed();
-            host.swap();
+            host.rebuild();
+            host.announce(null);
         });
         delete.active = editable && selected >= 0;
-        DoubleSupplier content = host.content();
-        PageKit.option(page.fade(row, content), width, text("slide"), text("slide.description"), false, slides, delete);
+        PageKit.option(page.block(row), width, text("slide"), text("slide.description"), false, slides, delete);
 
         if (!editable) return;
-        PageKit.section(page.fade(PageKit.SECTION_HEIGHT, content), text("slide.text"));
+        PageKit.section(page.block(PageKit.SECTION_HEIGHT), text("slide.text"));
         int index = selected;
         float rarity = index >= 0 ? entries.get(index).rarity() : draftRarity;
         ValueSlider weight = new ValueSlider(PageKit.CONTROL_WIDTH, ConfigStyle.FIELD_HEIGHT, text("slide.weight"),
@@ -105,8 +104,8 @@ final class SlidesEditor {
                 }, () -> {
                     if (index >= 0) host.changed();
                 });
-        PageKit.option(page.fade(row, content), width, text("slide.weight"), text("slide.weight.description"), false, weight);
-        ScrollPage.Block editor = page.fade(TEXT_HEIGHT + ConfigStyle.FIELD_HEIGHT + BLOCK_GAP * 2, content);
+        PageKit.option(page.block(row), width, text("slide.weight"), text("slide.weight.description"), false, weight);
+        ScrollPage.Block editor = page.block(TEXT_HEIGHT + ConfigStyle.FIELD_HEIGHT + BLOCK_GAP * 2);
         StyledTextArea textArea = new StyledTextArea(width, TEXT_HEIGHT, text("slide.placeholder"), text("text"));
         String current = selected >= 0 ? ChatFormatting.stripFormatting(entries.get(selected).text()) : draft;
         int limit = Math.max(SLIDE_LIMIT, current == null ? 0 : current.length());
@@ -115,9 +114,9 @@ final class SlidesEditor {
         StyledButton add = new StyledButton(0, 0, BUTTON_WIDTH, ConfigStyle.FIELD_HEIGHT, text("add"), b -> {
             entries.add(new UserSlide(draft.strip(), draftRarity));
             draft = "";
-            draftRarity = UserSlide.DEFAULT_RARITY;
             host.changed();
-            host.swap();
+            host.rebuild();
+            host.announce(null);
         });
         add.active = selected < 0 && !draft.isBlank();
         textArea.setValueListener(value -> {

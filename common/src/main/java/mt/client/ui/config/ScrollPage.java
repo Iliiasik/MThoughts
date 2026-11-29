@@ -55,6 +55,7 @@ final class ScrollPage extends AbstractContainerEventHandler implements Pane {
         private final List<Decoration> decorations = new ArrayList<>();
         private final Mode mode;
         private int offset;
+        private int visible;
         private float shown;
 
         private Block(int height, DoubleSupplier visibility, Mode mode) {
@@ -82,8 +83,8 @@ final class ScrollPage extends AbstractContainerEventHandler implements Pane {
         return block;
     }
 
-    Block fade(int height, DoubleSupplier visibility) {
-        Block block = new Block(height, visibility, Mode.FADE);
+    Block fade(DoubleSupplier visibility) {
+        Block block = new Block(PageKit.OPTION_HEIGHT, visibility, Mode.FADE);
         blocks.add(block);
         return block;
     }
@@ -115,7 +116,7 @@ final class ScrollPage extends AbstractContainerEventHandler implements Pane {
     }
 
     private void layout() {
-        int offset = 0;
+        float offset = 0;
         int layerTop = 0;
         int layerBottom = 0;
         boolean inLayer = false;
@@ -123,11 +124,12 @@ final class ScrollPage extends AbstractContainerEventHandler implements Pane {
             block.shown = (float) Mth.clamp(block.visibility.getAsDouble(), 0.0, 1.0);
             if (block.mode == Mode.LAYER) {
                 if (!inLayer) {
-                    layerTop = offset;
-                    layerBottom = offset;
+                    layerTop = Math.round(offset);
+                    layerBottom = layerTop;
                     inLayer = true;
                 }
                 block.offset = layerTop;
+                block.visible = block.height;
                 layerBottom = Math.max(layerBottom, layerTop + block.height);
                 continue;
             }
@@ -135,10 +137,11 @@ final class ScrollPage extends AbstractContainerEventHandler implements Pane {
                 offset = layerBottom;
                 inLayer = false;
             }
-            block.offset = offset;
-            offset += block.mode == Mode.FADE ? block.height : Math.round(block.height * block.shown);
+            block.offset = Math.round(offset);
+            offset += block.mode == Mode.FADE ? block.height : block.height * block.shown;
+            block.visible = Math.round(offset) - block.offset;
         }
-        contentHeight = inLayer ? layerBottom : offset;
+        contentHeight = inLayer ? layerBottom : Math.round(offset);
     }
 
     private int maxScroll() {
@@ -179,7 +182,7 @@ final class ScrollPage extends AbstractContainerEventHandler implements Pane {
             if (block.shown <= 0.01f) continue;
             int blockTop = origin + block.offset;
             boolean collapse = block.mode == Mode.COLLAPSE;
-            int blockBottom = blockTop + (collapse ? Math.round(block.height * block.shown) : block.height);
+            int blockBottom = blockTop + block.visible;
             if (blockBottom < top || blockTop > bottom) continue;
             boolean clip = collapse && block.shown < 1.0f;
             if (clip) graphics.enableScissor(left, Math.max(top, blockTop), right, Math.min(bottom, blockBottom));

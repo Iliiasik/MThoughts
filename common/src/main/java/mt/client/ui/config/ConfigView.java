@@ -3,6 +3,7 @@ package mt.client.ui.config;
 import mt.client.render.OverlayRect;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.network.chat.Component;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -52,6 +53,8 @@ final class ConfigView {
         void rebuild();
 
         void swap();
+
+        void announce(Component toast);
 
         DoubleSupplier content();
     }

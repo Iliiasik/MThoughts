@@ -8,11 +8,12 @@ final class Reveal implements DoubleSupplier {
 
     private static final float REFERENCE_HEIGHT = 120.0f;
     private static final float MAX_STRETCH = 3.0f;
+    private static final float NANOS_PER_MS = 1_000_000.0f;
 
     private final BooleanSupplier target;
     private float duration;
     private float value;
-    private long last = System.currentTimeMillis();
+    private long last = System.nanoTime();
 
     Reveal(BooleanSupplier target) {
         this(target, DURATION_MS);
@@ -40,8 +41,8 @@ final class Reveal implements DoubleSupplier {
 
     @Override
     public double getAsDouble() {
-        long now = System.currentTimeMillis();
-        float step = (now - last) / duration;
+        long now = System.nanoTime();
+        float step = (now - last) / NANOS_PER_MS / duration;
         last = now;
         value = target.getAsBoolean() ? Math.min(1.0f, value + step) : Math.max(0.0f, value - step);
         return ease(value);

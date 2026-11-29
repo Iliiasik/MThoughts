@@ -25,6 +25,7 @@ import java.util.function.IntConsumer;
 
 final class WellRestedEditor {
     private static final String KEY = "screen.midnightthoughts.config.editor.";
+    private static final String TOAST_COPIED = "screen.midnightthoughts.config.toast.copied";
     private static final List<String> OPERATIONS = List.of(MidnightThoughtsConfig.OPERATION_ADD_VALUE,
             MidnightThoughtsConfig.OPERATION_MULTIPLIED_BASE, "add_multiplied_total");
     private static final List<Integer> LEVELS = List.of(1, 2, 3, 4, 5);
@@ -145,22 +146,23 @@ final class WellRestedEditor {
                         settings.levels.put("level" + level, copy(settings.getLevel(number)));
                         host.changed();
                         host.rebuild();
+                        host.announce(Component.translatable(TOAST_COPIED, number));
                     });
             button.active = editable && number != level;
             sources.add(button);
         }
-        PageKit.option(page.fade(PageKit.OPTION_HEIGHT, content), width, text("well_rested.copy"),
+        PageKit.option(page.fade(content), width, text("well_rested.copy"),
                 text("well_rested.copy.description"), true, sources.toArray(AbstractWidget[]::new));
 
         NumberField duration = NumberField.ofInt(FIELD_WIDTH, text("well_rested.duration"),
                 current.durationMinutes, 1, MAX_DURATION, null, value -> current.durationMinutes = value, host);
         duration.setEditable(editable);
-        PageKit.option(page.fade(PageKit.OPTION_HEIGHT, content), width, text("well_rested.duration"),
+        PageKit.option(page.fade(content), width, text("well_rested.duration"),
                 text("well_rested.duration.description"), true, duration);
         NumberField regen = NumberField.ofFloat(FIELD_WIDTH, text("well_rested.regen"),
                 current.regenBonus * PERCENT, 0f, PERCENT, value -> current.regenBonus = value / PERCENT, host);
         regen.setEditable(editable);
-        PageKit.option(page.fade(PageKit.OPTION_HEIGHT, content), width, text("well_rested.regen"),
+        PageKit.option(page.fade(content), width, text("well_rested.regen"),
                 text("well_rested.regen.description"), false, regen);
 
         SegmentSwitch tables = new SegmentSwitch(Math.min(SWITCH_WIDTH, width), ConfigStyle.FIELD_HEIGHT,

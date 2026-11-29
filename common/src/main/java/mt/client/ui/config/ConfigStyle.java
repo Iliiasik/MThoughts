@@ -123,6 +123,18 @@ final class ConfigStyle {
         return active ? alpha : alpha * DISABLED;
     }
 
+    static int waveColor(float amount) {
+        int r = channel(TEXT >> 16, TITLE_BAR >> 16, amount);
+        int g = channel(TEXT >> 8, TITLE_BAR >> 8, amount);
+        int b = channel(TEXT, TITLE_BAR, amount);
+        return r << 16 | g << 8 | b;
+    }
+
+    private static int channel(int from, int to, float amount) {
+        int a = from & 0xFF;
+        return Math.round(a + ((to & 0xFF) - a) * amount);
+    }
+
     static int argb(int rgb, float alpha) {
         return (RenderUtils.alphaByte(alpha) << 24) | rgb;
     }
