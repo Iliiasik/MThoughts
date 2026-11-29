@@ -399,6 +399,11 @@ public final class TestContext {
         throw new GameTestAssertException(message);
     }
 
+    public <T> T notNull(T value, String what) {
+        if (value == null) fail(what + " is missing");
+        return value;
+    }
+
     public TestContext then(Runnable action) {
         steps.add(now -> {
             action.run();
