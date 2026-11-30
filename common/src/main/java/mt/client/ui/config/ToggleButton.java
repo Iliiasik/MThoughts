@@ -58,12 +58,19 @@ class ToggleButton extends AbstractButton {
         Font font = Minecraft.getInstance().font;
         int half = getWidth() / 2;
         float panelAlpha = ConfigStyle.textAlpha(active, alpha);
-        ConfigStyle.panel(graphics, ConfigStyle.FIELD, getX(), getY(), getWidth(), getHeight(), panelAlpha);
-        graphics.pose().pushPose();
-        graphics.pose().translate(position() * (getWidth() - half), 0, 0);
+        int knob = getX() + Math.round(position() * (getWidth() - half));
+        if (panelAlpha < 1.0f) {
+            graphics.enableScissor(getX(), getY(), knob, getY() + getHeight());
+            ConfigStyle.panel(graphics, ConfigStyle.FIELD, getX(), getY(), getWidth(), getHeight(), panelAlpha);
+            graphics.disableScissor();
+            graphics.enableScissor(knob + half, getY(), getX() + getWidth(), getY() + getHeight());
+            ConfigStyle.panel(graphics, ConfigStyle.FIELD, getX(), getY(), getWidth(), getHeight(), panelAlpha);
+            graphics.disableScissor();
+        } else {
+            ConfigStyle.panel(graphics, ConfigStyle.FIELD, getX(), getY(), getWidth(), getHeight(), panelAlpha);
+        }
         ConfigStyle.panel(graphics, ConfigStyle.highlighted(this) && active ? ConfigStyle.FIELD_HOVER : ConfigStyle.FIELD_ACTIVE,
-                getX(), getY(), half, getHeight(), panelAlpha);
-        graphics.pose().popPose();
+                knob, getY(), half, getHeight(), panelAlpha);
         ConfigStyle.centered(graphics, font, leftFit, CommonComponents.OPTION_OFF, getX(), getY(), half, getHeight(),
                 ConfigStyle.textAlpha(active, value ? alpha * ConfigStyle.QUIET : alpha));
         ConfigStyle.centered(graphics, font, rightFit, CommonComponents.OPTION_ON, getX() + half, getY(), getWidth() - half, getHeight(),

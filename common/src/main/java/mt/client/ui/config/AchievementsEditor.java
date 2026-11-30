@@ -152,7 +152,7 @@ final class AchievementsEditor {
             selected = all.size() - 1;
             host.changed();
             host.rebuild();
-            host.announce(null);
+            host.announce();
         });
         add.active = editable;
         int row = PageKit.OPTION_HEIGHT;
@@ -172,7 +172,7 @@ final class AchievementsEditor {
             selected--;
             host.changed();
             host.rebuild();
-            host.announce(null);
+            host.announce();
         });
         delete.active = editable;
         PageKit.option(page.block(row), width, text("achievement"), text("achievement.description"), true,

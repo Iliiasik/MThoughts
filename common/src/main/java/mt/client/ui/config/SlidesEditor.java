@@ -33,7 +33,6 @@ final class SlidesEditor {
     private int selected = -1;
     private String draft = "";
     private float draftRarity = UserSlide.DEFAULT_RARITY;
-    private final Reveal chanceShown = new Reveal(() -> SPECIAL.equals(category));
 
     static Component languageName(String code) {
         LanguageInfo info = Minecraft.getInstance().getLanguageManager().getLanguage(code);
@@ -65,13 +64,15 @@ final class SlidesEditor {
                 }, host::rebuild);
         PageKit.option(page.block(row), width, text("category"), text("category.description"), true, categories);
 
-        MidnightThoughtsConfig.SleepOverlaySettings overlay = host.draft().config.getSleepOverlay();
-        ValueSlider chance = new ValueSlider(PageKit.CONTROL_WIDTH, ConfigStyle.FIELD_HEIGHT, option(CHANCE),
-                0, 100, Math.round(overlay.specialSlideChance * 100f),
-                value -> Component.translatable(ConfigOptions.PERCENT_KEY, value),
-                value -> overlay.specialSlideChance = value / 100f, host::changed);
-        chance.active = editable;
-        PageKit.option(page.block(row, chanceShown), width, option(CHANCE), option(CHANCE + ".tooltip"), true, chance);
+        if (SPECIAL.equals(category)) {
+            MidnightThoughtsConfig.SleepOverlaySettings overlay = host.draft().config.getSleepOverlay();
+            ValueSlider chance = new ValueSlider(PageKit.CONTROL_WIDTH, ConfigStyle.FIELD_HEIGHT, option(CHANCE),
+                    0, 100, Math.round(overlay.specialSlideChance * 100f),
+                    value -> Component.translatable(ConfigOptions.PERCENT_KEY, value),
+                    value -> overlay.specialSlideChance = value / 100f, host::changed);
+            chance.active = editable;
+            PageKit.option(page.block(row), width, option(CHANCE), option(CHANCE + ".tooltip"), true, chance);
+        }
 
         List<Integer> indices = new ArrayList<>();
         indices.add(-1);
@@ -84,7 +85,7 @@ final class SlidesEditor {
             selected = -1;
             host.changed();
             host.rebuild();
-            host.announce(null);
+            host.announce();
         });
         delete.active = editable && selected >= 0;
         PageKit.option(page.block(row), width, text("slide"), text("slide.description"), false, slides, delete);
@@ -116,7 +117,7 @@ final class SlidesEditor {
             draft = "";
             host.changed();
             host.rebuild();
-            host.announce(null);
+            host.announce();
         });
         add.active = selected < 0 && !draft.isBlank();
         textArea.setValueListener(value -> {

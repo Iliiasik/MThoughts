@@ -23,7 +23,7 @@ final class ConfigStyle {
     static final ResourceLocation MODAL = texture("modal");
     static final ResourceLocation DROP = texture("drop");
     static final ResourceLocation ERROR = texture("error");
-    static final ResourceLocation TOAST = texture("toast");
+    static final ResourceLocation TOOLTIP = texture("tooltip");
     static final ResourceLocation CONTROL_HOVER = texture("control_button_hover");
     static final ResourceLocation SLIDE_AREA = texture("slide_area");
     static final ResourceLocation SLIDER = texture("slider");

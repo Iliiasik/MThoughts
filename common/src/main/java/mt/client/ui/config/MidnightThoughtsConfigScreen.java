@@ -23,7 +23,6 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import org.jetbrains.annotations.NotNull;
 
@@ -36,7 +35,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
-import java.util.function.DoubleSupplier;
 
 public class MidnightThoughtsConfigScreen extends Screen {
     private static final String KEY = "screen.midnightthoughts.config";
@@ -70,8 +68,8 @@ public class MidnightThoughtsConfigScreen extends Screen {
     private static final int LINK_GAP = 6;
     private static final int LIST_GAP = 10;
     private static final int PREVIEW_GAP = 36;
-    private static final float PREVIEW_SLIDE_MS = 420.0f;
-    private static final float PREVIEW_STAGGER = 0.2f;
+    private static final float PREVIEW_DIM_MS = 150.0f;
+    private static final float PREVIEW_DIM = 0.65f;
     private static final int TITLE_BAR_WIDTH = 6;
     private static final int SUGGESTION_HEIGHT = 22;
     private static final int SUGGESTION_PADDING = 6;
@@ -80,16 +78,18 @@ public class MidnightThoughtsConfigScreen extends Screen {
     private static final int ERROR_MIN_WIDTH = 60;
     private static final float WAVE_MS = 700.0f;
     private static final float WAVE_SPREAD = 18.0f;
-    private static final float TOAST_IN_MS = 150.0f;
-    private static final float TOAST_HOLD_MS = 1600.0f;
-    private static final float TOAST_OUT_MS = 350.0f;
+    private static final int TOOLTIP_PADDING = 5;
+    private static final int TOOLTIP_LINE = 10;
+    private static final int TOOLTIP_FIRST_GAP = 2;
+    private static final int TOOLTIP_OFFSET = 12;
+    private static final int TOOLTIP_EDGE = 4;
+    private static final int TOOLTIP_Z = 500;
     private static final int DIALOG_WIDTH = 280;
     private static final int DIALOG_PADDING = 14;
     private static final float DIALOG_DIM = 0.6f;
     private static final long OUT_MS = 220;
     private static final long MAIN_OUT_MS = 450;
     private static final long IN_MS = 300;
-    private static final float SWAP_MS = 180.0f;
     private static final ConfigTab[] EDITORS = {ConfigTab.SLIDES, ConfigTab.ACHIEVEMENTS, ConfigTab.WELL_RESTED};
 
     private static int uploads;
@@ -109,15 +109,10 @@ public class MidnightThoughtsConfigScreen extends Screen {
     private boolean saving;
     private boolean closeAfterSave;
     private boolean rebuildPending;
-    private boolean swapping;
-    private final Reveal content = new Reveal(() -> !swapping, SWAP_MS);
     private EditorDraft.Snapshot pending;
     private Problem problem;
     private boolean waving;
     private long waveStart;
-    private Component toast;
-    private long toastStart;
-    private final ConfigStyle.Fit toastFit = new ConfigStyle.Fit();
 
     private ConfigView current;
     private ConfigView previous;
@@ -257,28 +252,14 @@ public class MidnightThoughtsConfigScreen extends Screen {
         }
 
         @Override
-        public void swap() {
-            swapping = true;
-        }
-
-        @Override
-        public DoubleSupplier content() {
-            return content;
-        }
-
-        @Override
-        public void announce(Component message) {
-            MidnightThoughtsConfigScreen.this.announce(message);
+        public void announce() {
+            MidnightThoughtsConfigScreen.this.announce();
         }
     };
 
-    private void announce(Component message) {
+    private void announce() {
         waving = true;
         waveStart = Util.getMillis();
-        if (message != null) {
-            toast = message;
-            toastStart = waveStart;
-        }
     }
 
     private void reload() {
@@ -331,11 +312,9 @@ public class MidnightThoughtsConfigScreen extends Screen {
     private void switchTo(ConfigTab tab) {
         if (transitioning()) return;
         Dropdown.close();
-        swapping = false;
         outMs = openTab == null ? MAIN_OUT_MS : OUT_MS;
         openTab = tab;
         waving = false;
-        toast = null;
         invalid.clear();
         if (tab == ConfigTab.OVERLAY) {
             preview.restart();
@@ -451,6 +430,7 @@ public class MidnightThoughtsConfigScreen extends Screen {
             StyledButton reset = new StyledButton(MARGIN, bottomRow(), BUTTON_WIDTH, BUTTON_HEIGHT,
                     Component.translatable(KEY + ".reset"), b -> confirmReset(tab)).control();
             reset.active = editable(tab);
+            view.reset = reset;
             view.widgets.add(reset);
         }
         ConfigView.Area area = new ConfigView.Area(MARGIN, MARGIN + font.lineHeight * TITLE_SCALE + LIST_GAP,
@@ -484,30 +464,15 @@ public class MidnightThoughtsConfigScreen extends Screen {
         int x = left + (columnWidth - previewWidth) / 2;
         int top = area.top() + Math.max(0, (column - previewHeight * 2 - GRID_GAP) / 2);
         MidnightThoughtsConfig.SleepOverlaySettings overlay = draft.config.getSleepOverlay();
-        Reveal shown = new Reveal(() -> overlay.enableOverlay, PREVIEW_SLIDE_MS);
-        List<FormattedCharSequence> hint = font.split(Component.translatable(KEY + ".preview.disabled"), previewWidth);
-        int hintTop = top + previewHeight + GRID_GAP / 2 - hint.size() * font.lineHeight / 2;
+        Reveal lit = new Reveal(() -> overlay.enableOverlay, PREVIEW_DIM_MS);
+        int lower = top + previewHeight + GRID_GAP;
         view.painters.add((graphics, mouseX, mouseY, alpha) -> {
-            float visible = (float) shown.getAsDouble();
-            slide(graphics, preview, overlay, x, top, previewWidth, previewHeight, visible, 0, alpha);
-            slide(graphics, nightmarePreview, overlay, x, top + previewHeight + GRID_GAP, previewWidth, previewHeight,
-                    visible, 1, alpha);
-            for (int i = 0; i < hint.size(); i++) {
-                FormattedCharSequence line = hint.get(i);
-                ConfigStyle.text(graphics, font, line, x + (previewWidth - font.width(line)) / 2,
-                        hintTop + i * font.lineHeight, alpha * (1.0f - visible) * ConfigStyle.QUIET);
-            }
+            int dim = ConfigStyle.argb(ConfigStyle.SKY_DEEP, alpha * PREVIEW_DIM * (1.0f - (float) lit.getAsDouble()));
+            preview.paint(graphics, overlay, x, top, previewWidth, previewHeight, alpha);
+            graphics.fill(x, top, x + previewWidth, top + previewHeight, dim);
+            nightmarePreview.paint(graphics, overlay, x, lower, previewWidth, previewHeight, alpha);
+            graphics.fill(x, lower, x + previewWidth, lower + previewHeight, dim);
         });
-    }
-
-    private void slide(GuiGraphics graphics, OverlayPreview target, MidnightThoughtsConfig.SleepOverlaySettings overlay,
-                       int x, int y, int w, int h, float visible, int index, float alpha) {
-        float local = Math.max(0.0f, Math.min(1.0f, visible * (1.0f + PREVIEW_STAGGER) - PREVIEW_STAGGER * index));
-        if (local <= 0.0f) return;
-        graphics.pose().pushPose();
-        graphics.pose().translate(Math.round((1.0f - local) * (width - x)), 0, 0);
-        target.paint(graphics, overlay, x, y, w, h, alpha);
-        graphics.pose().popPose();
     }
 
     private ScrollPage editorMenu(ConfigView.Area area) {
@@ -530,7 +495,7 @@ public class MidnightThoughtsConfigScreen extends Screen {
                     draft.touch();
                     closeDialog();
                     rebuildNow();
-                    announce(Component.translatable(KEY + ".toast.reset_tab"));
+                    announce();
                 }),
                 new Choice(CommonComponents.GUI_CANCEL, this::closeDialog))));
     }
@@ -547,7 +512,6 @@ public class MidnightThoughtsConfigScreen extends Screen {
                     draft.touch();
                     closeDialog();
                     rebuildNow();
-                    announce(Component.translatable(KEY + ".toast.reset_all"));
                 }),
                 new Choice(CommonComponents.GUI_CANCEL, this::closeDialog))));
     }
@@ -746,13 +710,7 @@ public class MidnightThoughtsConfigScreen extends Screen {
 
     @Override
     public void render(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        boolean hidden = content.getAsDouble() <= 0.0;
-        if (swapping && hidden) {
-            swapping = false;
-            rebuildNow();
-        } else if (rebuildPending) {
-            rebuildNow();
-        }
+        if (rebuildPending) rebuildNow();
         ConfigStyle.takeTooltip();
         renderBackground(graphics);
         boolean confirming = !dialog.isEmpty();
@@ -768,61 +726,53 @@ public class MidnightThoughtsConfigScreen extends Screen {
             float in = moving ? Reveal.easeInOut((elapsed - outMs) / (float) IN_MS) : 1.0f;
             renderView(graphics, current, in, mx, my, partialTick);
         }
-        boolean error = problem != null && problem.tab() == openTab && openTab != null;
-        if (error) renderError(graphics, problem, moving ? 0.0f : 1.0f);
-        else if (toast != null && !moving) renderToast(graphics);
+        if (problem != null && problem.tab() == openTab && openTab != null) renderError(graphics, problem, moving ? 0.0f : 1.0f);
         if (!moving && !confirming) renderSuggestions(graphics, mouseX, mouseY);
         Dropdown<?> dropdown = Dropdown.open();
         if (dropdown != null && !moving && !confirming) dropdown.renderList(graphics, mouseX, mouseY, height);
         List<FormattedCharSequence> tooltip = ConfigStyle.takeTooltip();
-        if (tooltip != null && !confirming && !moving) {
-            graphics.pose().pushPose();
-            graphics.pose().translate(0, 0, 500);
-            graphics.renderTooltip(font, tooltip, mouseX, mouseY);
-            graphics.pose().popPose();
-        }
+        if (tooltip != null && !confirming && !moving) renderTooltip(graphics, tooltip, mouseX, mouseY);
         if (confirming) renderDialog(graphics, mouseX, mouseY, partialTick);
     }
 
     private void renderError(GuiGraphics graphics, Problem problem, float alpha) {
         if (alpha <= 0.01f) return;
-        note(graphics, errorFit, problem.message(), ConfigStyle.ERROR, MARGIN + BUTTON_WIDTH + GRID_GAP,
-                saveX(openTab) - BUTTON_GAP - BUTTON_WIDTH - GRID_GAP, alpha);
-    }
-
-    private void renderToast(GuiGraphics graphics) {
-        float elapsed = Util.getMillis() - toastStart;
-        if (elapsed >= TOAST_IN_MS + TOAST_HOLD_MS + TOAST_OUT_MS) {
-            toast = null;
-            return;
-        }
-        float alpha = elapsed < TOAST_IN_MS ? elapsed / TOAST_IN_MS
-                : Math.min(1.0f, 1.0f - (elapsed - TOAST_IN_MS - TOAST_HOLD_MS) / TOAST_OUT_MS);
-        if (openTab != null) {
-            note(graphics, toastFit, toast, ConfigStyle.TOAST, MARGIN + BUTTON_WIDTH + GRID_GAP,
-                    saveX(openTab) - BUTTON_GAP - BUTTON_WIDTH - GRID_GAP, alpha);
-        } else if (current.main != null) {
-            MainLayout layout = current.main;
-            int to = layout.configScale() > 0 ? Math.round(layout.configX()) - GRID_GAP : width - MARGIN;
-            note(graphics, toastFit, toast, ConfigStyle.TOAST, layout.bottomRight() + GRID_GAP, to, alpha);
-        }
-    }
-
-    private void note(GuiGraphics graphics, ConfigStyle.Fit fit, Component message, ResourceLocation texture,
-                      int from, int to, float alpha) {
+        int from = MARGIN + BUTTON_WIDTH + GRID_GAP;
+        int to = saveX(openTab) - BUTTON_GAP - BUTTON_WIDTH - GRID_GAP;
         if (to - from < ERROR_MIN_WIDTH) return;
-        fit.update(font, message, to - from - ERROR_PADDING * 2);
-        int boxWidth = fit.width() + ERROR_PADDING * 2;
+        errorFit.update(font, problem.message(), to - from - ERROR_PADDING * 2);
+        int boxWidth = errorFit.width() + ERROR_PADDING * 2;
         int x = to - boxWidth;
         int y = bottomRow();
-        ConfigStyle.panel(graphics, texture, x, y, boxWidth, BUTTON_HEIGHT, alpha);
-        ConfigStyle.text(graphics, font, fit.text(), x + ERROR_PADDING, y + (BUTTON_HEIGHT - font.lineHeight) / 2 + 1,
+        ConfigStyle.panel(graphics, ConfigStyle.ERROR, x, y, boxWidth, BUTTON_HEIGHT, alpha);
+        ConfigStyle.text(graphics, font, errorFit.text(), x + ERROR_PADDING, y + (BUTTON_HEIGHT - font.lineHeight) / 2 + 1,
                 ConfigStyle.TEXT, alpha);
+    }
+
+    private void renderTooltip(GuiGraphics graphics, List<FormattedCharSequence> lines, int mouseX, int mouseY) {
+        int textWidth = 0;
+        for (FormattedCharSequence line : lines) textWidth = Math.max(textWidth, font.width(line));
+        int boxWidth = textWidth + TOOLTIP_PADDING * 2;
+        int boxHeight = lines.size() * TOOLTIP_LINE + (lines.size() > 1 ? TOOLTIP_FIRST_GAP : 0) - 1 + TOOLTIP_PADDING * 2;
+        int x = mouseX + TOOLTIP_OFFSET;
+        if (x + boxWidth > width - TOOLTIP_EDGE) x = mouseX - TOOLTIP_OFFSET - boxWidth;
+        x = Math.max(TOOLTIP_EDGE, x);
+        int y = Math.max(TOOLTIP_EDGE, Math.min(mouseY - TOOLTIP_OFFSET, height - TOOLTIP_EDGE - boxHeight));
+        graphics.pose().pushPose();
+        graphics.pose().translate(0, 0, TOOLTIP_Z);
+        ConfigStyle.panel(graphics, ConfigStyle.TOOLTIP, x, y, boxWidth, boxHeight, 1.0f);
+        int lineY = y + TOOLTIP_PADDING;
+        for (int i = 0; i < lines.size(); i++) {
+            ConfigStyle.text(graphics, font, lines.get(i), x + TOOLTIP_PADDING, lineY, 1.0f);
+            lineY += TOOLTIP_LINE + (i == 0 ? TOOLTIP_FIRST_GAP : 0);
+        }
+        graphics.pose().popPose();
     }
 
     private void renderView(GuiGraphics graphics, ConfigView view, float alpha, int mouseX, int mouseY,
                             float partialTick) {
-        if (alpha <= 0.01f) return;
+        boolean steady = previous != null && previous.tab != null && current.tab != null;
+        if (alpha <= 0.01f && !steady) return;
         if (view.tab == null) {
             renderMain(graphics, view.main, alpha);
         } else {
@@ -835,15 +785,17 @@ public class MidnightThoughtsConfigScreen extends Screen {
             list.setAlpha(alpha);
             list.render(graphics, mouseX, mouseY, partialTick);
         }
+        boolean bothReset = steady && previous.reset != null && current.reset != null;
         for (AbstractWidget widget : view.widgets) {
-            widget.setAlpha(alpha);
+            boolean kept = steady && widget == view.back || bothReset && widget == view.reset;
+            widget.setAlpha(kept ? 1.0f : alpha);
             widget.render(graphics, mouseX, mouseY, partialTick);
         }
         int shift = view.tab == null ? mainShift(view.main, alpha) : 0;
         saveButton.setX(saveX(view.tab) + shift);
         doneButton.setX(doneX(view.tab) + shift);
-        saveButton.setAlpha(alpha);
-        doneButton.setAlpha(alpha);
+        saveButton.setAlpha(steady ? 1.0f : alpha);
+        doneButton.setAlpha(steady ? 1.0f : alpha);
         saveButton.render(graphics, mouseX, mouseY, partialTick);
         doneButton.render(graphics, mouseX, mouseY, partialTick);
     }

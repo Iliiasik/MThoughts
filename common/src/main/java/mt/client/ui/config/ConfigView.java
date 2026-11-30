@@ -3,11 +3,9 @@ package mt.client.ui.config;
 import mt.client.render.OverlayRect;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.network.chat.Component;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.DoubleSupplier;
 
 final class ConfigView {
     final ConfigTab tab;
@@ -17,6 +15,7 @@ final class ConfigView {
     final List<OverlayRect> zones = new ArrayList<>();
     MidnightThoughtsConfigScreen.MainLayout main;
     StyledButton back;
+    StyledButton reset;
 
     ConfigView(ConfigTab tab) {
         this.tab = tab;
@@ -52,10 +51,6 @@ final class ConfigView {
 
         void rebuild();
 
-        void swap();
-
-        void announce(Component toast);
-
-        DoubleSupplier content();
+        void announce();
     }
 }

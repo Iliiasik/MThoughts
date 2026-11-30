@@ -20,12 +20,11 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.function.DoubleSupplier;
+import java.util.function.BooleanSupplier;
 import java.util.function.IntConsumer;
 
 final class WellRestedEditor {
     private static final String KEY = "screen.midnightthoughts.config.editor.";
-    private static final String TOAST_COPIED = "screen.midnightthoughts.config.toast.copied";
     private static final List<String> OPERATIONS = List.of(MidnightThoughtsConfig.OPERATION_ADD_VALUE,
             MidnightThoughtsConfig.OPERATION_MULTIPLIED_BASE, "add_multiplied_total");
     private static final List<Integer> LEVELS = List.of(1, 2, 3, 4, 5);
@@ -36,8 +35,6 @@ final class WellRestedEditor {
     private static final int ID_WIDTH = 150;
     private static final int ADD_WIDTH = 140;
     private static final int FIELD_WIDTH = 48;
-    private static final int SWITCH_WIDTH = 220;
-    private static final int SWITCH_PADDING = 8;
     private static final int LEVELS_HEIGHT = 40;
     private static final int MAX_DURATION = 1440;
     private static final float MAX_BONUS = 10000f;
@@ -46,7 +43,6 @@ final class WellRestedEditor {
     private static final Map<ResourceKey<?>, List<String>> IDS = new HashMap<>();
 
     private int level = 1;
-    private boolean effects;
 
     static boolean valid(MidnightThoughtsConfig config) {
         List<String> attributes = ids(Registries.ATTRIBUTE);
@@ -101,7 +97,7 @@ final class WellRestedEditor {
         boolean editable = host.canEdit();
         MidnightThoughtsConfig.WellRestedSettings settings = host.draft().config.getWellRested();
         MidnightThoughtsConfig.WellRestedLevel current = settings.getLevel(level);
-        Reveal shown = new Reveal(() -> settings.enabled);
+        BooleanSupplier on = () -> settings.enabled;
 
         PageKit.Label enabledLabel = new PageKit.Label(text("well_rested.enabled"), text("well_rested.enabled.description"));
         ToggleButton enabled = new ToggleButton(PageKit.CONTROL_WIDTH, ConfigStyle.FIELD_HEIGHT,
@@ -118,10 +114,8 @@ final class WellRestedEditor {
 
         ScrollPage page = new ScrollPage(area.left(), area.top() + PageKit.OPTION_HEIGHT + 4,
                 area.right() + ScrollPage.GUTTER, area.bottom());
-        page.setVisibility(shown);
         int width = page.contentWidth();
         Font font = Minecraft.getInstance().font;
-        DoubleSupplier content = host.content();
 
         ScrollPage.Block levels = page.block(LEVELS_HEIGHT);
         Component levelText = text("well_rested.level");
@@ -133,7 +127,7 @@ final class WellRestedEditor {
             StyledButton button = new StyledButton(0, 0, LEVEL_WIDTH, ConfigStyle.FIELD_HEIGHT,
                     Component.literal(String.valueOf(number)), b -> {
                         level = number;
-                        host.swap();
+                        host.rebuild();
                     });
             button.setSelected(number == level);
             levels.add(button, (width - levelsWidth) / 2 + i * (LEVEL_WIDTH + PageKit.GAP), 12);
@@ -146,32 +140,27 @@ final class WellRestedEditor {
                         settings.levels.put("level" + level, copy(settings.getLevel(number)));
                         host.changed();
                         host.rebuild();
-                        host.announce(Component.translatable(TOAST_COPIED, number));
+                        host.announce();
                     });
             button.active = editable && number != level;
             sources.add(button);
         }
-        PageKit.option(page.fade(content), width, text("well_rested.copy"),
+        PageKit.option(page.block(PageKit.OPTION_HEIGHT, on), width, text("well_rested.copy"),
                 text("well_rested.copy.description"), true, sources.toArray(AbstractWidget[]::new));
 
         NumberField duration = NumberField.ofInt(FIELD_WIDTH, text("well_rested.duration"),
                 current.durationMinutes, 1, MAX_DURATION, null, value -> current.durationMinutes = value, host);
         duration.setEditable(editable);
-        PageKit.option(page.fade(content), width, text("well_rested.duration"),
+        PageKit.option(page.block(PageKit.OPTION_HEIGHT, on), width, text("well_rested.duration"),
                 text("well_rested.duration.description"), true, duration);
         NumberField regen = NumberField.ofFloat(FIELD_WIDTH, text("well_rested.regen"),
                 current.regenBonus * PERCENT, 0f, PERCENT, value -> current.regenBonus = value / PERCENT, host);
         regen.setEditable(editable);
-        PageKit.option(page.fade(content), width, text("well_rested.regen"),
+        PageKit.option(page.block(PageKit.OPTION_HEIGHT, on), width, text("well_rested.regen"),
                 text("well_rested.regen.description"), false, regen);
 
-        SegmentSwitch tables = new SegmentSwitch(Math.min(SWITCH_WIDTH, width), ConfigStyle.FIELD_HEIGHT,
-                text("well_rested.attributes"), text("well_rested.effects"), effects, value -> effects = value);
-        page.block(ConfigStyle.FIELD_HEIGHT + SWITCH_PADDING * 2).add(tables, (width - tables.getWidth()) / 2, SWITCH_PADDING);
-
-        Reveal effectsShown = new Reveal(() -> effects, Reveal.DURATION_MS * 2);
-        ScrollPage.Block attributes = page.layer(tableHeight(current.attributes.size()),
-                () -> content.getAsDouble() * Math.max(0.0, 1.0 - effectsShown.getAsDouble() * 2.0));
+        PageKit.section(page.block(PageKit.SECTION_HEIGHT, on), text("well_rested.attributes"));
+        ScrollPage.Block attributes = page.block(tableHeight(current.attributes.size()), on);
         int attributesEnd = attributeTable(attributes, current, width, editable, host);
         StyledButton addAttribute = new StyledButton(0, 0, ADD_WIDTH, ConfigStyle.FIELD_HEIGHT,
                 text("well_rested.add_attribute"), b -> {
@@ -183,8 +172,8 @@ final class WellRestedEditor {
         addAttribute.active = editable;
         attributes.add(addAttribute, (width - ADD_WIDTH) / 2, attributesEnd + 8);
 
-        ScrollPage.Block bonuses = page.layer(tableHeight(current.effects.size()),
-                () -> content.getAsDouble() * Math.max(0.0, effectsShown.getAsDouble() * 2.0 - 1.0));
+        PageKit.section(page.block(PageKit.SECTION_HEIGHT, on), text("well_rested.effects"));
+        ScrollPage.Block bonuses = page.block(tableHeight(current.effects.size()), on);
         int effectsEnd = effectTable(bonuses, current, width, editable, host);
         StyledButton addEffect = new StyledButton(0, 0, ADD_WIDTH, ConfigStyle.FIELD_HEIGHT,
                 text("well_rested.add_effect"), b -> {

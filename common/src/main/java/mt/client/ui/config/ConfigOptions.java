@@ -9,7 +9,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
-import java.util.function.DoubleSupplier;
 import java.util.function.IntConsumer;
 import java.util.function.IntFunction;
 
@@ -38,8 +37,7 @@ final class ConfigOptions {
     private final ScrollPage page;
     private final boolean editable;
     private final Runnable changed;
-    private DoubleSupplier space = () -> 1.0;
-    private DoubleSupplier opacity = () -> 1.0;
+    private BooleanSupplier enabled = () -> true;
 
     private ConfigOptions(ScrollPage page, boolean editable, Runnable changed) {
         this.page = page;
@@ -218,27 +216,19 @@ final class ConfigOptions {
     }
 
     private void under(BooleanSupplier gate, Runnable rows) {
-        DoubleSupplier outerSpace = space;
-        DoubleSupplier outerOpacity = opacity;
-        Reveal reveal = new Reveal(gate);
-        DoubleSupplier ownSpace = reveal.space();
-        DoubleSupplier ownOpacity = reveal.opacity();
-        space = () -> outerSpace.getAsDouble() * ownSpace.getAsDouble();
-        opacity = () -> outerOpacity.getAsDouble() * ownOpacity.getAsDouble();
-        int before = page.fullHeight();
+        BooleanSupplier outer = enabled;
+        enabled = () -> outer.getAsBoolean() && gate.getAsBoolean();
         rows.run();
-        reveal.fitHeight(page.fullHeight() - before);
-        space = outerSpace;
-        opacity = outerOpacity;
+        enabled = outer;
     }
 
     private void section(String key) {
-        PageKit.section(page.block(PageKit.SECTION_HEIGHT, space, opacity), Component.translatable(SECTION_PREFIX + key));
+        PageKit.section(page.block(PageKit.SECTION_HEIGHT, enabled), Component.translatable(SECTION_PREFIX + key));
     }
 
     private void add(String name, AbstractWidget control) {
         control.active = editable;
-        ScrollPage.Block block = page.block(PageKit.OPTION_HEIGHT, space, opacity);
+        ScrollPage.Block block = page.block(PageKit.OPTION_HEIGHT, enabled);
         PageKit.option(block, page.contentWidth(), name(name),
                 Component.translatable(OPTION_PREFIX + name + TOOLTIP_SUFFIX), true, control);
     }
