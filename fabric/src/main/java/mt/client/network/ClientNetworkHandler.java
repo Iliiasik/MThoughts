@@ -3,6 +3,7 @@ package mt.client.network;
 import mt.network.MTPacket;
 import mt.network.NetworkHandler;
 import mt.network.packet.ComfortInfoPacket;
+import mt.network.packet.ConfigRevisionPacket;
 import mt.network.packet.ConfigSnapshotPacket;
 import mt.network.packet.DailySummaryPacket;
 import mt.network.packet.MoonPhasePacket;
@@ -35,6 +36,7 @@ public final class ClientNetworkHandler {
         receive(ConfigSnapshotPacket.ID, ConfigSnapshotPacket::read, ClientPacketHandlers::handleConfigSnapshot);
         receive(SaveConfigResultPacket.ID, SaveConfigResultPacket::read, ClientPacketHandlers::handleSaveConfigResult);
         receive(ComfortInfoPacket.ID, ComfortInfoPacket::read, ClientPacketHandlers::handleComfortInfo);
+        receive(ConfigRevisionPacket.ID, ConfigRevisionPacket::read, ClientPacketHandlers::handleConfigRevision);
 
         MTClientNetwork.setBridge(ClientNetworkHandler::sendToServer);
     }

@@ -3,6 +3,7 @@ package mt.network;
 import mt.MTConstants;
 import mt.client.network.ClientPacketHandlers;
 import mt.network.packet.ComfortInfoPacket;
+import mt.network.packet.ConfigRevisionPacket;
 import mt.network.packet.ConfigSnapshotPacket;
 import mt.network.packet.DailySummaryPacket;
 import mt.network.packet.EditorUploadPacket;
@@ -63,6 +64,7 @@ public class NetworkHandler {
             toClient(ConfigSnapshotPacket.class, ConfigSnapshotPacket::read, ClientPacketHandlers::handleConfigSnapshot);
             toClient(SaveConfigResultPacket.class, SaveConfigResultPacket::read, ClientPacketHandlers::handleSaveConfigResult);
             toClient(ComfortInfoPacket.class, ComfortInfoPacket::read, ClientPacketHandlers::handleComfortInfo);
+            toClient(ConfigRevisionPacket.class, ConfigRevisionPacket::read, ClientPacketHandlers::handleConfigRevision);
         } else {
             toClient(DailySummaryPacket.class, DailySummaryPacket::read, packet -> {});
             toClient(SleepingPlayersPacket.class, SleepingPlayersPacket::read, packet -> {});
@@ -74,6 +76,7 @@ public class NetworkHandler {
             toClient(ConfigSnapshotPacket.class, ConfigSnapshotPacket::read, packet -> {});
             toClient(SaveConfigResultPacket.class, SaveConfigResultPacket::read, packet -> {});
             toClient(ComfortInfoPacket.class, ComfortInfoPacket::read, packet -> {});
+            toClient(ConfigRevisionPacket.class, ConfigRevisionPacket::read, packet -> {});
         }
     }
 

@@ -173,6 +173,31 @@ public class MidnightThoughtsConfigScreen extends Screen {
         rebuild();
     }
 
+    public void onRevision(int latest) {
+        if (mode != Mode.EDIT && mode != Mode.READ_ONLY || saving || requested || openDialog != null || latest == revision) return;
+        if (!serverChanged()) {
+            refresh();
+            return;
+        }
+        showDialog(new Dialog(KEY + ".changed", List.of(
+                new Choice(Component.translatable(KEY + ".reload"), () -> {
+                    closeDialog();
+                    refresh();
+                }),
+                new Choice(Component.translatable(KEY + ".keep"), this::closeDialog))));
+    }
+
+    private boolean serverChanged() {
+        MidnightThoughtsConfig saved = draft.savedConfig();
+        return draft.backup || draft.slidesDirty() || draft.achievementsDirty()
+                || saved == null || !serverPart(draft.config).equals(serverPart(saved));
+    }
+
+    private void refresh() {
+        requested = true;
+        MTClientNetwork.sendToServer(new RequestConfigSnapshotPacket());
+    }
+
     public void onSaveResult(SaveConfigResultPacket packet) {
         saving = false;
         switch (packet.status()) {

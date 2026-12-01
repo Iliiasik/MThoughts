@@ -4,6 +4,7 @@ import mt.common.EditorData;
 import mt.config.MidnightThoughtsConfig;
 import mt.network.packet.ConfigSnapshotPacket;
 import mt.network.packet.EditorUploadPacket;
+import mt.network.packet.ConfigRevisionPacket;
 import mt.network.packet.SaveConfigResultPacket;
 import mt.network.packet.SyncAchievementsPacket;
 import mt.platform.MTNetwork;
@@ -33,8 +34,9 @@ public final class ConfigEditing {
         return revision;
     }
 
-    public static void changed() {
+    public static void changed(MinecraftServer server) {
         revision++;
+        MTNetwork.sendToAll(server, new ConfigRevisionPacket(revision));
     }
 
     public static boolean canEdit(ServerPlayer player) {
@@ -120,7 +122,7 @@ public final class ConfigEditing {
             MidnightThoughtsConfig.applyEdited(data.config);
             MTServer.syncConfig(server);
         } else {
-            changed();
+            changed(server);
         }
         LOGGER.info("{} changed the Midnight Thoughts settings in game", name);
         return SaveConfigResultPacket.Status.SAVED;

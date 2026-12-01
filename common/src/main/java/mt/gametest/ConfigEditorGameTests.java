@@ -4,6 +4,7 @@ import mt.common.EditorData;
 import mt.common.LocalizedText;
 import mt.common.UserSlide;
 import mt.config.MidnightThoughtsConfig;
+import mt.network.packet.ConfigRevisionPacket;
 import mt.network.packet.ConfigSnapshotPacket;
 import mt.network.packet.EditorUploadPacket;
 import mt.network.packet.SaveConfigResultPacket;
@@ -56,7 +57,7 @@ final class ConfigEditorGameTests {
 
     static void register(List<TestCatalog.Category> categories, List<GameTestCase> cases) {
         categories.add(new TestCatalog.Category(ID, "In-game config editor", List.of(
-                "an operator saves from the editor: the file is written, the config applied and sent to every player",
+                "an operator saves from the editor: the file is written, the config applied and sent to every player, everyone learns the new revision",
                 "a player without operator rights is refused and nothing changes",
                 "a save made from an old copy is refused as a conflict, a forced save goes through",
                 "the snapshot tells each player whether they may edit",
@@ -74,6 +75,8 @@ final class ConfigEditorGameTests {
                 ctx.equal(radius, ctx.config().getComfort().scanRadius, "scan radius in use");
                 ctx.equal(radius, savedRadius(), "scan radius in the file");
                 ctx.check(ctx.sent(viewer, SyncConfigPacket.class).size() > sent, "the other player got no new config");
+                ctx.equal(ConfigEditing.revision(), ctx.lastSent(viewer, ConfigRevisionPacket.class).revision(),
+                        "revision the other player was told about");
             }));
         }));
 

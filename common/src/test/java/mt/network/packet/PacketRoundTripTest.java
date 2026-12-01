@@ -338,6 +338,15 @@ class PacketRoundTripTest {
     }
 
     @Test
+    void configRevisionSurvivesTheTrip() {
+        FriendlyByteBuf buf = buffer();
+        new ConfigRevisionPacket(417).write(buf);
+        ConfigRevisionPacket decoded = ConfigRevisionPacket.read(buf);
+        assertFullyConsumed(buf);
+        assertEquals(417, decoded.revision());
+    }
+
+    @Test
     void comfortInfoReportsEveryFoundCategory() {
         ComfortInfoPacket packet = roundTrip(new ComfortInfoPacket(BlockPos.ZERO, 3, 0b101, List.of(1, 1, 1), false, true));
         assertTrue(packet.has(0));

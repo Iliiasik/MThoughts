@@ -270,7 +270,7 @@ public final class MidnightThoughtsCommand {
 
     private static int doReloadAchievements(MinecraftServer server) {
         List<AchievementDefinition> achievements = AchievementLoader.reload();
-        ConfigEditing.changed();
+        ConfigEditing.changed(server);
         MTNetwork.sendToAll(server, new SyncAchievementsPacket(achievements));
         return achievements.size();
     }
@@ -278,7 +278,7 @@ public final class MidnightThoughtsCommand {
     private static void doReloadContent(MinecraftServer server) {
         UserContentInitializer.writeDefaultFiles();
         UserContentInitializer.invalidateCache();
-        ConfigEditing.changed();
+        ConfigEditing.changed(server);
         MTNetwork.sendToAll(server, UserContentInitializer.buildPacket());
     }
 

@@ -11,6 +11,7 @@ import mt.network.packet.ComfortInfoPacket;
 import mt.network.packet.ConfigSnapshotPacket;
 import mt.network.packet.DailySummaryPacket;
 import mt.network.packet.MoonPhasePacket;
+import mt.network.packet.ConfigRevisionPacket;
 import mt.network.packet.SaveConfigResultPacket;
 import mt.network.packet.SleepingPlayersPacket;
 import net.minecraft.client.Minecraft;
@@ -58,6 +59,10 @@ public class ClientPacketHandlers {
 
     public static void handleConfigSnapshot(ConfigSnapshotPacket packet) {
         if (Minecraft.getInstance().screen instanceof MidnightThoughtsConfigScreen screen) screen.onSnapshot(packet);
+    }
+
+    public static void handleConfigRevision(ConfigRevisionPacket packet) {
+        if (Minecraft.getInstance().screen instanceof MidnightThoughtsConfigScreen screen) screen.onRevision(packet.revision());
     }
 
     public static void handleSaveConfigResult(SaveConfigResultPacket packet) {

@@ -99,7 +99,7 @@ public final class MTServer {
     }
 
     public static void syncConfig(MinecraftServer server) {
-        ConfigEditing.changed();
+        ConfigEditing.changed(server);
         ComfortCalculator.clearCache();
         MTNetwork.sendToAll(server, SyncConfigPacket.of(MidnightThoughtsConfig.getInstance()));
     }
