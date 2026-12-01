@@ -93,18 +93,17 @@ public class SleepingPlayersHud {
         ThemeColors.TextStyle style = ThemeColors.current().sleepingHud();
         int textColor = style.argb(displayAlpha);
 
-        float textScale = scale * 1.1f;
+        float textScale = RenderUtils.pixelScale(scale * 1.1f);
         int titleWidth = RenderUtils.scaledWidth(textRenderer, titleText, textScale);
         int titleX = RenderUtils.centeredX(hudX, hudWidth, titleWidth);
         int titleY = hudY + Math.round(hudHeight * (14.0f / 55.0f));
 
         RenderUtils.renderScaledText(context, textRenderer, titleText, titleX, titleY, textColor, textScale, style.shadow());
 
-        float sleepTextScale = scale * 1.2f;
-        int sleepTextWidth = RenderUtils.scaledWidth(textRenderer, sleepText, sleepTextScale);
+        int sleepTextWidth = RenderUtils.scaledWidth(textRenderer, sleepText, textScale);
         int sleepX = RenderUtils.centeredX(hudX, hudWidth, sleepTextWidth);
         int sleepY = hudY + Math.round(hudHeight * (32.0f / 55.0f));
 
-        RenderUtils.renderScaledText(context, textRenderer, sleepText, sleepX, sleepY, textColor, sleepTextScale, style.shadow());
+        RenderUtils.renderScaledText(context, textRenderer, sleepText, sleepX, sleepY, textColor, textScale, style.shadow());
     }
 }

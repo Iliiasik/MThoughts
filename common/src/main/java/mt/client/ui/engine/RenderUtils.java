@@ -1,5 +1,6 @@
 package mt.client.ui.engine;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.util.Mth;
@@ -12,6 +13,11 @@ public class RenderUtils {
     public static int alphaByte(float alpha) {
         if (Float.isNaN(alpha)) return 0;
         return Mth.clamp(Math.round(alpha * 255f), 0, 255);
+    }
+
+    public static float pixelScale(float scale) {
+        float gui = (float) Minecraft.getInstance().getWindow().getGuiScale();
+        return Math.max(1, Math.round(scale * gui)) / gui;
     }
 
     public static int scaledWidth(Font font, String text, float scale) {

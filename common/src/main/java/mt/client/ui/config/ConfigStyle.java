@@ -67,9 +67,9 @@ final class ConfigStyle {
     private static final int TOOLTIP_WIDTH = 220;
     private static final float INACTIVE_PANEL = 0.55f;
 
-    private static List<FormattedCharSequence> tooltip;
+    private static Tooltip tooltip;
     private static Component[] tooltipParts;
-    private static List<FormattedCharSequence> tooltipLines;
+    private static Tooltip tooltipLines;
 
     private ConfigStyle() {}
 
@@ -160,18 +160,22 @@ final class ConfigStyle {
         tooltip = tooltipLines;
     }
 
-    private static List<FormattedCharSequence> split(Component... parts) {
+    record Tooltip(List<FormattedCharSequence> lines, int titleLines) {}
+
+    private static Tooltip split(Component... parts) {
         Font font = Minecraft.getInstance().font;
         List<FormattedCharSequence> lines = new ArrayList<>();
+        int titleLines = -1;
         for (Component part : parts) {
             if (part.getString().isEmpty()) continue;
             lines.addAll(font.split(part, TOOLTIP_WIDTH));
+            if (titleLines < 0) titleLines = lines.size();
         }
-        return lines.isEmpty() ? null : lines;
+        return lines.isEmpty() ? null : new Tooltip(lines, titleLines);
     }
 
-    static List<FormattedCharSequence> takeTooltip() {
-        List<FormattedCharSequence> pending = tooltip;
+    static Tooltip takeTooltip() {
+        Tooltip pending = tooltip;
         tooltip = null;
         return pending;
     }

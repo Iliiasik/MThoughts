@@ -464,6 +464,17 @@ public class SleepOverlayRenderer {
             scale = trial;
             lines = trialLines;
         }
+        float snapped = RenderUtils.pixelScale(scale);
+        if (snapped != scale) {
+            List<String> snappedLines = wrapText(text, font, Math.max(1, Math.round(textAreaWidth / snapped)));
+            if (snappedLines.size() > Math.max(lines.size(), MAX_TEXT_LINES)) {
+                float gui = guiScale();
+                snapped = Math.max(1.0f, (float) Math.floor(scale * gui)) / gui;
+                snappedLines = wrapText(text, font, Math.max(1, Math.round(textAreaWidth / snapped)));
+            }
+            scale = snapped;
+            lines = snappedLines;
+        }
         return new TextLayout(lines, scale);
     }
 
@@ -472,9 +483,12 @@ public class SleepOverlayRenderer {
         if (a < MIN_FONT_ALPHA) return;
         int textColor = (a << 24) | 0xFFFFFF;
 
+        float gui = guiScale();
+        int pixel = Math.max(1, Math.round(layout.scale() * gui));
         context.pose().pushPose();
-        context.pose().translate(centerX, top, 0);
-        context.pose().scale(layout.scale(), layout.scale(), 1.0f);
+        context.pose().scale(1.0f / gui, 1.0f / gui, 1.0f);
+        context.pose().translate(Math.round(centerX * gui), Math.round(top * gui), 0);
+        context.pose().scale(pixel, pixel, 1.0f);
         List<String> lines = layout.lines();
         for (int i = 0; i < lines.size(); i++) {
             String line = lines.get(i);

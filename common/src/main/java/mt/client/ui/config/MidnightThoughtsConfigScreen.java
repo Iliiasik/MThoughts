@@ -46,7 +46,7 @@ public class MidnightThoughtsConfigScreen extends Screen {
     private static final int GRID_GAP = 8;
     private static final float DESIGN_WIDTH = 640.0f;
     private static final float DESIGN_HEIGHT = 360.0f;
-    private static final float STATUS_WIDTH = 200.0f;
+    private static final int STATUS_WIDTH = 200;
     private static final float TITLE_TEXEL = 2.1f;
     private static final int TITLE_GLYPH_TOP = 4;
     private static final int TITLE_GLYPH_BOTTOM = 19;
@@ -81,6 +81,7 @@ public class MidnightThoughtsConfigScreen extends Screen {
     private static final int TOOLTIP_PADDING = 5;
     private static final int TOOLTIP_LINE = 10;
     private static final int TOOLTIP_FIRST_GAP = 2;
+    private static final float TOOLTIP_DESCRIPTION = 0.7f;
     private static final int TOOLTIP_OFFSET = 12;
     private static final int TOOLTIP_EDGE = 4;
     private static final int TOOLTIP_Z = 500;
@@ -335,7 +336,6 @@ public class MidnightThoughtsConfigScreen extends Screen {
         ConfigView view = new ConfigView(null);
         ConfigTab[] tabs = Arrays.stream(ConfigTab.values()).filter(tab -> tab.parent() == null).toArray(ConfigTab[]::new);
         float unit = Math.min(width / DESIGN_WIDTH, height / DESIGN_HEIGHT);
-        int textScale = Math.max(1, Math.round(unit));
         float titleScale = Math.min(TITLE_TEXEL * unit, (width - MARGIN * 2) / (float) ConfigStyle.MENU_TITLE_WIDTH);
         float titleTexel = ConfigStyle.pixelWidth(1, titleScale);
         float titleY = MARGIN - TITLE_GLYPH_TOP * titleTexel;
@@ -346,13 +346,12 @@ public class MidnightThoughtsConfigScreen extends Screen {
         int bottomRight = linkX + ConfigStyle.LINK_WIDTH * 2 + LINK_GAP;
         float configX = width - MARGIN - ConfigStyle.MENU_CONFIG_WIDTH * titleTexel;
         float configY = height - MARGIN - TITLE_GLYPH_BOTTOM * titleTexel;
-        int statusWidth = Math.max(80, Math.round(STATUS_WIDTH * unit / textScale));
-        List<FormattedCharSequence> status = font.split(statusText(), statusWidth);
+        List<FormattedCharSequence> status = font.split(statusText(), STATUS_WIDTH);
         int statusLeft = width - MARGIN;
-        for (FormattedCharSequence line : status) statusLeft = Math.min(statusLeft, width - MARGIN - font.width(line) * textScale);
+        for (FormattedCharSequence line : status) statusLeft = Math.min(statusLeft, width - MARGIN - font.width(line));
         boolean statusBeside = statusLeft >= titleRight + MARGIN * 2;
         int statusY = statusBeside ? MARGIN : headerBottom + STATUS_GAP;
-        int statusBottom = statusY + status.size() * font.lineHeight * textScale;
+        int statusBottom = statusY + status.size() * font.lineHeight;
         if (!statusBeside) headerBottom = statusBottom;
         boolean configShown = configX >= bottomRight + MARGIN;
 
@@ -409,7 +408,7 @@ public class MidnightThoughtsConfigScreen extends Screen {
             view.widgets.add(widget);
         }
 
-        view.main = new MainLayout(unit, textScale, titleScale, titleY, status, statusBeside, statusY,
+        view.main = new MainLayout(unit, titleScale, titleY, status, statusBeside, statusY,
                 configShown ? titleScale : 0, configX, configY, slide, baseX, buttons, bottomRight, headers);
         view.zones.add(new OverlayRect(0, 0, titleRight, headerBottom));
         view.zones.add(statusBeside ? new OverlayRect(statusLeft, statusY, width, statusBottom)
@@ -730,7 +729,7 @@ public class MidnightThoughtsConfigScreen extends Screen {
         if (!moving && !confirming) renderSuggestions(graphics, mouseX, mouseY);
         Dropdown<?> dropdown = Dropdown.open();
         if (dropdown != null && !moving && !confirming) dropdown.renderList(graphics, mouseX, mouseY, height);
-        List<FormattedCharSequence> tooltip = ConfigStyle.takeTooltip();
+        ConfigStyle.Tooltip tooltip = ConfigStyle.takeTooltip();
         if (tooltip != null && !confirming && !moving) renderTooltip(graphics, tooltip, mouseX, mouseY);
         if (confirming) renderDialog(graphics, mouseX, mouseY, partialTick);
     }
@@ -749,11 +748,14 @@ public class MidnightThoughtsConfigScreen extends Screen {
                 ConfigStyle.TEXT, alpha);
     }
 
-    private void renderTooltip(GuiGraphics graphics, List<FormattedCharSequence> lines, int mouseX, int mouseY) {
+    private void renderTooltip(GuiGraphics graphics, ConfigStyle.Tooltip tooltip, int mouseX, int mouseY) {
+        List<FormattedCharSequence> lines = tooltip.lines();
+        int titleLines = tooltip.titleLines();
+        boolean described = lines.size() > titleLines;
         int textWidth = 0;
         for (FormattedCharSequence line : lines) textWidth = Math.max(textWidth, font.width(line));
         int boxWidth = textWidth + TOOLTIP_PADDING * 2;
-        int boxHeight = lines.size() * TOOLTIP_LINE + (lines.size() > 1 ? TOOLTIP_FIRST_GAP : 0) - 1 + TOOLTIP_PADDING * 2;
+        int boxHeight = lines.size() * TOOLTIP_LINE + (described ? TOOLTIP_FIRST_GAP : 0) - 1 + TOOLTIP_PADDING * 2;
         int x = mouseX + TOOLTIP_OFFSET;
         if (x + boxWidth > width - TOOLTIP_EDGE) x = mouseX - TOOLTIP_OFFSET - boxWidth;
         x = Math.max(TOOLTIP_EDGE, x);
@@ -763,8 +765,8 @@ public class MidnightThoughtsConfigScreen extends Screen {
         ConfigStyle.panel(graphics, ConfigStyle.TOOLTIP, x, y, boxWidth, boxHeight, 1.0f);
         int lineY = y + TOOLTIP_PADDING;
         for (int i = 0; i < lines.size(); i++) {
-            ConfigStyle.text(graphics, font, lines.get(i), x + TOOLTIP_PADDING, lineY, 1.0f);
-            lineY += TOOLTIP_LINE + (i == 0 ? TOOLTIP_FIRST_GAP : 0);
+            ConfigStyle.text(graphics, font, lines.get(i), x + TOOLTIP_PADDING, lineY, i < titleLines ? 1.0f : TOOLTIP_DESCRIPTION);
+            lineY += TOOLTIP_LINE + (i == titleLines - 1 && described ? TOOLTIP_FIRST_GAP : 0);
         }
         graphics.pose().popPose();
     }
@@ -813,14 +815,12 @@ public class MidnightThoughtsConfigScreen extends Screen {
 
         int y = layout.statusY();
         for (FormattedCharSequence line : layout.status()) {
-            int lineWidth = font.width(line) * layout.textScale();
-            int lineX = layout.statusBeside() ? width - MARGIN - lineWidth : MARGIN;
+            int lineX = layout.statusBeside() ? width - MARGIN - font.width(line) : MARGIN;
             graphics.pose().pushPose();
             graphics.pose().translate(lineX, y - lift, 0);
-            graphics.pose().scale(layout.textScale(), layout.textScale(), 1.0f);
             ConfigStyle.text(graphics, font, line, 0, 0, alpha * 0.8f);
             graphics.pose().popPose();
-            y += font.lineHeight * layout.textScale();
+            y += font.lineHeight;
         }
 
         if (layout.configScale() > 0.0f) {
@@ -1092,7 +1092,7 @@ public class MidnightThoughtsConfigScreen extends Screen {
 
     private enum Mode { LOCAL, LOADING, EDIT, READ_ONLY }
 
-    record MainLayout(float unit, int textScale, float titleScale, float titleY,
+    record MainLayout(float unit, float titleScale, float titleY,
                       List<FormattedCharSequence> status, boolean statusBeside, int statusY, float configScale, float configX, float configY,
                       List<AbstractWidget> slide, List<Integer> baseX, int buttons, int bottomRight,
                       List<MenuHeader> headers) {}
