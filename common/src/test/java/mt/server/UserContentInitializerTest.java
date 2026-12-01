@@ -14,12 +14,14 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.FileTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -79,6 +81,26 @@ class UserContentInitializerTest {
         UserContentInitializer.writeDefaultFiles();
 
         assertEquals(List.of("kept"), texts(UserContentInitializer.buildPacket().content().get("en_us:facts")));
+    }
+
+    @Test
+    void savingWritesOnlyTheFilesThatChanged() throws IOException {
+        UserContentInitializer.writeDefaultFiles();
+        Path kept = gameDir.resolve("config/midnightthoughts/dreams/ru_ru/facts.json");
+        Path changed = gameDir.resolve("config/midnightthoughts/dreams/en_us/lore.json");
+        FileTime old = FileTime.fromMillis(1_000_000L);
+        Files.setLastModifiedTime(kept, old);
+        Files.setLastModifiedTime(changed, old);
+        Map<String, Map<String, List<UserSlide>>> slides = UserContentInitializer.readAll();
+        List<UserSlide> lore = new ArrayList<>(slides.get("en_us").get("lore"));
+        lore.add(UserSlide.of("A new lore line"));
+        slides.get("en_us").put("lore", lore);
+
+        UserContentInitializer.writeAll(slides);
+
+        assertEquals(old, Files.getLastModifiedTime(kept), "an unchanged file was written");
+        assertNotEquals(old, Files.getLastModifiedTime(changed), "the changed file was not written");
+        assertEquals(List.of(UserSlide.of("A new lore line")), UserContentInitializer.readAll().get("en_us").get("lore"));
     }
 
     @Test

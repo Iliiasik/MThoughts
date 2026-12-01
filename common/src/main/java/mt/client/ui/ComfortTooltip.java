@@ -45,6 +45,7 @@ public final class ComfortTooltip {
     private static final int TITLE_PIPS_GAP = 6;
     private static final int PIP_SIZE = 7;
     private static final int PIP_GAP = 2;
+    private static final float SHADOW_PIP_SHIFT = 0.5f;
     private static final float MIN_VISIBLE = 0.1f;
     private static final float FRONT_Z = 1.0f;
     private static final float SHADOW_Z = 0.5f;
@@ -188,6 +189,10 @@ public final class ComfortTooltip {
         graphics.pose().scale(titleScale, titleScale, 1.0f);
         text(graphics, font, shown.title(), 0, style.color(), style.shadow(), shownAlpha);
         int pipX = font.width(shown.title()) + TITLE_PIPS_GAP;
+        if (style.shadow()) {
+            float screenPerTexel = titleScale * guiScale;
+            graphics.pose().translate(0, Math.round(SHADOW_PIP_SHIFT * screenPerTexel) / screenPerTexel, 0);
+        }
         for (int i = 0; i < WellRestedEffect.MAX_LEVEL; i++) {
             RenderHelper.blitTexture(graphics, SummaryConstants.getComfortTexture(i < shown.level()),
                     pipX + i * (PIP_SIZE + PIP_GAP), 0, PIP_SIZE, PIP_SIZE, shownAlpha);

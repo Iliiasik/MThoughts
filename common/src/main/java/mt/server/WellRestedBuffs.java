@@ -37,9 +37,9 @@ public final class WellRestedBuffs {
     private WellRestedBuffs() {}
 
     public static void apply(ServerPlayer player, MidnightThoughtsConfig.WellRestedLevel level,
-                             int phaseIndex, int ticksRemaining) {
+                             int phaseIndex, int ticksRemaining, int totalTicks) {
         applyAttributes(player, level.attributes, phaseIndex);
-        applyEffects(player, level.effects, phaseIndex, ticksRemaining);
+        applyEffects(player, level.effects, phaseIndex, ticksRemaining, totalTicks);
     }
 
     public static void removeAll(ServerPlayer player) {
@@ -81,11 +81,10 @@ public final class WellRestedBuffs {
 
     private static void applyEffects(ServerPlayer player,
                                      List<MidnightThoughtsConfig.EffectBonus> bonuses,
-                                     int phaseIndex, int ticksRemaining) {
+                                     int phaseIndex, int ticksRemaining, int totalTicks) {
         Set<String> previous = storedIds(player, EFFECTS_KEY);
         Set<String> seen = new LinkedHashSet<>();
         Set<String> current = new LinkedHashSet<>();
-        int duration = Math.max(1, ticksRemaining);
 
         for (MidnightThoughtsConfig.EffectBonus bonus : bonuses) {
             Holder.Reference<MobEffect> effect = resolve(BuiltInRegistries.MOB_EFFECT, bonus.id);
@@ -96,6 +95,7 @@ public final class WellRestedBuffs {
             int amplifier = phaseAmplifier(bonus, phaseIndex);
             if (amplifier < 0) continue;
             if (previous.contains(canonical)) player.removeEffect(effect.value());
+            int duration = effectTicks(bonus, phaseIndex, ticksRemaining, totalTicks);
             player.addEffect(new MobEffectInstance(effect.value(), duration, amplifier, true, false, true));
             current.add(canonical);
         }
@@ -113,6 +113,15 @@ public final class WellRestedBuffs {
             case 1 -> bonus.phase2;
             default -> bonus.phase3;
         };
+    }
+
+    static int effectTicks(MidnightThoughtsConfig.EffectBonus bonus, int phaseIndex, int ticksRemaining, int totalTicks) {
+        int phaseTicks = totalTicks / WellRestedEffect.PHASES;
+        int last = phaseIndex;
+        int amplifier = phaseAmplifier(bonus, phaseIndex);
+        while (last < WellRestedEffect.PHASES - 1 && phaseAmplifier(bonus, last + 1) == amplifier) last++;
+        if (phaseTicks <= 0 || last == WellRestedEffect.PHASES - 1) return Math.max(1, ticksRemaining);
+        return Math.max(1, (last + 1) * phaseTicks - (totalTicks - ticksRemaining));
     }
 
     private static int phaseAmplifier(MidnightThoughtsConfig.EffectBonus bonus, int phaseIndex) {

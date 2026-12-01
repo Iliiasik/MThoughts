@@ -395,6 +395,12 @@ public final class TestContext {
         }
     }
 
+    public void within(int expected, int actual, int tolerance, String what) {
+        if (Math.abs(expected - actual) > tolerance) {
+            fail(what + ": expected " + expected + " give or take " + tolerance + ", got " + actual);
+        }
+    }
+
     public void fail(String message) {
         throw new GameTestAssertException(message);
     }

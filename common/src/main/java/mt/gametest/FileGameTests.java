@@ -12,6 +12,7 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.FileTime;
 import java.util.List;
 
 @SuppressWarnings("resource")
@@ -42,6 +43,22 @@ final class FileGameTests {
         }
     }
 
+    static void setModified(Path path, FileTime time) {
+        try {
+            Files.setLastModifiedTime(path, time);
+        } catch (IOException exception) {
+            throw new UncheckedIOException(exception);
+        }
+    }
+
+    static FileTime modified(Path path) {
+        try {
+            return Files.getLastModifiedTime(path);
+        } catch (IOException exception) {
+            throw new UncheckedIOException(exception);
+        }
+    }
+
     static void delete(Path path) {
         try {
             Files.deleteIfExists(path);
@@ -55,7 +72,8 @@ final class FileGameTests {
                 "a deleted config is recreated with defaults by /midnightthoughts reload config",
                 "an edited config is applied on reload and sent to every player",
                 "a broken config is backed up and replaced, /midnightthoughts config recreate keeps a backup",
-                "the per player stats file survives relogging and a broken stats file is backed up")));
+                "the per player stats file survives relogging and a broken stats file is backed up",
+                "reloading an unchanged config leaves the file alone, a config missing a section is completed on disk")));
 
         cases.add(new GameTestCase(ID, "deleted_config_recreated", "A deleted config is recreated with defaults on reload", 100, ctx -> {
             MockPlayer player = ctx.join("Admin");
@@ -144,6 +162,28 @@ final class FileGameTests {
                         ctx.check(Files.exists(broken), "the broken stats file was not kept");
                         ctx.equal("[[[ not stats", read(broken), "content of the kept broken stats file");
                     });
+        }));
+
+        cases.add(new GameTestCase(ID, "unchanged_config_not_rewritten", "Reloading an unchanged config does not write the file", 100, ctx -> {
+            ctx.join("Admin");
+            ctx.then(() -> {
+                ctx.equal(1, ctx.op("midnightthoughts reload config").result(), "result of the first reload");
+                FileTime old = FileTime.fromMillis(1_000_000L);
+                setModified(configFile(), old);
+                ctx.equal(1, ctx.op("midnightthoughts reload config").result(), "result of the second reload");
+                ctx.equal(old, modified(configFile()), "time of the config file");
+            });
+        }));
+
+        cases.add(new GameTestCase(ID, "missing_section_completed", "A config missing a section is completed on disk", 100, ctx -> {
+            ctx.join("Admin");
+            ctx.then(() -> {
+                write(configFile(), "{\"comfort\":{\"scanRadius\":4}}");
+                ctx.equal(1, ctx.op("midnightthoughts reload config").result(), "result of the reload");
+                String stored = read(configFile());
+                ctx.check(stored.contains("\"sleepOverlay\""), "the missing overlay section was not written");
+                ctx.equal(4, ctx.config().getComfort().scanRadius, "scan radius kept from the file");
+            });
         }));
     }
 }

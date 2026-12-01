@@ -9,6 +9,7 @@ import mt.api.event.RecordBrokenEvent;
 import mt.api.event.SleepBlockedEvent;
 import mt.api.event.WellRestedAppliedEvent;
 import mt.api.event.WellRestedExpiredEvent;
+import mt.server.ComfortCalculator;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.RegisterGameTestsEvent;
 import net.minecraftforge.eventbus.api.Event;
@@ -26,6 +27,9 @@ public final class ForgeGameTestHooks {
         listen(ComfortCalculatedEvent.class, e -> {
             e.setLevel(e.getLevel() + ApiEventLog.comfortBonus());
             ApiEventLog.record("comfort", e.getPlayer(), e.getLevel(), false, 0);
+            if (ApiEventLog.askComfortInside()) {
+                ApiEventLog.record("comfort_inner", e.getPlayer(), ComfortCalculator.calculateComfortLevel(e.getPlayer()), false, 0);
+            }
         });
         listen(NightmareEvent.class,
                 e -> ApiEventLog.record("nightmare", e.getPlayer(), e.getComfortLevel(), false, 0));

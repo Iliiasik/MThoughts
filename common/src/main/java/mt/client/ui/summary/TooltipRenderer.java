@@ -14,6 +14,7 @@ public final class TooltipRenderer {
     private static final int INK_HEIGHT = 9;
     private static final int INNER_PAD = 2;
     private static final int CURSOR_OFFSET = 4;
+    private static final float DESCRIPTION_ALPHA = 0.8f;
 
     private TooltipRenderer() {}
 
@@ -24,14 +25,14 @@ public final class TooltipRenderer {
             if (area.contains(mouseX, mouseY)) {
                 List<String> lines = area.lines().get();
                 if (!lines.isEmpty()) {
-                    draw(context, font, mouseX, mouseY, lines, layout, screenWidth, screenHeight, fadeAlpha);
+                    draw(context, font, mouseX, mouseY, lines, area.titled(), layout, screenWidth, screenHeight, fadeAlpha);
                 }
                 return;
             }
         }
     }
 
-    private static void draw(GuiGraphics context, Font font, int mouseX, int mouseY, List<String> lines,
+    private static void draw(GuiGraphics context, Font font, int mouseX, int mouseY, List<String> lines, boolean titled,
                              SummaryLayout layout, int screenWidth, int screenHeight, float fadeAlpha) {
         if (lines.isEmpty()) return;
 
@@ -68,9 +69,10 @@ public final class TooltipRenderer {
 
         ThemeColors.TextStyle style = ThemeColors.current().tooltip();
         int color = style.argb(fadeAlpha);
+        int description = titled ? style.argb(fadeAlpha * DESCRIPTION_ALPHA) : color;
         for (int i = 0; i < fitted.size(); i++) {
             RenderUtils.renderScaledText(context, font, fitted.get(i),
-                    x + inset, y + inset + i * step, color, pixelScale, style.shadow());
+                    x + inset, y + inset + i * step, i == 0 ? color : description, pixelScale, style.shadow());
         }
 
         context.pose().popPose();

@@ -17,7 +17,7 @@ public class WellRestedEffect {
     private static final String MVP_KEY = "mt_well_rested_mvp_flag";
 
     public static final int MAX_LEVEL = 5;
-    private static final int PHASES = 3;
+    static final int PHASES = 3;
     private static final int REGEN_INTERVAL_TICKS = 100;
 
     public static int levelFor(int comfortLevel, boolean mvp) {
@@ -45,7 +45,7 @@ public class WellRestedEffect {
         data.putInt(TICKS_KEY, durationTicks);
         if (mvp) data.putInt(MVP_KEY, 1);
 
-        WellRestedBuffs.apply(player, CONFIG.getWellRested().getLevel(level), 0, durationTicks);
+        WellRestedBuffs.apply(player, CONFIG.getWellRested().getLevel(level), 0, durationTicks, durationTicks);
         player.setHealth(player.getMaxHealth());
         MTEvents.wellRestedApplied(player, level, mvp, durationTicks);
     }
@@ -75,7 +75,7 @@ public class WellRestedEffect {
 
         if (getInt(player, PHASE_KEY, -1) != phase) {
             MTPlatform.persistentData(player).putInt(PHASE_KEY, phase);
-            WellRestedBuffs.apply(player, level, phase, ticksRemaining);
+            WellRestedBuffs.apply(player, level, phase, ticksRemaining, totalTicks);
             syncAttributes(player);
         }
 

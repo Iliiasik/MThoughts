@@ -86,6 +86,7 @@ public class MidnightThoughtsConfigScreen extends Screen {
     private static final int DIALOG_WIDTH = 280;
     private static final int DIALOG_PADDING = 14;
     private static final float DIALOG_DIM = 0.6f;
+    private static final int DIALOG_Z = 400;
     private static final long OUT_MS = 220;
     private static final long MAIN_OUT_MS = 450;
     private static final long IN_MS = 300;
@@ -339,7 +340,7 @@ public class MidnightThoughtsConfigScreen extends Screen {
     private void switchTo(ConfigTab tab) {
         if (transitioning()) return;
         Dropdown.close();
-        outMs = openTab == null ? MAIN_OUT_MS : OUT_MS;
+        outMs = openTab == null && !current.main.compact() ? MAIN_OUT_MS : OUT_MS;
         openTab = tab;
         waving = false;
         invalid.clear();
@@ -434,7 +435,7 @@ public class MidnightThoughtsConfigScreen extends Screen {
             view.widgets.add(widget);
         }
 
-        view.main = new MainLayout(unit, titleScale, titleY, status, statusBeside, statusY,
+        view.main = new MainLayout(compact, unit, titleScale, titleY, status, statusBeside, statusY,
                 configShown ? titleScale : 0, configX, configY, slide, baseX, buttons, bottomRight, headers);
         view.zones.add(new OverlayRect(0, 0, titleRight, headerBottom));
         view.zones.add(statusBeside ? new OverlayRect(statusLeft, statusY, width, statusBottom)
@@ -744,8 +745,9 @@ public class MidnightThoughtsConfigScreen extends Screen {
         if (previous != null && elapsed >= outMs + IN_MS) previous = null;
         ConfigView leaving = previous;
         boolean moving = leaving != null;
-        int mx = moving || confirming ? -1 : mouseX;
-        int my = moving || confirming ? -1 : mouseY;
+        boolean covered = !confirming && overOverlay(mouseX, mouseY);
+        int mx = moving || confirming || covered ? -1 : mouseX;
+        int my = moving || confirming || covered ? -1 : mouseY;
         if (moving && elapsed < outMs) {
             renderView(graphics, leaving, 1.0f - RenderUtils.easeInOut(elapsed / (float) outMs), mx, my, partialTick);
         } else {
@@ -820,7 +822,7 @@ public class MidnightThoughtsConfigScreen extends Screen {
             widget.setAlpha(kept ? 1.0f : alpha);
             widget.render(graphics, mouseX, mouseY, partialTick);
         }
-        int shift = view.tab == null ? mainShift(view.main, alpha) : 0;
+        int shift = view.tab == null && !view.main.compact() ? mainShift(view.main, alpha) : 0;
         saveButton.setX(saveX(view.tab) + shift);
         doneButton.setX(doneX(view.tab) + shift);
         saveButton.setAlpha(steady ? 1.0f : alpha);
@@ -831,7 +833,8 @@ public class MidnightThoughtsConfigScreen extends Screen {
 
     private void renderMain(GuiGraphics graphics, MainLayout layout, float alpha) {
         float unit = layout.unit();
-        float shown = ease(alpha);
+        float motion = layout.compact() ? 1.0f : alpha;
+        float shown = ease(motion);
         float lift = (1.0f - shown) * MAIN_LIFT * unit;
 
         graphics.pose().pushPose();
@@ -859,14 +862,14 @@ public class MidnightThoughtsConfigScreen extends Screen {
         List<AbstractWidget> slide = layout.slide();
         int count = layout.buttons();
         for (MenuHeader header : layout.headers()) {
-            float local = Math.max(0.0f, Math.min(1.0f, alpha * (1.0f + MENU_STAGGER * count) - MENU_STAGGER * header.order()));
+            float local = Math.max(0.0f, Math.min(1.0f, motion * (1.0f + MENU_STAGGER * count) - MENU_STAGGER * header.order()));
             int shift = -Math.round((1.0f - ease(local)) * (header.width() + header.x() + MARGIN));
             renderMenuHeader(graphics, header, header.x() + shift, alpha);
         }
         for (int i = 0; i < slide.size(); i++) {
             AbstractWidget widget = slide.get(i);
             int order = Math.min(i, count);
-            float local = Math.max(0.0f, Math.min(1.0f, alpha * (1.0f + MENU_STAGGER * count) - MENU_STAGGER * order));
+            float local = Math.max(0.0f, Math.min(1.0f, motion * (1.0f + MENU_STAGGER * count) - MENU_STAGGER * order));
             int away = widget.getWidth() + layout.baseX().get(i) + MARGIN;
             widget.setX(layout.baseX().get(i) - Math.round((1.0f - ease(local)) * away));
         }
@@ -1004,16 +1007,25 @@ public class MidnightThoughtsConfigScreen extends Screen {
 
     private boolean scrollSuggestions(double mouseX, double mouseY, double delta) {
         Suggestions shown = suggestions();
-        if (shown == null) return false;
-        Menu menu = suggestionMenu(shown);
-        if (mouseX < menu.x() || mouseX >= menu.x() + menu.width() || mouseY < menu.y() || mouseY >= menu.y() + menu.height()) {
-            return false;
-        }
+        if (shown == null || !overMenu(suggestionMenu(shown), mouseX, mouseY)) return false;
         shown.field().scrollBy(-(int) Math.signum(delta));
         return true;
     }
 
+    private boolean overOverlay(double mouseX, double mouseY) {
+        Suggestions shown = suggestions();
+        if (shown != null && overMenu(suggestionMenu(shown), mouseX, mouseY)) return true;
+        Dropdown<?> dropdown = Dropdown.open();
+        return dropdown != null && !dropdown.outsideList(mouseX, mouseY, height);
+    }
+
+    private static boolean overMenu(Menu menu, double mouseX, double mouseY) {
+        return mouseX >= menu.x() && mouseX < menu.x() + menu.width() && mouseY >= menu.y() && mouseY < menu.y() + menu.height();
+    }
+
     private void renderDialog(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        graphics.pose().pushPose();
+        graphics.pose().translate(0, 0, DIALOG_Z);
         graphics.fill(0, 0, width, height, ConfigStyle.argb(ConfigStyle.DIM, DIALOG_DIM));
         int x = (width - DIALOG_WIDTH) / 2;
         int y = dialogTop();
@@ -1027,6 +1039,7 @@ public class MidnightThoughtsConfigScreen extends Screen {
             textY += font.lineHeight;
         }
         for (AbstractWidget widget : dialog) widget.render(graphics, mouseX, mouseY, partialTick);
+        graphics.pose().popPose();
     }
 
     @Override
@@ -1121,7 +1134,7 @@ public class MidnightThoughtsConfigScreen extends Screen {
 
     private enum Mode { LOCAL, LOADING, EDIT, READ_ONLY }
 
-    record MainLayout(float unit, float titleScale, float titleY,
+    record MainLayout(boolean compact, float unit, float titleScale, float titleY,
                       List<FormattedCharSequence> status, boolean statusBeside, int statusY, float configScale, float configX, float configY,
                       List<AbstractWidget> slide, List<Integer> baseX, int buttons, int bottomRight,
                       List<MenuHeader> headers) {}

@@ -78,7 +78,7 @@ class Dropdown<T> extends AbstractButton {
         return below + rows() * ROW <= screenHeight - 4 ? below : getY() - rows() * ROW;
     }
 
-    private boolean outsideList(double mouseX, double mouseY, int screenHeight) {
+    boolean outsideList(double mouseX, double mouseY, int screenHeight) {
         int top = listTop(screenHeight);
         return mouseX < getX() || mouseX >= getX() + getWidth() || mouseY < top || mouseY >= top + rows() * ROW;
     }

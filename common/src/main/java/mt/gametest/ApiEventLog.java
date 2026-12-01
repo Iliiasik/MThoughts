@@ -13,6 +13,7 @@ public final class ApiEventLog {
     private static final List<Entry> ENTRIES = new ArrayList<>();
     private static int comfortBonus;
     private static boolean allowBlockedSleep;
+    private static boolean askComfortInside;
 
     private ApiEventLog() {}
 
@@ -31,6 +32,14 @@ public final class ApiEventLog {
 
     public static void setAllowBlockedSleep(boolean allow) {
         allowBlockedSleep = allow;
+    }
+
+    public static boolean askComfortInside() {
+        return askComfortInside;
+    }
+
+    public static void setAskComfortInside(boolean ask) {
+        askComfortInside = ask;
     }
 
     public static int comfortBonus() {
@@ -53,5 +62,6 @@ public final class ApiEventLog {
         ENTRIES.clear();
         comfortBonus = 0;
         allowBlockedSleep = false;
+        askComfortInside = false;
     }
 }

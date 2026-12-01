@@ -1,9 +1,13 @@
 package mt.client.ui.config;
 
+import mt.mixin.MultiLineEditBoxAccessor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.MultiLineEditBox;
+import net.minecraft.client.gui.components.MultilineTextField;
+import net.minecraft.client.gui.components.Whence;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import org.jetbrains.annotations.NotNull;
@@ -22,6 +26,29 @@ class StyledTextArea extends MultiLineEditBox {
 
     private boolean hasText() {
         return !getValue().isEmpty() || isFocused();
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        boolean handled = super.mouseClicked(mouseX, mouseY, button);
+        if (handled && button == 0 && withinContentAreaPoint(mouseX, mouseY)) {
+            accessor().midnightthoughts$getTextField().setSelecting(Screen.hasShiftDown());
+            accessor().midnightthoughts$seekCursorScreen(mouseX, mouseY);
+        }
+        return handled;
+    }
+
+    @Override
+    public void setFocused(boolean focused) {
+        super.setFocused(focused);
+        if (focused) return;
+        MultilineTextField field = accessor().midnightthoughts$getTextField();
+        field.setSelecting(false);
+        field.seekCursor(Whence.ABSOLUTE, field.cursor());
+    }
+
+    private MultiLineEditBoxAccessor accessor() {
+        return (MultiLineEditBoxAccessor) this;
     }
 
     @Override

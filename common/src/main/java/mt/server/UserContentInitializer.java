@@ -89,12 +89,23 @@ public class UserContentInitializer {
                 }
                 JsonObject root = new JsonObject();
                 root.add("entries", array);
-                Path dir = MidnightThoughtsConfig.getDreamsDir().resolve(language);
-                Files.createDirectories(dir);
-                mt.common.AtomicFiles.writeString(dir.resolve(category + ".json"), WRITER.toJson(root));
+                Path file = MidnightThoughtsConfig.getDreamsDir().resolve(language).resolve(category + ".json");
+                String json = WRITER.toJson(root);
+                if (sameContent(file, json)) continue;
+                Files.createDirectories(file.getParent());
+                mt.common.AtomicFiles.writeString(file, json);
             }
         }
         invalidateCache();
+    }
+
+    private static boolean sameContent(Path file, String json) {
+        if (!Files.isRegularFile(file)) return false;
+        try {
+            return WRITER.toJson(JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8))).equals(json);
+        } catch (IOException | RuntimeException exception) {
+            return false;
+        }
     }
 
     public static UserContentPacket buildPacket() {

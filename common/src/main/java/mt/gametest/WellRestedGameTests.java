@@ -65,6 +65,20 @@ final class WellRestedGameTests {
         return instance == null ? -1 : instance.getAmplifier();
     }
 
+    static int duration(ServerPlayer player, MobEffect effect) {
+        MobEffectInstance instance = player.getEffect(effect);
+        return instance == null ? -1 : instance.getDuration();
+    }
+
+    static MidnightThoughtsConfig.EffectBonus effect(String id, int first, int second, int third) {
+        MidnightThoughtsConfig.EffectBonus bonus = new MidnightThoughtsConfig.EffectBonus();
+        bonus.id = id;
+        bonus.phase1 = first;
+        bonus.phase2 = second;
+        bonus.phase3 = third;
+        return bonus;
+    }
+
     static MidnightThoughtsConfig.WellRestedLevel levelOne(TestContext ctx) {
         return ctx.config().getWellRested().getLevel(1);
     }
@@ -80,6 +94,7 @@ final class WellRestedGameTests {
                 "yesterday's MVP who loses the title gets a plain effect with the plain duration",
                 "the MVP gets the MVP effect, every on and off mix of MVP and Well Rested behaves",
                 "custom attributes and effects can be added, removed and tuned, unknown ids are skipped",
+                "an effect lasts until the end of the last phase it keeps its strength in, not the whole rest",
                 "health is topped up when the effect starts and the regeneration bonus heals")));
 
         cases.add(new GameTestCase(ID, "comfort_to_level", "Comfort 1 to 5 gives levels 1 to 5, the rest is clamped", 100, ctx -> {
@@ -419,6 +434,33 @@ final class WellRestedGameTests {
                 setTicksLeft(player, 3501);
             }).idle(2).then(() -> ctx.check(player.get().getHealth() > health[0],
                     "regeneration did not heal: " + player.get().getHealth()));
+        }));
+
+        cases.add(new GameTestCase(ID, "effect_duration_follows_phases", "An effect lasts as long as its phases, not the whole effect", 200, ctx -> {
+            MidnightThoughtsConfig.WellRestedLevel level = levelOne(ctx);
+            level.effects.add(effect("minecraft:night_vision", 0, 0, -1));
+            level.effects.add(effect("minecraft:luck", 2, 1, 0));
+            level.effects.add(effect("minecraft:haste", 0, -1, -1));
+            level.effects.add(effect("minecraft:strength", 0, 0, 0));
+            MockPlayer player = ctx.join("Timed");
+            int total = level.durationMinutes * 1200;
+            int phase = total / 3;
+            ctx.then(() -> {
+                WellRestedEffect.applyToPlayer(player.get(), 1);
+                ctx.within(phase * 2, duration(player.get(), MobEffects.NIGHT_VISION), 2, "night vision for two phases");
+                ctx.within(phase, duration(player.get(), MobEffects.LUCK), 2, "luck until its strength changes");
+                ctx.within(phase, duration(player.get(), MobEffects.DIG_SPEED), 2, "haste for one phase");
+                ctx.within(total, duration(player.get(), MobEffects.DAMAGE_BOOST), 2, "strength for the whole effect");
+                setTicksLeft(player, total - phase - 1);
+            }).idle(2).then(() -> {
+                int left = WellRestedEffect.getTicksRemaining(player.get());
+                int phaseEnd = phase * 2 - (total - left);
+                ctx.equal(1, amplifier(player.get(), MobEffects.LUCK), "luck in phase 2");
+                ctx.within(phaseEnd, duration(player.get(), MobEffects.LUCK), 2, "luck in phase 2 until phase 3");
+                ctx.within(phaseEnd, duration(player.get(), MobEffects.NIGHT_VISION), 2, "night vision until phase 3");
+                ctx.equal(-1, amplifier(player.get(), MobEffects.DIG_SPEED), "haste after its phase");
+                ctx.within(left, duration(player.get(), MobEffects.DAMAGE_BOOST), 2, "strength until the end");
+            });
         }));
     }
 

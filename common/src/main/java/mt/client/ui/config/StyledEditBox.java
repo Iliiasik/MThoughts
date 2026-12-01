@@ -11,7 +11,6 @@ class StyledEditBox extends EditBox {
     static final int ERROR = 0xFF7A7A;
 
     static final int PADDING = 4;
-    private static final int MIN_TEXT_ALPHA = 4;
 
     private boolean invalid;
     private boolean editable = true;
@@ -58,6 +57,12 @@ class StyledEditBox extends EditBox {
     }
 
     @Override
+    public void setFocused(boolean focused) {
+        super.setFocused(focused);
+        if (!focused) setHighlightPos(getCursorPosition());
+    }
+
+    @Override
     public int getInnerWidth() {
         return getWidth() - PADDING * 2;
     }
@@ -80,7 +85,7 @@ class StyledEditBox extends EditBox {
         background(graphics, shown);
         setTextColor(ConfigStyle.argb(invalid ? ERROR : ConfigStyle.TEXT, shown));
         setTextColorUneditable(ConfigStyle.argb(ConfigStyle.TEXT, shown));
-        if (RenderUtils.alphaByte(shown) < MIN_TEXT_ALPHA) return;
+        if (RenderUtils.alphaByte(shown) < RenderUtils.MIN_FONT_ALPHA) return;
         graphics.enableScissor(getX() + PADDING, getY(), getX() + getWidth() - PADDING, getY() + getHeight());
         graphics.pose().pushPose();
         graphics.pose().translate(PADDING, (getHeight() - 8) / 2.0f, 0);

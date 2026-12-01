@@ -162,7 +162,8 @@ final class ExtraGameTests {
                 "comfort calculated, nightmare, Well Rested applied, Well Rested expired and MVP determined",
                 "sleep blocked can let the player sleep, the night result carries the stats of the night",
                 "a beaten record and a custom achievement each fire their own event",
-                "each fires exactly once with the right player and values on this loader")));
+                "each fires exactly once with the right player and values on this loader",
+                "sleep blocked stays quiet while blocking is off, the night result comes only for players who slept")));
 
         cases.add(new GameTestCase(id, "comfort_and_nightmare", "Comfort and nightmare events fire once with the right values", 600, ctx -> {
             Bed bed = ctx.bed(10, 10);
@@ -273,6 +274,32 @@ final class ExtraGameTests {
                 ctx.equal(1, ApiEventLog.of("mvp", best.uuid()).size(), "MVP events for the best player");
                 ctx.equal(0, ApiEventLog.of("mvp", other.uuid()).size(), "MVP events for the other player");
             });
+        }));
+
+        cases.add(new GameTestCase(id, "no_blocked_event_when_off", "The sleep blocked event stays quiet while blocking is off", 200, ctx -> {
+            ctx.config().getComfort().sleepBlockEnabled = false;
+            Bed bed = ctx.bed(10, 10);
+            ctx.decorate(bed, Decor.MACABRE, Decor.HOSTILE);
+            MockPlayer player = ctx.joinAt("Free", bed);
+            ctx.night();
+            ctx.idle(2).then(() -> {
+                ctx.sleepOrFail(player, bed);
+                ctx.equal(0, ApiEventLog.of("sleep_blocked", player.uuid()).size(), "sleep blocked events");
+            });
+        }));
+
+        cases.add(new GameTestCase(id, "night_event_only_for_sleepers", "The night completed event comes only for players who slept", 600, ctx -> {
+            ctx.sleepingPercentage(50);
+            Bed bed = SleepGameTests.litBed(ctx, 10);
+            MockPlayer sleeper = ctx.joinAt("Sleeper", bed);
+            MockPlayer awake = ctx.join("Awake");
+            ctx.night();
+            ctx.idle(2).then(() -> ctx.sleepOrFail(sleeper, bed))
+                    .sleepThroughTheNight("the night to pass", sleeper)
+                    .then(() -> {
+                        ctx.equal(1, ApiEventLog.of("night", sleeper.uuid()).size(), "night events of the sleeper");
+                        ctx.equal(0, ApiEventLog.of("night", awake.uuid()).size(), "night events of the player who stayed awake");
+                    });
         }));
     }
 

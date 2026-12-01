@@ -17,8 +17,15 @@ import mt.server.ConfigEditing;
 import mt.server.UserContentInitializer;
 import net.minecraft.server.players.ServerOpListEntry;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.attribute.FileTime;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -75,6 +82,52 @@ final class ConfigEditorGameTests {
         return counts;
     }
 
+    private static final FileTime OLD = FileTime.fromMillis(1_000_000L);
+
+    private static void setOld(Path file) {
+        try {
+            Files.setLastModifiedTime(file, OLD);
+        } catch (IOException exception) {
+            throw new UncheckedIOException(exception);
+        }
+    }
+
+    private static FileTime modified(Path file) {
+        try {
+            return Files.getLastModifiedTime(file);
+        } catch (IOException exception) {
+            throw new UncheckedIOException(exception);
+        }
+    }
+
+    private static Map<String, Map<String, List<UserSlide>>> copy(Map<String, Map<String, List<UserSlide>>> slides) {
+        Map<String, Map<String, List<UserSlide>>> result = new LinkedHashMap<>();
+        slides.forEach((language, categories) -> {
+            Map<String, List<UserSlide>> copied = new LinkedHashMap<>();
+            categories.forEach((category, entries) -> copied.put(category, new ArrayList<>(entries)));
+            result.put(language, copied);
+        });
+        return result;
+    }
+
+    private static EditorData bigSave(TestContext ctx, int radius) {
+        EditorData data = withRadius(ctx, radius);
+        data.slides = Map.of("en_us", Map.of("facts", List.of(UserSlide.of("z".repeat(UserContentInitializer.MAX_ENTRY_LENGTH)))));
+        return data;
+    }
+
+    private static byte[][] parts(EditorData data) {
+        byte[] bytes = data.toJson().getBytes(StandardCharsets.UTF_8);
+        int size = Math.max(1, (bytes.length + 1) / 2);
+        return new byte[][]{Arrays.copyOfRange(bytes, 0, size), Arrays.copyOfRange(bytes, size, bytes.length)};
+    }
+
+    private static void send(MockPlayer player, int upload, byte[][] parts) {
+        for (int i = 0; i < parts.length; i++) {
+            ConfigEditing.receive(player.get(), new EditorUploadPacket(upload, i, parts.length, ConfigEditing.revision(), false, parts[i]));
+        }
+    }
+
     private static EditorData lore(String text) {
         EditorData data = new EditorData();
         data.slides = Map.of("en_us", Map.of("lore", List.of(UserSlide.of(text))));
@@ -101,7 +154,10 @@ final class ConfigEditorGameTests {
                 "slides and achievements saved from the editor are written and sent to every player, slides lose color codes",
                 "a large save sent in parts is put together and applied",
                 "every saved change and every reload tells all players the new revision, a refused save tells nobody",
-                "a player told about a new revision saves on top of it, a save from before the notice is a conflict")));
+                "a player told about a new revision saves on top of it, a save from before the notice is a conflict",
+                "a save writes only the slide files that changed, personal settings stay on the server untouched",
+                "reset all keeps a backup, broken or oversized uploads are refused, a new upload replaces an unfinished one",
+                "config recreate tells every player the new revision")));
 
         cases.add(new GameTestCase(ID, "operator_saves", "An operator saves from the editor and everyone gets the new config", 100, ctx -> {
             MockPlayer admin = ctx.join("Admin");
@@ -303,6 +359,113 @@ final class ConfigEditorGameTests {
                 ctx.equal(SaveConfigResultPacket.Status.SAVED, save(second, told, false, lore("Loaded the latest")),
                         "result of a save after loading the latest");
             })));
+        }));
+
+        cases.add(new GameTestCase(ID, "untouched_slide_files", "A save writes only the slide files that changed", 100, ctx -> {
+            MockPlayer admin = ctx.join("Admin");
+            ctx.then(() -> withOperator(ctx, admin, () -> {
+                Path kept = MidnightThoughtsConfig.getDreamsDir().resolve("ru_ru").resolve("facts.json");
+                Path changed = MidnightThoughtsConfig.getDreamsDir().resolve("en_us").resolve("lore.json");
+                setOld(kept);
+                setOld(changed);
+                EditorData data = new EditorData();
+                data.slides = copy(UserContentInitializer.readAll());
+                data.slides.get("en_us").get("lore").add(UserSlide.of("Only this file changes"));
+                ctx.equal(SaveConfigResultPacket.Status.SAVED, save(admin, ConfigEditing.revision(), false, data), "result of the save");
+                ctx.equal(OLD, modified(kept), "time of the untouched file");
+                ctx.check(!OLD.equals(modified(changed)), "the changed file was not written");
+            }));
+        }));
+
+        cases.add(new GameTestCase(ID, "personal_settings_kept", "Personal settings in a save from a server player are ignored", 100, ctx -> {
+            MockPlayer admin = ctx.join("Admin");
+            ctx.then(() -> withOperator(ctx, admin, () -> {
+                int scale = ctx.config().getUi().summaryScale;
+                boolean tooltip = ctx.config().getUi().showComfortTooltip;
+                EditorData data = withRadius(ctx, ctx.config().getComfort().scanRadius == 3 ? 6 : 3);
+                data.config.getUi().summaryScale = scale == 2 ? 3 : 2;
+                data.config.getUi().showComfortTooltip = !tooltip;
+                ctx.equal(SaveConfigResultPacket.Status.SAVED, save(admin, ConfigEditing.revision(), false, data), "result of the save");
+                ctx.equal(scale, ctx.config().getUi().summaryScale, "summary scale on the server");
+                ctx.equal(tooltip, ctx.config().getUi().showComfortTooltip, "comfort tooltip option on the server");
+            }));
+        }));
+
+        cases.add(new GameTestCase(ID, "reset_all_backup", "Reset all saved from the editor keeps a backup of the old file", 100, ctx -> {
+            MockPlayer admin = ctx.join("Admin");
+            ctx.then(() -> withOperator(ctx, admin, () -> {
+                Path backup = FileGameTests.configFile().resolveSibling("midnightthoughts.json.backup");
+                FileGameTests.delete(backup);
+                int old = savedRadius();
+                EditorData data = withRadius(ctx, old == 3 ? 6 : 3);
+                data.backup = true;
+                ctx.equal(SaveConfigResultPacket.Status.SAVED, save(admin, ConfigEditing.revision(), false, data), "result of the save");
+                MidnightThoughtsConfig stored = ctx.notNull(MidnightThoughtsConfig.fromJson(FileGameTests.read(backup)), "the backup");
+                ctx.equal(old, stored.getComfort().scanRadius, "scan radius in the backup");
+                ctx.equal(old == 3 ? 6 : 3, savedRadius(), "scan radius in the new file");
+            }));
+        }));
+
+        cases.add(new GameTestCase(ID, "upload_out_of_order", "Parts sent out of order are ignored until a proper upload", 100, ctx -> {
+            MockPlayer admin = ctx.join("Admin");
+            ctx.then(() -> withOperator(ctx, admin, () -> {
+                int radius = ctx.config().getComfort().scanRadius == 3 ? 6 : 3;
+                byte[][] parts = parts(bigSave(ctx, radius));
+                int results = ctx.sent(admin, SaveConfigResultPacket.class).size();
+                ConfigEditing.receive(admin.get(), new EditorUploadPacket(11, 1, parts.length, ConfigEditing.revision(), false, parts[1]));
+                ctx.equal(results, ctx.sent(admin, SaveConfigResultPacket.class).size(), "answers to a part without a start");
+                send(admin, 12, parts);
+                ctx.equal(SaveConfigResultPacket.Status.SAVED, ctx.lastSent(admin, SaveConfigResultPacket.class).status(), "result of the proper upload");
+                ctx.equal(radius, ctx.config().getComfort().scanRadius, "scan radius in use");
+            }));
+        }));
+
+        cases.add(new GameTestCase(ID, "upload_too_many_parts", "An upload announcing too many parts is refused", 100, ctx -> {
+            MockPlayer admin = ctx.join("Admin");
+            ctx.then(() -> withOperator(ctx, admin, () -> {
+                int radius = ctx.config().getComfort().scanRadius;
+                ConfigEditing.receive(admin.get(), new EditorUploadPacket(21, 0, EditorUploadPacket.MAX_CHUNKS + 1,
+                        ConfigEditing.revision(), false, new byte[]{1}));
+                ctx.equal(SaveConfigResultPacket.Status.INVALID, ctx.lastSent(admin, SaveConfigResultPacket.class).status(), "result of the upload");
+                ctx.equal(radius, ctx.config().getComfort().scanRadius, "scan radius after the refused upload");
+            }));
+        }));
+
+        cases.add(new GameTestCase(ID, "new_upload_replaces_old", "A new upload replaces one that was never finished", 100, ctx -> {
+            MockPlayer admin = ctx.join("Admin");
+            ctx.then(() -> withOperator(ctx, admin, () -> {
+                int first = ctx.config().getComfort().scanRadius == 3 ? 6 : 3;
+                int second = first == 3 ? 4 : 2;
+                byte[][] abandoned = parts(bigSave(ctx, first));
+                ConfigEditing.receive(admin.get(), new EditorUploadPacket(31, 0, abandoned.length, ConfigEditing.revision(), false, abandoned[0]));
+                send(admin, 32, parts(bigSave(ctx, second)));
+                ctx.equal(SaveConfigResultPacket.Status.SAVED, ctx.lastSent(admin, SaveConfigResultPacket.class).status(), "result of the new upload");
+                ctx.equal(second, ctx.config().getComfort().scanRadius, "scan radius from the new upload");
+            }));
+        }));
+
+        cases.add(new GameTestCase(ID, "snapshot_after_save", "A fresh snapshot carries what was just saved", 100, ctx -> {
+            MockPlayer admin = ctx.join("Admin");
+            MockPlayer viewer = ctx.join("Viewer");
+            ctx.then(() -> withOperator(ctx, admin, () -> {
+                ctx.equal(SaveConfigResultPacket.Status.SAVED, save(admin, ConfigEditing.revision(), false, lore("Seen in the snapshot")),
+                        "result of the save");
+                ConfigEditing.sendSnapshot(viewer.get());
+                ConfigSnapshotPacket snapshot = ctx.lastSent(viewer, ConfigSnapshotPacket.class);
+                EditorData data = ctx.notNull(EditorData.fromJson(snapshot.data()), "the snapshot");
+                ctx.equal(List.of(UserSlide.of("Seen in the snapshot")), data.slides.get("en_us").get("lore"), "lore in the snapshot");
+                ctx.equal(ConfigEditing.revision(), snapshot.revision(), "revision in the snapshot");
+            }));
+        }));
+
+        cases.add(new GameTestCase(ID, "revision_on_recreate", "Config recreate tells every player the new revision", 100, ctx -> {
+            MockPlayer viewer = ctx.join("Viewer");
+            ctx.then(() -> {
+                int before = ConfigEditing.revision();
+                int[] counts = counts(ctx, viewer);
+                ctx.equal(1, ctx.op("midnightthoughts config recreate").result(), "result of config recreate");
+                notified(ctx, "config recreate", 1, before, counts, viewer);
+            });
         }));
     }
 }

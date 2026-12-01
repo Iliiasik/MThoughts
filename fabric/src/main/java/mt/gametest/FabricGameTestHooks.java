@@ -9,6 +9,7 @@ import mt.api.event.RecordBrokenCallback;
 import mt.api.event.SleepBlockedCallback;
 import mt.api.event.WellRestedAppliedCallback;
 import mt.api.event.WellRestedExpiredCallback;
+import mt.server.ComfortCalculator;
 import net.minecraft.gametest.framework.GameTestRegistry;
 
 public final class FabricGameTestHooks {
@@ -21,6 +22,9 @@ public final class FabricGameTestHooks {
         ComfortCalculatedCallback.EVENT.register((player, level) -> {
             int result = level + ApiEventLog.comfortBonus();
             ApiEventLog.record("comfort", player, result, false, 0);
+            if (ApiEventLog.askComfortInside()) {
+                ApiEventLog.record("comfort_inner", player, ComfortCalculator.calculateComfortLevel(player), false, 0);
+            }
             return result;
         });
         NightmareCallback.EVENT.register((player, comfortLevel) ->

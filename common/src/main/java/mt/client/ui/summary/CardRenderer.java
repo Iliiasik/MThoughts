@@ -64,7 +64,7 @@ public final class CardRenderer {
     private static void addRewardsArea(DailySummaryPacket.PlayerDailySummary player, SummaryLayout layout,
                                        List<HoverArea> areas) {
         int size = layout.s(SummaryLayout.HEAD);
-        areas.add(new HoverArea(layout.contentX(), layout.columnsY(), size, size, () -> RewardsTooltip.lines(player)));
+        areas.add(new HoverArea(layout.contentX(), layout.columnsY(), size, size, () -> RewardsTooltip.lines(player), true));
     }
 
     private static void renderDaysChip(GuiGraphics context, Font font,
@@ -92,6 +92,6 @@ public final class CardRenderer {
                 RenderUtils.centeredTextY(y, height, textScale, style.shadow()),
                 style.argb(fadeAlpha), textScale, style.shadow());
 
-        areas.add(new HoverArea(x, y, width, height, SeasonChip::tooltipLines));
+        areas.add(new HoverArea(x, y, width, height, SeasonChip::tooltipLines, true));
     }
 }

@@ -12,7 +12,8 @@
   "client": [
     "ChatComponentMixin",
     "GuiOverlayMessageMixin",
-    "GuiCrosshairMixin"
+    "GuiCrosshairMixin",
+    "MultiLineEditBoxAccessor"
   ],
   "injectors": {
     "defaultRequire": 1
