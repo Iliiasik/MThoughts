@@ -2,6 +2,7 @@ package mt.config;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonParser;
 import mt.cache.ServerConfigCache;
 import mt.network.packet.SyncConfigPacket;
 import org.slf4j.Logger;
@@ -70,8 +71,11 @@ public final class MidnightThoughtsConfig {
         Path configPath = getConfigPath();
         if (Files.exists(configPath)) {
             MidnightThoughtsConfig config = null;
+            String stored = null;
             try {
-                config = GSON.fromJson(Files.readString(configPath), MidnightThoughtsConfig.class);
+                String text = Files.readString(configPath);
+                config = GSON.fromJson(text, MidnightThoughtsConfig.class);
+                stored = GSON.toJson(JsonParser.parseString(text));
             } catch (IOException e) {
                 LOGGER.error("Failed to read configuration: {}", e.getMessage());
                 backupBrokenConfig(configPath);
@@ -81,7 +85,7 @@ public final class MidnightThoughtsConfig {
             }
             if (config != null) {
                 config.validate();
-                config.save();
+                if (!GSON.toJson(config).equals(stored)) config.save();
                 return config;
             }
         }

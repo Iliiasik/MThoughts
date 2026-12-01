@@ -11,6 +11,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.FileTime;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -65,6 +66,39 @@ class MidnightThoughtsConfigTest {
         assertEquals(8000, config.getSleepOverlay().maxSlideDisplayTimeMs);
         assertEquals("classic", config.getUi().theme);
         assertEquals(5, config.getWellRested().levels.size());
+    }
+
+    @Test
+    void anUnchangedConfigIsNotWrittenAgain() throws IOException {
+        MidnightThoughtsConfig.load();
+        FileTime written = FileTime.fromMillis(1_000_000L);
+        Files.setLastModifiedTime(configFile(), written);
+
+        MidnightThoughtsConfig.load();
+
+        assertEquals(written, Files.getLastModifiedTime(configFile()), "the config was written again without changes");
+    }
+
+    @Test
+    void aHandFormattedConfigKeepsItsFormatting() throws IOException {
+        MidnightThoughtsConfig.load();
+        String compact = new Gson().toJson(readConfig());
+        writeConfig(compact);
+
+        MidnightThoughtsConfig.load();
+
+        assertEquals(compact, Files.readString(configFile(), StandardCharsets.UTF_8));
+    }
+
+    @Test
+    void aConfigMissingASectionIsCompletedOnDisk() throws IOException {
+        writeConfig("{\"sleepOverlay\":{\"minSlideDisplayTimeMs\":5000}}");
+
+        MidnightThoughtsConfig.load();
+
+        JsonObject stored = readConfig();
+        assertEquals(5000, stored.getAsJsonObject("sleepOverlay").get("minSlideDisplayTimeMs").getAsInt());
+        assertTrue(stored.has("comfort"), "the missing comfort section was not written out");
     }
 
     @Test

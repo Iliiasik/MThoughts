@@ -660,10 +660,14 @@ public class MidnightThoughtsConfigScreen extends Screen {
     }
 
     private void saveAndClose() {
+        Dialog asking = openDialog;
         closeAfterSave = true;
-        closeDialog();
         save();
-        if (!saving && openDialog == null) close();
+        if (saving) {
+            for (AbstractWidget widget : dialog) widget.active = false;
+        } else if (openDialog == asking) {
+            close();
+        }
     }
 
     private void close() {
@@ -1029,7 +1033,7 @@ public class MidnightThoughtsConfigScreen extends Screen {
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (transitioning()) return true;
         if (openDialog != null && !overDialog(mouseX, mouseY)) {
-            closeDialog();
+            if (!saving) closeDialog();
             return true;
         }
         Dropdown<?> dropdown = Dropdown.open();
@@ -1092,7 +1096,9 @@ public class MidnightThoughtsConfigScreen extends Screen {
         }
         if (keyCode == InputConstants.KEY_ESCAPE) {
             if (Dropdown.open() != null) Dropdown.close();
-            else if (openDialog != null) closeDialog();
+            else if (openDialog != null) {
+                if (!saving) closeDialog();
+            }
             else if (openTab != null && canLeave()) switchTo(openTab.parent());
             else onClose();
             return true;
