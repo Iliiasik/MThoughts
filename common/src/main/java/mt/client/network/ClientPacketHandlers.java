@@ -8,17 +8,17 @@ import mt.client.ui.ComfortTooltip;
 import mt.client.ui.SleepingPlayersHud;
 import mt.client.ui.config.MidnightThoughtsConfigScreen;
 import mt.network.packet.ComfortInfoPacket;
+import mt.network.packet.ConfigRevisionPacket;
 import mt.network.packet.ConfigSnapshotPacket;
 import mt.network.packet.DailySummaryPacket;
 import mt.network.packet.MoonPhasePacket;
-import mt.network.packet.ConfigRevisionPacket;
+import mt.network.packet.PlayerSleepStatePacket;
 import mt.network.packet.SaveConfigResultPacket;
 import mt.network.packet.SleepingPlayersPacket;
-import net.minecraft.client.Minecraft;
 import mt.network.packet.SyncAchievementsPacket;
 import mt.network.packet.SyncConfigPacket;
 import mt.network.packet.UserContentPacket;
-import mt.network.packet.PlayerSleepStatePacket;
+import net.minecraft.client.Minecraft;
 
 public class ClientPacketHandlers {
 

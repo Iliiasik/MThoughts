@@ -92,9 +92,7 @@ public class SpaceField {
     }
 
     static float settle(float wave, float elapsed) {
-        float t = Math.min(1f, Math.max(0f, elapsed / SETTLE_MS));
-        float eased = t * t * (3f - 2f * t);
-        return 1f + (wave - 1f) * eased;
+        return 1f + (wave - 1f) * RenderUtils.smoothstep(elapsed / SETTLE_MS);
     }
 
     public void layout(int width, int height, float baseScale, List<OverlayRect> content) {

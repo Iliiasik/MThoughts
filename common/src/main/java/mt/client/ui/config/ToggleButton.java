@@ -1,5 +1,6 @@
 package mt.client.ui.config;
 
+import mt.client.ui.engine.RenderUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -50,7 +51,7 @@ class ToggleButton extends AbstractButton {
     private float position() {
         float target = value ? 1.0f : 0.0f;
         float t = Math.min(1.0f, (System.currentTimeMillis() - changedAt) / (float) SLIDE_MS);
-        return from + (target - from) * Reveal.easeInOut(t);
+        return from + (target - from) * RenderUtils.easeInOut(t);
     }
 
     @Override

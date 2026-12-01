@@ -6,7 +6,6 @@ import mt.client.repository.SlideRepository;
 import mt.common.SupportedLanguages;
 import mt.common.UserSlide;
 import mt.config.MidnightThoughtsConfig;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 
 import java.util.ArrayList;
@@ -47,8 +46,7 @@ public class SlideService {
 
     public float relativeLength(Slide slide) {
         if (slide == null) return 0.5f;
-        String plain = ChatFormatting.stripFormatting(slide.text());
-        return slideRepository.lengthRange(currentLanguage()).position(plain == null ? 0 : plain.length());
+        return slideRepository.lengthRange(currentLanguage()).position(slide.plainLength());
     }
 
     private List<Slide> custom(String language, SlideCategory category) {

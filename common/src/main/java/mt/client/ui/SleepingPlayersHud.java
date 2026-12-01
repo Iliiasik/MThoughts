@@ -35,7 +35,7 @@ public class SleepingPlayersHud {
 
     static float fadeStep(long now, long previous) {
         if (previous <= 0L) return 1.0f / FADE_DURATION_MS * 16.0f;
-        float delta = Mth.clamp((float) (now - previous), 0.0f, MAX_FRAME_DELTA_MS);
+        float delta = Mth.clamp(now - previous, 0.0f, MAX_FRAME_DELTA_MS);
         return delta / FADE_DURATION_MS;
     }
 
@@ -68,7 +68,7 @@ public class SleepingPlayersHud {
 
         float scale = Mth.clamp(Math.min(screenWidth / 1920.0f, screenHeight / 1080.0f), 0.8f, 1.5f);
 
-        int hudScale = Math.max(1, Math.round(55 * scale / (float) TEXTURE_HEIGHT));
+        int hudScale = Math.max(1, Math.round(55 * scale / TEXTURE_HEIGHT));
         int hudHeight = TEXTURE_HEIGHT * hudScale;
         int hudWidth = TEXTURE_WIDTH * hudScale;
         int hudX = Math.round(10 * scale);

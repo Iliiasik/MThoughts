@@ -20,6 +20,7 @@ import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -55,7 +56,6 @@ public class SleepOverlayRenderer {
     private static final int PROGRESS_TEXTURE_HEIGHT = 3;
     private static final int MOON_TEXTURE_SIZE = 18;
     private static final int SKULL_TEXTURE_SIZE = 20;
-    private static final int MIN_FONT_ALPHA = 4;
     private static final int VIRTUAL_TEXT_DRIFT = 12;
     private static final float PROGRESS_TRACK_ALPHA = 0.18f;
     private static final float GROUP_TOP_PERCENT = 0.30f;
@@ -176,16 +176,17 @@ public class SleepOverlayRenderer {
         if (nightmare == isNightmareOverlay) return;
 
         isNightmareOverlay = nightmare;
+        startSlides(now);
+    }
+
+    private void startSlides(long now) {
         currentSlide = getNightmareAwareSlide();
         nextSlide = getNightmareAwareSlide();
         outgoingSlide = null;
         outgoingAlpha = 0f;
         incomingAlpha = 1f;
-        currentSlideDuration = config.getSlideDisplayTime(slideService.relativeLength(currentSlide));
-        visibleStartTime = now;
-        slideState = SlideState.VISIBLE;
-
-        if (nightmare) {
+        showCurrent(now);
+        if (isNightmareOverlay) {
             nightmareField.reset(now);
         } else {
             starField.reset(now);
@@ -193,26 +194,20 @@ public class SleepOverlayRenderer {
         }
     }
 
+    private void showCurrent(long now) {
+        visibleStartTime = now;
+        currentSlideDuration = config.getSlideDisplayTime(slideService.relativeLength(currentSlide));
+        slideState = SlideState.VISIBLE;
+    }
+
     private void onSleepStart() {
         MTClientNetwork.sendToServer(new RequestMoonPhasePacket());
         prewarmSummaryHeads();
         isNightmareOverlay = WellRestedClientState.isNightmareMode();
         isOverlayVisible = true;
-        presenceUpdatedAt = System.currentTimeMillis();
-        outgoingSlide = null;
-        outgoingAlpha = 0f;
-        incomingAlpha = 1f;
-        currentSlide = getNightmareAwareSlide();
-        nextSlide = getNightmareAwareSlide();
-        currentSlideDuration = config.getSlideDisplayTime(slideService.relativeLength(currentSlide));
-        visibleStartTime = System.currentTimeMillis();
-        slideState = SlideState.VISIBLE;
-        if (isNightmareOverlay) {
-            nightmareField.reset(System.currentTimeMillis());
-        } else {
-            starField.reset(System.currentTimeMillis());
-            spaceField.reset(System.currentTimeMillis());
-        }
+        long now = System.currentTimeMillis();
+        presenceUpdatedAt = now;
+        startSlides(now);
     }
 
     private void onSleepEnd() {
@@ -262,17 +257,15 @@ public class SleepOverlayRenderer {
                 long elapsed = now - transitionStart;
                 int fadeOut = Math.max(1, config.getFadeOutDurationMs());
                 int fadeIn = Math.max(1, config.getFadeInDurationMs());
-                float outP = clamp01(elapsed / (float) fadeOut);
-                float inP = clamp01((elapsed - fadeOut) / (float) fadeIn);
-                outgoingAlpha = 1f - easeInOut(outP);
-                incomingAlpha = easeInOut(inP);
+                float outP = Mth.clamp(elapsed / (float) fadeOut, 0.0f, 1.0f);
+                float inP = Mth.clamp((elapsed - fadeOut) / (float) fadeIn, 0.0f, 1.0f);
+                outgoingAlpha = 1f - RenderUtils.easeInOut(outP);
+                incomingAlpha = RenderUtils.easeInOut(inP);
                 if (inP >= 1f) {
                     outgoingSlide = null;
                     outgoingAlpha = 0f;
                     incomingAlpha = 1f;
-                    visibleStartTime = now;
-                    currentSlideDuration = config.getSlideDisplayTime(slideService.relativeLength(currentSlide));
-                    slideState = SlideState.VISIBLE;
+                    showCurrent(now);
                 }
             }
             case HIDDEN -> {
@@ -282,20 +275,11 @@ public class SleepOverlayRenderer {
         }
     }
 
-    private float clamp01(float v) {
-        return v < 0f ? 0f : Math.min(v, 1f);
-    }
-
-    private float easeInOut(float t) {
-        t = clamp01(t);
-        return t < 0.5f ? 2 * t * t : 1 - (float) Math.pow(-2 * t + 2, 2) / 2;
-    }
-
     public void render(GuiGraphics context, int screenWidth, int screenHeight) {
         if (!config.isEnableOverlay()) return;
         updatePresence(System.currentTimeMillis());
         if (!isShowing()) return;
-        overlayAlpha = easeInOut(presence);
+        overlayAlpha = RenderUtils.easeInOut(presence);
         renderOverlay(context, screenWidth, screenHeight);
         context.flush();
         updateSlideState();
@@ -425,7 +409,7 @@ public class SleepOverlayRenderer {
                 : MOON_PHASE_TEXTURES[Math.floorMod(moonPhase, MOON_PHASE_TEXTURES.length)];
         int textureSize = isNightmareOverlay ? SKULL_TEXTURE_SIZE : MOON_TEXTURE_SIZE;
 
-        float guiScale = guiScale();
+        float guiScale = RenderUtils.guiScale();
         int pixelSize = textureSize * snappedTexel(size * guiScale / textureSize);
         int x = Math.round(centerX * guiScale) - pixelSize / 2;
         int y = Math.round((top + size / 2f) * guiScale) - pixelSize / 2;
@@ -434,10 +418,6 @@ public class SleepOverlayRenderer {
         context.pose().scale(1.0f / guiScale, 1.0f / guiScale, 1.0f);
         RenderHelper.blitTexture(context, texture, x, y, pixelSize, pixelSize, config.getImageOpacity() * overlayAlpha);
         context.pose().popPose();
-    }
-
-    private static float guiScale() {
-        return (float) Minecraft.getInstance().getWindow().getGuiScale();
     }
 
     private static int snappedTexel(float pixelsPerTexel) {
@@ -468,7 +448,7 @@ public class SleepOverlayRenderer {
         if (snapped != scale) {
             List<String> snappedLines = wrapText(text, font, Math.max(1, Math.round(textAreaWidth / snapped)));
             if (snappedLines.size() > Math.max(lines.size(), MAX_TEXT_LINES)) {
-                float gui = guiScale();
+                float gui = RenderUtils.guiScale();
                 snapped = Math.max(1.0f, (float) Math.floor(scale * gui)) / gui;
                 snappedLines = wrapText(text, font, Math.max(1, Math.round(textAreaWidth / snapped)));
             }
@@ -480,10 +460,10 @@ public class SleepOverlayRenderer {
 
     private void drawLayout(GuiGraphics context, Font font, TextLayout layout, float centerX, int top, int lineHeight, float alpha01) {
         int a = RenderUtils.alphaByte(config.getTextOpacity() * alpha01);
-        if (a < MIN_FONT_ALPHA) return;
+        if (a < RenderUtils.MIN_FONT_ALPHA) return;
         int textColor = (a << 24) | 0xFFFFFF;
 
-        float gui = guiScale();
+        float gui = RenderUtils.guiScale();
         int pixel = Math.max(1, Math.round(layout.scale() * gui));
         context.pose().pushPose();
         context.pose().scale(1.0f / gui, 1.0f / gui, 1.0f);
@@ -500,7 +480,7 @@ public class SleepOverlayRenderer {
 
     private void drawProgress(GuiGraphics context, int centerX, int y, int height, float uiScale,
                               float frac, float fillAlpha) {
-        float guiScale = guiScale();
+        float guiScale = RenderUtils.guiScale();
         int texel = snappedTexel(VIRTUAL_PROGRESS_WIDTH * uiScale * guiScale / PROGRESS_TEXTURE_WIDTH);
         int barWidth = PROGRESS_TEXTURE_WIDTH * texel;
         int barHeight = PROGRESS_TEXTURE_HEIGHT * texel;
@@ -519,7 +499,7 @@ public class SleepOverlayRenderer {
     private float slideProgress() {
         if (currentSlideDuration <= 0) return 0f;
         long elapsed = System.currentTimeMillis() - visibleStartTime;
-        return clamp01(elapsed / (float) currentSlideDuration);
+        return Mth.clamp(elapsed / (float) currentSlideDuration, 0.0f, 1.0f);
     }
 
     public static List<String> wrapText(String raw, Font font, int maxWidth) {

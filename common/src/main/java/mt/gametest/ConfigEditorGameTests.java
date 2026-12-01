@@ -55,6 +55,43 @@ final class ConfigEditorGameTests {
         return ConfigEditing.apply(player.get(), revision, force, data);
     }
 
+    private static int notices(TestContext ctx, MockPlayer player) {
+        return ctx.sent(player, ConfigRevisionPacket.class).size();
+    }
+
+    private static void notified(TestContext ctx, String what, int steps, int before, int[] counts, MockPlayer... players) {
+        ctx.equal(before + steps, ConfigEditing.revision(), "revision after " + what);
+        for (int i = 0; i < players.length; i++) {
+            ctx.equal(counts[i] + steps, notices(ctx, players[i]), "notices " + players[i].name() + " got after " + what);
+            if (steps == 0) continue;
+            ctx.equal(ConfigEditing.revision(), ctx.lastSent(players[i], ConfigRevisionPacket.class).revision(),
+                    "revision " + players[i].name() + " was told after " + what);
+        }
+    }
+
+    private static int[] counts(TestContext ctx, MockPlayer... players) {
+        int[] counts = new int[players.length];
+        for (int i = 0; i < players.length; i++) counts[i] = notices(ctx, players[i]);
+        return counts;
+    }
+
+    private static EditorData lore(String text) {
+        EditorData data = new EditorData();
+        data.slides = Map.of("en_us", Map.of("lore", List.of(UserSlide.of(text))));
+        return data;
+    }
+
+    private static EditorData achievement(String id) {
+        AchievementDefinition definition = new AchievementDefinition();
+        definition.id = id;
+        definition.name = LocalizedText.of(id);
+        definition.conditions = new AchievementDefinition.Conditions();
+        definition.conditions.jumpsMin = 3;
+        EditorData data = new EditorData();
+        data.achievements = List.of(definition);
+        return data;
+    }
+
     static void register(List<TestCatalog.Category> categories, List<GameTestCase> cases) {
         categories.add(new TestCatalog.Category(ID, "In-game config editor", List.of(
                 "an operator saves from the editor: the file is written, the config applied and sent to every player, everyone learns the new revision",
@@ -62,7 +99,9 @@ final class ConfigEditorGameTests {
                 "a save made from an old copy is refused as a conflict, a forced save goes through",
                 "the snapshot tells each player whether they may edit",
                 "slides and achievements saved from the editor are written and sent to every player, slides lose color codes",
-                "a large save sent in parts is put together and applied")));
+                "a large save sent in parts is put together and applied",
+                "every saved change and every reload tells all players the new revision, a refused save tells nobody",
+                "a player told about a new revision saves on top of it, a save from before the notice is a conflict")));
 
         cases.add(new GameTestCase(ID, "operator_saves", "An operator saves from the editor and everyone gets the new config", 100, ctx -> {
             MockPlayer admin = ctx.join("Admin");
@@ -171,6 +210,99 @@ final class ConfigEditorGameTests {
                 ctx.equal(radius, ctx.config().getComfort().scanRadius, "scan radius in use");
                 ctx.equal(2, UserContentInitializer.readAll().get("en_us").get("facts").size(), "facts in the files");
             }));
+        }));
+
+        cases.add(new GameTestCase(ID, "revision_on_save", "Saving the settings tells every player the new revision", 100, ctx -> {
+            MockPlayer admin = ctx.join("Admin");
+            MockPlayer viewer = ctx.join("Viewer");
+            ctx.then(() -> withOperator(ctx, admin, () -> {
+                int before = ConfigEditing.revision();
+                int[] counts = counts(ctx, admin, viewer);
+                int radius = ctx.config().getComfort().scanRadius == 3 ? 6 : 3;
+                ctx.equal(SaveConfigResultPacket.Status.SAVED, save(admin, before, false, withRadius(ctx, radius)),
+                        "result of the save");
+                notified(ctx, "a settings save", 1, before, counts, admin, viewer);
+            }));
+        }));
+
+        cases.add(new GameTestCase(ID, "revision_on_content_save", "Saving slides or achievements alone also moves the revision once", 100, ctx -> {
+            MockPlayer admin = ctx.join("Admin");
+            MockPlayer viewer = ctx.join("Viewer");
+            ctx.then(() -> withOperator(ctx, admin, () -> {
+                int before = ConfigEditing.revision();
+                int[] counts = counts(ctx, admin, viewer);
+                ctx.equal(SaveConfigResultPacket.Status.SAVED, save(admin, before, false, lore("A lantern hums")),
+                        "result of the slides save");
+                notified(ctx, "a slides save", 1, before, counts, admin, viewer);
+
+                before = ConfigEditing.revision();
+                counts = counts(ctx, admin, viewer);
+                ctx.equal(SaveConfigResultPacket.Status.SAVED, save(admin, before, false, achievement("lantern_keeper")),
+                        "result of the achievements save");
+                notified(ctx, "an achievements save", 1, before, counts, admin, viewer);
+
+                before = ConfigEditing.revision();
+                counts = counts(ctx, admin, viewer);
+                EditorData everything = withRadius(ctx, ctx.config().getComfort().scanRadius == 3 ? 6 : 3);
+                everything.slides = lore("A lantern sleeps").slides;
+                everything.achievements = achievement("lantern_sleeper").achievements;
+                ctx.equal(SaveConfigResultPacket.Status.SAVED, save(admin, before, false, everything),
+                        "result of the save with everything");
+                notified(ctx, "a save with settings, slides and achievements", 1, before, counts, admin, viewer);
+            }));
+        }));
+
+        cases.add(new GameTestCase(ID, "revision_on_reload", "Every reload command tells every player the new revision", 100, ctx -> {
+            MockPlayer viewer = ctx.join("Viewer");
+            ctx.then(() -> {
+                for (String part : List.of("config", "achievements", "content")) {
+                    int before = ConfigEditing.revision();
+                    int[] counts = counts(ctx, viewer);
+                    ctx.equal(1, ctx.op("midnightthoughts reload " + part).result(), "result of reload " + part);
+                    notified(ctx, "reload " + part, 1, before, counts, viewer);
+                }
+                int before = ConfigEditing.revision();
+                int[] counts = counts(ctx, viewer);
+                ctx.equal(1, ctx.op("midnightthoughts reload all").result(), "result of reload all");
+                notified(ctx, "reload all", 3, before, counts, viewer);
+            });
+        }));
+
+        cases.add(new GameTestCase(ID, "no_revision_when_refused", "A refused save does not move the revision or tell anyone", 100, ctx -> {
+            MockPlayer admin = ctx.join("Admin");
+            MockPlayer visitor = ctx.join("Visitor");
+            ctx.then(() -> withOperator(ctx, admin, () -> {
+                int before = ConfigEditing.revision();
+                int[] counts = counts(ctx, admin, visitor);
+                int radius = ctx.config().getComfort().scanRadius == 3 ? 6 : 3;
+                ctx.equal(SaveConfigResultPacket.Status.DENIED, save(visitor, before, true, withRadius(ctx, radius)),
+                        "result of the save without rights");
+                ctx.equal(SaveConfigResultPacket.Status.CONFLICT, save(admin, before - 1, false, withRadius(ctx, radius)),
+                        "result of the save from an old copy");
+                ctx.equal(SaveConfigResultPacket.Status.INVALID, save(admin, before, false, null),
+                        "result of the save that could not be read");
+                notified(ctx, "three refused saves", 0, before, counts, admin, visitor);
+            }));
+        }));
+
+        cases.add(new GameTestCase(ID, "save_after_notice", "A player told about a new revision can save on top of it", 100, ctx -> {
+            MockPlayer first = ctx.join("First");
+            MockPlayer second = ctx.join("Second");
+            ctx.then(() -> withOperator(ctx, first, () -> withOperator(ctx, second, () -> {
+                ConfigEditing.sendSnapshot(second.get());
+                int opened = ctx.lastSent(second, ConfigSnapshotPacket.class).revision();
+                int radius = ctx.config().getComfort().scanRadius == 3 ? 6 : 3;
+                ctx.equal(SaveConfigResultPacket.Status.SAVED, save(first, ConfigEditing.revision(), false, withRadius(ctx, radius)),
+                        "result of the first save");
+                int told = ctx.lastSent(second, ConfigRevisionPacket.class).revision();
+                ctx.check(told > opened, "the second operator was not told about the new revision");
+                ctx.equal(SaveConfigResultPacket.Status.CONFLICT, save(second, opened, false, lore("Kept editing")),
+                        "result of a save from before the notice");
+                ConfigEditing.sendSnapshot(second.get());
+                ctx.equal(told, ctx.lastSent(second, ConfigSnapshotPacket.class).revision(), "revision in the fresh snapshot");
+                ctx.equal(SaveConfigResultPacket.Status.SAVED, save(second, told, false, lore("Loaded the latest")),
+                        "result of a save after loading the latest");
+            })));
         }));
     }
 }

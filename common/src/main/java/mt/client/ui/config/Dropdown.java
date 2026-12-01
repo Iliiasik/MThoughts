@@ -150,7 +150,7 @@ class Dropdown<T> extends AbstractButton {
         float centerY = getY() + getHeight() / 2.0f;
         graphics.pose().pushPose();
         graphics.pose().translate(0, centerY, 0);
-        float turn = Reveal.ease(flip);
+        float turn = RenderUtils.smoothstep(flip);
         graphics.pose().scale(1.0f, Math.abs(1.0f - 2.0f * turn), 1.0f);
         graphics.pose().translate(0, -centerY, 0);
         ConfigStyle.pixelArt(graphics, ConfigStyle.DROP, arrowX, centerY - arrowHeight / 2.0f,

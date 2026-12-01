@@ -62,8 +62,8 @@ final class ConfigStyle {
 
     static final float QUIET = 0.55f;
     static final float DISABLED = 0.35f;
+    static final float DIM_MS = 150.0f;
 
-    private static final int MIN_FONT_ALPHA = 4;
     private static final int TOOLTIP_WIDTH = 220;
     private static final float INACTIVE_PANEL = 0.55f;
 
@@ -99,7 +99,7 @@ final class ConfigStyle {
 
     static void pixelArt(GuiGraphics graphics, ResourceLocation texture, float x, float y, int width, int height,
                          float guiPerTexel, float alpha, boolean flipped) {
-        float guiScale = (float) Minecraft.getInstance().getWindow().getGuiScale();
+        float guiScale = RenderUtils.guiScale();
         int texel = Math.max(1, Math.round(guiPerTexel * guiScale));
         int w = width * texel;
         int h = height * texel;
@@ -116,7 +116,7 @@ final class ConfigStyle {
     }
 
     static float pixelWidth(int texels, float guiPerTexel) {
-        float guiScale = (float) Minecraft.getInstance().getWindow().getGuiScale();
+        float guiScale = RenderUtils.guiScale();
         return texels * Math.max(1, Math.round(guiPerTexel * guiScale)) / guiScale;
     }
 
@@ -125,15 +125,7 @@ final class ConfigStyle {
     }
 
     static int waveColor(float amount) {
-        int r = channel(TEXT >> 16, TITLE_BAR >> 16, amount);
-        int g = channel(TEXT >> 8, TITLE_BAR >> 8, amount);
-        int b = channel(TEXT, TITLE_BAR, amount);
-        return r << 16 | g << 8 | b;
-    }
-
-    private static int channel(int from, int to, float amount) {
-        int a = from & 0xFF;
-        return Math.round(a + ((to & 0xFF) - a) * amount);
+        return RenderUtils.mix(TEXT, TITLE_BAR, amount);
     }
 
     static int argb(int rgb, float alpha) {
@@ -142,13 +134,13 @@ final class ConfigStyle {
 
     static void text(GuiGraphics graphics, Font font, String text, int x, int y, int rgb, float alpha) {
         int a = RenderUtils.alphaByte(alpha);
-        if (a < MIN_FONT_ALPHA || text.isEmpty()) return;
+        if (a < RenderUtils.MIN_FONT_ALPHA || text.isEmpty()) return;
         graphics.drawString(font, text, x, y, (a << 24) | rgb, false);
     }
 
     static void text(GuiGraphics graphics, Font font, FormattedCharSequence text, int x, int y, float alpha) {
         int a = RenderUtils.alphaByte(alpha);
-        if (a < MIN_FONT_ALPHA) return;
+        if (a < RenderUtils.MIN_FONT_ALPHA) return;
         graphics.drawString(font, text, x, y, (a << 24) | TEXT, false);
     }
 

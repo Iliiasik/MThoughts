@@ -1,6 +1,7 @@
 package mt.client.ui.summary;
 
 import mt.cache.ServerConfigCache;
+import mt.client.ui.engine.RenderUtils;
 import mt.config.MidnightThoughtsConfig;
 import mt.config.MidnightThoughtsConfigValidation;
 import mt.network.packet.SyncConfigPacket;
@@ -65,7 +66,6 @@ public class ThemeColors {
     }
 
     public record TextStyle(int color, boolean shadow) {
-        private static final int MIN_FONT_ALPHA = 4;
 
         public static TextStyle shadowed(int color) {
             return new TextStyle(color, true);
@@ -76,7 +76,7 @@ public class ThemeColors {
         }
 
         public int argb(float alpha) {
-            return (Math.max(MIN_FONT_ALPHA, (int) (alpha * 255)) << 24) | color;
+            return (Math.max(RenderUtils.MIN_FONT_ALPHA, (int) (alpha * 255)) << 24) | color;
         }
     }
 

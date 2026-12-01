@@ -19,7 +19,6 @@ final class ScrollPage extends AbstractContainerEventHandler implements Pane {
     static final int GUTTER = SCROLLBAR_WIDTH + SCROLLBAR_GAP;
     private static final int SCROLLBAR_MIN = 32;
     private static final int SCROLL_STEP = 20;
-    private static final float DIM_MS = 150.0f;
     private static final BooleanSupplier ENABLED = () -> true;
 
     private final int left;
@@ -45,7 +44,7 @@ final class ScrollPage extends AbstractContainerEventHandler implements Pane {
 
     private record Item(AbstractWidget widget, int x, int y) {}
 
-    private record Decoration(int y, int height, Painter painter) {}
+    private record Decoration(int y, Painter painter) {}
 
     static final class Block {
         private final int height;
@@ -59,15 +58,15 @@ final class ScrollPage extends AbstractContainerEventHandler implements Pane {
         private Block(int height, BooleanSupplier enabled) {
             this.height = height;
             this.enabled = enabled;
-            this.lit = new Reveal(enabled, DIM_MS);
+            this.lit = new Reveal(enabled, ConfigStyle.DIM_MS);
         }
 
         void add(AbstractWidget widget, int x, int y) {
             items.add(new Item(widget, x, y));
         }
 
-        void paint(int y, int height, Painter painter) {
-            decorations.add(new Decoration(y, height, painter));
+        void paint(int y, Painter painter) {
+            decorations.add(new Decoration(y, painter));
         }
     }
 

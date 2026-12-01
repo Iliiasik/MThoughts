@@ -130,7 +130,7 @@ final class SlidesEditor {
             }
         });
         editor.add(textArea, 0, 0);
-        editor.paint(TEXT_HEIGHT + BLOCK_GAP, ConfigStyle.FIELD_HEIGHT, (graphics, x, y, w, alpha, mouseX, mouseY) -> {
+        editor.paint(TEXT_HEIGHT + BLOCK_GAP, (graphics, x, y, w, alpha, mouseX, mouseY) -> {
             String counter = textArea.getValue().length() + " / " + limit;
             ConfigStyle.text(graphics, font, counter, x, y + (ConfigStyle.FIELD_HEIGHT - font.lineHeight) / 2 + 1,
                     ConfigStyle.TEXT, alpha * ConfigStyle.QUIET);

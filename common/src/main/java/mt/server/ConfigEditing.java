@@ -2,9 +2,9 @@ package mt.server;
 
 import mt.common.EditorData;
 import mt.config.MidnightThoughtsConfig;
+import mt.network.packet.ConfigRevisionPacket;
 import mt.network.packet.ConfigSnapshotPacket;
 import mt.network.packet.EditorUploadPacket;
-import mt.network.packet.ConfigRevisionPacket;
 import mt.network.packet.SaveConfigResultPacket;
 import mt.network.packet.SyncAchievementsPacket;
 import mt.platform.MTNetwork;

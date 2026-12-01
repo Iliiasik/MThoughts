@@ -6,6 +6,8 @@ import mt.MTConstants;
 import mt.client.model.Slide;
 import mt.client.model.SlideCategory;
 import mt.client.model.SlideCollection;
+import mt.common.SupportedLanguages;
+import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -33,7 +35,7 @@ public class SlideRepository {
     private final Map<String, LengthRange> lengths = new HashMap<>();
 
     public void loadAllSlides(ResourceManager manager) {
-        List<String> languages = mt.common.SupportedLanguages.codes();
+        List<String> languages = SupportedLanguages.codes();
         int total = 0;
         for (String language : languages) {
             int loaded = loadSlidesForLanguage(manager, language);
@@ -88,8 +90,8 @@ public class SlideRepository {
         if (!slides.isEmpty()) {
             return slides;
         }
-        if (!mt.common.SupportedLanguages.DEFAULT.equals(language)) {
-            return slidesFrom(slideCache.get(mt.common.SupportedLanguages.DEFAULT), category);
+        if (!SupportedLanguages.DEFAULT.equals(language)) {
+            return slidesFrom(slideCache.get(SupportedLanguages.DEFAULT), category);
         }
         return List.of();
     }
@@ -109,7 +111,7 @@ public class SlideRepository {
     private LengthRange measure(String language) {
         List<Integer> sizes = new ArrayList<>();
         for (SlideCategory category : SlideCategory.values()) {
-            for (Slide slide : getSlidesByCategory(language, category)) sizes.add(slide.text().length());
+            for (Slide slide : getSlidesByCategory(language, category)) sizes.add(slide.plainLength());
         }
         if (sizes.isEmpty()) return new LengthRange(0, 0);
         Collections.sort(sizes);
@@ -127,7 +129,7 @@ public class SlideRepository {
     private void ensureLoaded() {
         if (!slideCache.isEmpty()) return;
         LOGGER.warn("Slides were requested before the resource reload finished, loading them now");
-        loadAllSlides(net.minecraft.client.Minecraft.getInstance().getResourceManager());
+        loadAllSlides(Minecraft.getInstance().getResourceManager());
     }
 
     public void clearCache() {

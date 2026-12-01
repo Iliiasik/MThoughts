@@ -68,8 +68,6 @@ public class MidnightThoughtsConfigScreen extends Screen {
     private static final int LINK_GAP = 6;
     private static final int LIST_GAP = 10;
     private static final int PREVIEW_GAP = 36;
-    private static final float PREVIEW_DIM_MS = 150.0f;
-    private static final float PREVIEW_DIM = 0.65f;
     private static final int TITLE_BAR_WIDTH = 6;
     private static final int SUGGESTION_HEIGHT = 22;
     private static final int SUGGESTION_PADDING = 6;
@@ -188,9 +186,12 @@ public class MidnightThoughtsConfigScreen extends Screen {
     }
 
     private boolean serverChanged() {
+        return draft.backup || draft.slidesDirty() || draft.achievementsDirty() || serverConfigChanged();
+    }
+
+    private boolean serverConfigChanged() {
         MidnightThoughtsConfig saved = draft.savedConfig();
-        return draft.backup || draft.slidesDirty() || draft.achievementsDirty()
-                || saved == null || !serverPart(draft.config).equals(serverPart(saved));
+        return saved == null || !serverPart(draft.config).equals(serverPart(saved));
     }
 
     private void refresh() {
@@ -488,10 +489,10 @@ public class MidnightThoughtsConfigScreen extends Screen {
         int x = left + (columnWidth - previewWidth) / 2;
         int top = area.top() + Math.max(0, (column - previewHeight * 2 - GRID_GAP) / 2);
         MidnightThoughtsConfig.SleepOverlaySettings overlay = draft.config.getSleepOverlay();
-        Reveal lit = new Reveal(() -> overlay.enableOverlay, PREVIEW_DIM_MS);
+        Reveal lit = new Reveal(() -> overlay.enableOverlay, ConfigStyle.DIM_MS);
         int lower = top + previewHeight + GRID_GAP;
         view.painters.add((graphics, mouseX, mouseY, alpha) -> {
-            int dim = ConfigStyle.argb(ConfigStyle.SKY_DEEP, alpha * PREVIEW_DIM * (1.0f - (float) lit.getAsDouble()));
+            int dim = ConfigStyle.argb(ConfigStyle.SKY_DEEP, alpha * (1.0f - ConfigStyle.DISABLED) * (1.0f - (float) lit.getAsDouble()));
             preview.paint(graphics, overlay, x, top, previewWidth, previewHeight, alpha);
             graphics.fill(x, top, x + previewWidth, top + previewHeight, dim);
             nightmarePreview.paint(graphics, overlay, x, lower, previewWidth, previewHeight, alpha);
@@ -635,10 +636,7 @@ public class MidnightThoughtsConfigScreen extends Screen {
         boolean host = Minecraft.getInstance().hasSingleplayerServer();
         EditorDraft.Snapshot snapshot = draft.snapshot();
         if (!host && personalDirty()) savePersonal();
-        MidnightThoughtsConfig saved = draft.savedConfig();
-        boolean config = draft.backup || (host
-                ? draft.configDirty()
-                : saved == null || !serverPart(draft.config).equals(serverPart(saved)));
+        boolean config = draft.backup || (host ? draft.configDirty() : serverConfigChanged());
         if (!config && !draft.slidesDirty() && !draft.achievementsDirty()) {
             draft.markSaved(snapshot);
             return;
@@ -745,12 +743,12 @@ public class MidnightThoughtsConfigScreen extends Screen {
         int mx = moving || confirming ? -1 : mouseX;
         int my = moving || confirming ? -1 : mouseY;
         if (moving && elapsed < outMs) {
-            renderView(graphics, leaving, 1.0f - Reveal.easeInOut(elapsed / (float) outMs), mx, my, partialTick);
+            renderView(graphics, leaving, 1.0f - RenderUtils.easeInOut(elapsed / (float) outMs), mx, my, partialTick);
         } else {
-            float in = moving ? Reveal.easeInOut((elapsed - outMs) / (float) IN_MS) : 1.0f;
+            float in = moving ? RenderUtils.easeInOut((elapsed - outMs) / (float) IN_MS) : 1.0f;
             renderView(graphics, current, in, mx, my, partialTick);
         }
-        if (problem != null && problem.tab() == openTab && openTab != null) renderError(graphics, problem, moving ? 0.0f : 1.0f);
+        if (problem != null && problem.tab() == openTab && openTab != null) renderError(graphics, moving ? 0.0f : 1.0f);
         if (!moving && !confirming) renderSuggestions(graphics, mouseX, mouseY);
         Dropdown<?> dropdown = Dropdown.open();
         if (dropdown != null && !moving && !confirming) dropdown.renderList(graphics, mouseX, mouseY, height);
@@ -759,7 +757,7 @@ public class MidnightThoughtsConfigScreen extends Screen {
         if (confirming) renderDialog(graphics, mouseX, mouseY, partialTick);
     }
 
-    private void renderError(GuiGraphics graphics, Problem problem, float alpha) {
+    private void renderError(GuiGraphics graphics, float alpha) {
         if (alpha <= 0.01f) return;
         int from = MARGIN + BUTTON_WIDTH + GRID_GAP;
         int to = saveX(openTab) - BUTTON_GAP - BUTTON_WIDTH - GRID_GAP;
@@ -901,7 +899,7 @@ public class MidnightThoughtsConfigScreen extends Screen {
             waving = false;
             ConfigStyle.text(graphics, font, text, 0, 0, ConfigStyle.TEXT, alpha);
         } else {
-            float front = -WAVE_SPREAD + (font.width(text) + WAVE_SPREAD * 2) * Reveal.easeInOut(wave);
+            float front = -WAVE_SPREAD + (font.width(text) + WAVE_SPREAD * 2) * RenderUtils.easeInOut(wave);
             int x = 0;
             for (int i = 0; i < text.length(); ) {
                 int point = text.codePointAt(i);

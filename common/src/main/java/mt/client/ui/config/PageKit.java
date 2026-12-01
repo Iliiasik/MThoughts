@@ -40,7 +40,7 @@ final class PageKit {
         for (AbstractWidget control : controls) controlsWidth += control.getWidth() + GAP;
         int labelWidth = controlsWidth;
         Label label = new Label(name, description);
-        block.paint(0, OPTION_HEIGHT, (graphics, x, top, w, alpha, mouseX, mouseY) -> {
+        block.paint(0, (graphics, x, top, w, alpha, mouseX, mouseY) -> {
             label.render(graphics, x, top, w - labelWidth - LABEL_GAP, true, alpha, mouseX, mouseY);
             if (divider) divider(graphics, x, w, top + OPTION_HEIGHT - 3, alpha);
         });
@@ -64,7 +64,7 @@ final class PageKit {
     }
 
     static void section(ScrollPage.Block block, Component title) {
-        block.paint(0, SECTION_HEIGHT, (graphics, x, top, w, alpha, mouseX, mouseY) -> {
+        block.paint(0, (graphics, x, top, w, alpha, mouseX, mouseY) -> {
             Font font = Minecraft.getInstance().font;
             String text = title.getString().toUpperCase(Locale.ROOT);
             int textWidth = font.width(text);
@@ -97,7 +97,7 @@ final class PageKit {
 
     static void tableRow(ScrollPage.Block block, int y, Table table, boolean head, boolean stripe) {
         int width = table.width();
-        block.paint(y, ROW, (graphics, origin, top, w, alpha, mouseX, mouseY) -> {
+        block.paint(y, (graphics, origin, top, w, alpha, mouseX, mouseY) -> {
             int x = origin + table.x();
             if (!head) {
                 graphics.fill(x, top, x + width, top + ROW, ConfigStyle.argb(0x000000, alpha * (stripe ? TABLE_STRIPE : TABLE_ROW)));
@@ -124,7 +124,7 @@ final class PageKit {
     }
 
     static int empty(ScrollPage.Block block, int y, Component text) {
-        block.paint(y, ROW, (graphics, x, top, w, alpha, mouseX, mouseY) -> {
+        block.paint(y, (graphics, x, top, w, alpha, mouseX, mouseY) -> {
             Font font = Minecraft.getInstance().font;
             ConfigStyle.text(graphics, font, text.getString(), x + (w - font.width(text)) / 2, top + 8,
                     ConfigStyle.TEXT, alpha * ConfigStyle.QUIET);

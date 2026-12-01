@@ -124,18 +124,16 @@ final class OverlayPreview {
             RenderHelper.blitTexture(graphics, nightmare ? SKULL : MOON, centerX - imageSize / 2, imageTop,
                     imageSize, imageSize, o.imageOpacity * presence);
         }
-        if (time.slide >= 0) {
-            float textAlpha = time.text * presence;
-            float drift = VIRTUAL_TEXT_DRIFT * base * (time.leaving ? -(1f - time.text) : 1f - time.text);
-            drawText(graphics, font, sample(time.slide), centerX + drift, textTop, textWidth, textScale,
-                    o.textOpacity * textAlpha);
-            if (o.showSlideProgress) {
-                int progressTop = o.enableImage
-                        ? imageTop + imageSize + Math.max(0, (gap - progressHeight) / 2)
-                        : imageTop;
-                drawProgress(graphics, centerX, progressTop, progressHeight, o.enableImage ? imageScale : base,
-                        time.progress, textAlpha, presence);
-            }
+        float textAlpha = time.text * presence;
+        float drift = VIRTUAL_TEXT_DRIFT * base * (time.leaving ? -(1f - time.text) : 1f - time.text);
+        drawText(graphics, font, sample(time.slide), centerX + drift, textTop, textWidth, textScale,
+                o.textOpacity * textAlpha);
+        if (o.showSlideProgress) {
+            int progressTop = o.enableImage
+                    ? imageTop + imageSize + Math.max(0, (gap - progressHeight) / 2)
+                    : imageTop;
+            drawProgress(graphics, centerX, progressTop, progressHeight, o.enableImage ? imageScale : base,
+                    time.progress, textAlpha, presence);
         }
         graphics.pose().popPose();
         graphics.flush();
@@ -213,12 +211,12 @@ final class OverlayPreview {
                 }
             }
         }
-        float overlay = Reveal.easeInOut((now - origin) / (float) Math.max(1, o.overlayFadeInMs));
+        float overlay = RenderUtils.easeInOut((now - origin) / (float) Math.max(1, o.overlayFadeInMs));
         float local = (now - phaseStart) / (float) phaseLength;
         return switch (phase) {
-            case IN -> new Timeline(overlay, slide, Reveal.easeInOut(local), 0, false);
+            case IN -> new Timeline(overlay, slide, RenderUtils.easeInOut(local), 0, false);
             case HOLD -> new Timeline(overlay, slide, 1, local, false);
-            case OUT -> new Timeline(overlay, slide, 1 - Reveal.easeInOut(local), 1, true);
+            case OUT -> new Timeline(overlay, slide, 1 - RenderUtils.easeInOut(local), 1, true);
         };
     }
 

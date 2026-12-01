@@ -45,8 +45,6 @@ public final class ComfortTooltip {
     private static final int TITLE_PIPS_GAP = 6;
     private static final int PIP_SIZE = 7;
     private static final int PIP_GAP = 2;
-    private static final int PIP_TOP = 0;
-    private static final int MIN_FONT_ALPHA = 4;
     private static final float MIN_VISIBLE = 0.1f;
     private static final float FRONT_Z = 1.0f;
     private static final float SHADOW_Z = 0.5f;
@@ -154,12 +152,12 @@ public final class ComfortTooltip {
         float step = (now - last) / FADE_MS;
         last = now;
         alpha = visible ? Math.min(1.0f, alpha + step) : Math.max(0.0f, alpha - step);
-        float shownAlpha = alpha * alpha * (3.0f - 2.0f * alpha);
+        float shownAlpha = RenderUtils.smoothstep(alpha);
         if (failed || shownAlpha < MIN_VISIBLE || shown == null || minecraft.options.hideGui) return;
 
         Font font = minecraft.font;
-        double guiScale = minecraft.getWindow().getGuiScale();
-        float titleScale = (float) ((guiScale + 1) / guiScale);
+        float guiScale = RenderUtils.guiScale();
+        float titleScale = (guiScale + 1) / guiScale;
         int pipsWidth = WellRestedEffect.MAX_LEVEL * (PIP_SIZE + PIP_GAP) - PIP_GAP;
         float titleWidth = (font.width(shown.title()) + TITLE_PIPS_GAP + pipsWidth) * titleScale;
         float titleHeight = font.lineHeight * titleScale;
@@ -176,7 +174,7 @@ public final class ComfortTooltip {
         int y = place.y();
 
         ThemeColors.TextStyle style = ThemeColors.current().tooltip();
-        int dim = mix(style.color(), background());
+        int dim = RenderUtils.mix(style.color(), background(), MISSING_MIX);
         int left = x + INSET;
         graphics.pose().pushPose();
         graphics.pose().translate(0, 0, 400);
@@ -192,7 +190,7 @@ public final class ComfortTooltip {
         int pipX = font.width(shown.title()) + TITLE_PIPS_GAP;
         for (int i = 0; i < WellRestedEffect.MAX_LEVEL; i++) {
             RenderHelper.blitTexture(graphics, SummaryConstants.getComfortTexture(i < shown.level()),
-                    pipX + i * (PIP_SIZE + PIP_GAP), PIP_TOP, PIP_SIZE, PIP_SIZE, shownAlpha);
+                    pipX + i * (PIP_SIZE + PIP_GAP), 0, PIP_SIZE, PIP_SIZE, shownAlpha);
         }
         graphics.pose().popPose();
         top += titleHeight;
@@ -227,7 +225,7 @@ public final class ComfortTooltip {
     private static void text(GuiGraphics graphics, Font font, String text, int y, int rgb, boolean shadow,
                              float alpha) {
         int a = RenderUtils.alphaByte(alpha);
-        if (a < MIN_FONT_ALPHA) return;
+        if (a < RenderUtils.MIN_FONT_ALPHA) return;
         graphics.pose().pushPose();
         graphics.pose().translate(0, 0, FRONT_Z);
         graphics.drawString(font, text, 0, y, a << 24 | rgb, false);
@@ -250,18 +248,6 @@ public final class ComfortTooltip {
         } catch (IOException exception) {
             return FALLBACK_BACKGROUND;
         }
-    }
-
-    private static int mix(int from, int to) {
-        int r = channel(from >> 16, to >> 16);
-        int g = channel(from >> 8, to >> 8);
-        int b = channel(from, to);
-        return r << 16 | g << 8 | b;
-    }
-
-    private static int channel(int from, int to) {
-        int a = from & 0xFF;
-        return Math.round(a + ((to & 0xFF) - a) * MISSING_MIX);
     }
 
     private static int shadowOf(int rgb) {
