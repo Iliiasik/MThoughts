@@ -24,10 +24,28 @@ public final class SlideHistory {
     public Slide pick(SlideCategory category, List<Slide> preferred, List<Slide> fallback) {
         List<Slide> candidates = fresh(category, preferred);
         if (candidates.isEmpty()) candidates = fresh(category, fallback);
-        if (candidates.isEmpty()) candidates = preferred.isEmpty() ? fallback : preferred;
+        if (candidates.isEmpty()) candidates = notLast(category, preferred.isEmpty() ? fallback : preferred);
         Slide slide = WeightedPick.pick(candidates, Slide::rarity);
-        if (slide != null) remember(category, slide.text(), memory(category, preferred.size() + fallback.size()));
+        if (slide != null) remember(category, slide.text(), memory(category, distinct(preferred, fallback)));
         return slide;
+    }
+
+    private static int distinct(List<Slide> preferred, List<Slide> fallback) {
+        Set<String> texts = new HashSet<>();
+        for (Slide slide : preferred) texts.add(slide.text());
+        for (Slide slide : fallback) texts.add(slide.text());
+        return texts.size();
+    }
+
+    private List<Slide> notLast(SlideCategory category, List<Slide> pool) {
+        Deque<String> queue = order.get(category);
+        String last = queue == null ? null : queue.peekLast();
+        if (last == null) return pool;
+        List<Slide> others = new ArrayList<>(pool.size());
+        for (Slide slide : pool) {
+            if (!slide.text().equals(last)) others.add(slide);
+        }
+        return others.isEmpty() ? pool : others;
     }
 
     private List<Slide> fresh(SlideCategory category, List<Slide> pool) {

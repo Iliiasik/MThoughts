@@ -90,7 +90,7 @@ final class SlidesEditor {
         delete.active = editable && selected >= 0;
         PageKit.option(page.block(row), width, text("slide"), text("slide.description"), false, slides, delete);
 
-        if (!editable) return;
+        if (!editable && selected < 0) return;
         PageKit.section(page.block(PageKit.SECTION_HEIGHT), text("slide.text"));
         int index = selected;
         float rarity = index >= 0 ? entries.get(index).rarity() : draftRarity;
@@ -105,6 +105,7 @@ final class SlidesEditor {
                 }, () -> {
                     if (index >= 0) host.changed();
                 });
+        weight.active = editable;
         PageKit.option(page.block(row), width, text("slide.weight"), text("slide.weight.description"), false, weight);
         ScrollPage.Block editor = page.block(TEXT_HEIGHT + ConfigStyle.FIELD_HEIGHT + BLOCK_GAP * 2);
         StyledTextArea textArea = new StyledTextArea(width, TEXT_HEIGHT, text("slide.placeholder"), text("text"));
@@ -112,6 +113,7 @@ final class SlidesEditor {
         int limit = Math.max(SLIDE_LIMIT, current == null ? 0 : current.length());
         textArea.setCharacterLimit(limit);
         textArea.setValue(current == null ? "" : current);
+        textArea.setEditable(editable);
         StyledButton add = new StyledButton(0, 0, BUTTON_WIDTH, ConfigStyle.FIELD_HEIGHT, text("add"), b -> {
             entries.add(new UserSlide(draft.strip(), draftRarity));
             draft = "";

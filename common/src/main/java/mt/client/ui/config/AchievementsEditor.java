@@ -26,7 +26,8 @@ final class AchievementsEditor {
     private static final int STAT_WIDTH = 120;
     private static final int MODE_PADDING = 12;
     private static final int VALUE_WIDTH = 64;
-    private static final int MAX_TEXT = 256;
+    private static final int MAX_NAME = 48;
+    private static final int MAX_TOOLTIP = 160;
 
     private String language = LocalizedText.ALL;
     private int selected = -1;
@@ -245,7 +246,7 @@ final class AchievementsEditor {
                                     Consumer<LocalizedText> setter, ConfigView.Host host) {
         LocalizedText[] value = {current == null ? LocalizedText.of(Map.of()) : current};
         StyledEditBox box = new StyledEditBox(FIELD_WIDTH, text(key));
-        box.setMaxLength(MAX_TEXT);
+        box.setMaxLength("name".equals(key) ? MAX_NAME : MAX_TOOLTIP);
         box.setValue(value[0].values().getOrDefault(language, ""));
         String fallback = value[0].get(language);
         if (!fallback.isEmpty()) box.setHint(Component.literal(fallback));

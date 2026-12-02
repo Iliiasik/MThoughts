@@ -106,6 +106,10 @@ public final class SummaryLayout {
         return columnsY() + panelHeight() + s(GAP);
     }
 
+    public int achievementsX(int count) {
+        return panelX() + panelWidth() - achievementRowWidth(count);
+    }
+
     public int achievementSize() {
         return s(SummaryConstants.ACHIEVEMENT_TEXTURE_SIZE);
     }

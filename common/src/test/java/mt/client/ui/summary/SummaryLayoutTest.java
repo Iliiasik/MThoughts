@@ -150,15 +150,13 @@ class SummaryLayoutTest {
     }
 
     @Test
-    void achievementRowIsCenteredForEveryCount() {
+    void achievementRowEndsAtTheRightEdgeOfThePanel() {
         SummaryLayout layout = at(1920, 1080);
         for (int count = 1; count <= SummaryLayout.ACHIEVEMENT_COUNT; count++) {
             int row = layout.achievementRowWidth(count);
-            int left = (layout.panelWidth() - row) / 2;
-            int right = layout.panelWidth() - row - left;
-            assertTrue(Math.abs(left - right) <= 1,
-                    "row of " + count + " is off center inside the panel");
-            assertTrue(row <= layout.panelWidth(), "row of " + count + " is wider than the panel");
+            assertEquals(layout.panelX() + layout.panelWidth(), layout.achievementsX(count) + row,
+                    "row of " + count + " does not end at the panel edge");
+            assertTrue(layout.achievementsX(count) >= layout.panelX(), "row of " + count + " starts before the panel");
         }
         assertEquals(0, layout.achievementRowWidth(0), "an empty row must take no width");
     }

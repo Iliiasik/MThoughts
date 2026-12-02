@@ -4,6 +4,8 @@ import mt.client.ui.engine.RenderHelper;
 import mt.client.ui.engine.RenderUtils;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.FormattedText;
+import net.minecraft.network.chat.Style;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -15,6 +17,7 @@ public final class TooltipRenderer {
     private static final int INNER_PAD = 2;
     private static final int CURSOR_OFFSET = 4;
     private static final float DESCRIPTION_ALPHA = 0.8f;
+    private static final int MAX_LINE_WIDTH = 160;
 
     private TooltipRenderer() {}
 
@@ -41,12 +44,17 @@ public final class TooltipRenderer {
         int step = LINE_STEP * pixelScale;
 
         int maxText = Math.max(1, Math.round((screenWidth - 16 * pixelScale - inset * 2) / (float) pixelScale));
+        int lineWidth = Math.min(MAX_LINE_WIDTH, maxText);
         List<String> fitted = new ArrayList<>(lines.size());
+        int titleLines = 0;
         int textWidth = 0;
-        for (String line : lines) {
-            String clipped = RenderUtils.truncateWithEllipsis(font, line, maxText);
-            fitted.add(clipped);
-            textWidth = Math.max(textWidth, RenderUtils.scaledWidth(font, clipped, pixelScale));
+        for (int i = 0; i < lines.size(); i++) {
+            List<String> wrapped = wrap(font, lines.get(i), lineWidth);
+            if (i == 0) titleLines = wrapped.size();
+            for (String part : wrapped) {
+                fitted.add(part);
+                textWidth = Math.max(textWidth, RenderUtils.scaledWidth(font, part, pixelScale));
+            }
         }
 
         int width = textWidth + inset * 2;
@@ -72,9 +80,16 @@ public final class TooltipRenderer {
         int description = titled ? style.argb(fadeAlpha * DESCRIPTION_ALPHA) : color;
         for (int i = 0; i < fitted.size(); i++) {
             RenderUtils.renderScaledText(context, font, fitted.get(i),
-                    x + inset, y + inset + i * step, i == 0 ? color : description, pixelScale, style.shadow());
+                    x + inset, y + inset + i * step, i < titleLines ? color : description, pixelScale, style.shadow());
         }
 
         context.pose().popPose();
+    }
+
+    private static List<String> wrap(Font font, String line, int width) {
+        List<String> parts = new ArrayList<>();
+        for (FormattedText part : font.getSplitter().splitLines(line, width, Style.EMPTY)) parts.add(part.getString());
+        if (parts.isEmpty()) parts.add("");
+        return parts;
     }
 }

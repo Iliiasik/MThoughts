@@ -1,5 +1,6 @@
 package mt.client.ui.config;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import mt.mixin.MultiLineEditBoxAccessor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -13,11 +14,16 @@ import net.minecraft.util.FormattedCharSequence;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
+import java.util.Set;
 
 class StyledTextArea extends MultiLineEditBox {
     private static final float VISIBLE_ALPHA = 0.6f;
+    private static final Set<Integer> READ_ONLY_KEYS = Set.of(InputConstants.KEY_LEFT, InputConstants.KEY_RIGHT,
+            InputConstants.KEY_UP, InputConstants.KEY_DOWN, InputConstants.KEY_HOME, InputConstants.KEY_END,
+            InputConstants.KEY_PAGEUP, InputConstants.KEY_PAGEDOWN);
 
     private final List<FormattedCharSequence> placeholder;
+    private boolean editable = true;
 
     StyledTextArea(int width, int height, Component placeholder, Component name) {
         super(Minecraft.getInstance().font, 0, 0, width, height, Component.empty(), name);
@@ -26,6 +32,23 @@ class StyledTextArea extends MultiLineEditBox {
 
     private boolean hasText() {
         return !getValue().isEmpty() || isFocused();
+    }
+
+    void setEditable(boolean editable) {
+        this.editable = editable;
+    }
+
+    @Override
+    public boolean charTyped(char codePoint, int modifiers) {
+        return editable && super.charTyped(codePoint, modifiers);
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (editable || Screen.isCopy(keyCode) || Screen.isSelectAll(keyCode) || READ_ONLY_KEYS.contains(keyCode)) {
+            return super.keyPressed(keyCode, scanCode, modifiers);
+        }
+        return false;
     }
 
     @Override
@@ -81,7 +104,7 @@ class StyledTextArea extends MultiLineEditBox {
 
     @Override
     protected void renderBackground(@NotNull GuiGraphics graphics) {
-        ConfigStyle.panel(graphics, isFocused() ? ConfigStyle.FIELD_HOVER : ConfigStyle.FIELD,
-                getX(), getY(), getWidth(), getHeight(), alpha);
+        ConfigStyle.panel(graphics, isFocused() && editable ? ConfigStyle.FIELD_HOVER : ConfigStyle.FIELD,
+                getX(), getY(), getWidth(), getHeight(), ConfigStyle.textAlpha(editable, alpha));
     }
 }

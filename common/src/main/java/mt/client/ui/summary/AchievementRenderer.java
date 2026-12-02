@@ -2,7 +2,6 @@ package mt.client.ui.summary;
 
 import mt.cache.ClientAchievementCache;
 import mt.client.ui.engine.RenderHelper;
-import mt.client.ui.engine.RenderUtils;
 import mt.server.AchievementDefinition;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -22,8 +21,7 @@ public final class AchievementRenderer {
 
         int size = layout.achievementSize();
         int step = size + layout.s(SummaryLayout.ACHIEVEMENT_GAP);
-        int startX = RenderUtils.centeredX(layout.panelX(), layout.panelWidth(),
-                layout.achievementRowWidth(count));
+        int startX = layout.achievementsX(count);
         int y = layout.achievementsY();
 
         for (int i = 0; i < count; i++) {
