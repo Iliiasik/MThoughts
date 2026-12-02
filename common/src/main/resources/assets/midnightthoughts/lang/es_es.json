@@ -236,7 +236,7 @@
   "option.midnightthoughts.enable_overlay.tooltip": "Desactiva toda la superposición de sueño y deja la pantalla original.",
   "option.midnightthoughts.enable_image.tooltip": "Muestra la fase lunar actual sobre el texto, o la calavera en una pesadilla.",
   "option.midnightthoughts.enable_daily_summary.tooltip": "Abre la pantalla de estadísticas al pasar la noche.",
-  "option.midnightthoughts.enable_star_dust.tooltip": "Pequeñas motas de luz a la deriva tras el texto. Evitan la luna y el texto.",
+  "option.midnightthoughts.enable_star_dust.tooltip": "Pequeñas motas de luz a la deriva tras el texto. Evitan la luna y el texto. En las pesadillas también controla el brillo rojo pulsante en los bordes de la pantalla.",
   "option.midnightthoughts.enable_space_objects.tooltip": "Planetas y estrellas lejanos tras el texto. Los grandes son más raros y se desvanecen más despacio.",
   "option.midnightthoughts.show_slide_progress.tooltip": "Una barra fina sobre el texto indica cuánto dura la diapositiva actual.",
   "option.midnightthoughts.user_content_replaces.tooltip": "Activado, solo se muestran tus diapositivas. Desactivado, se mezclan con las incluidas.",

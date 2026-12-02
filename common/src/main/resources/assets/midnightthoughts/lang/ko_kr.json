@@ -236,7 +236,7 @@
   "option.midnightthoughts.enable_overlay.tooltip": "수면 오버레이를 완전히 끄고 바닐라 화면을 사용합니다.",
   "option.midnightthoughts.enable_image.tooltip": "글 위에 현재 달의 위상을 표시하며, 악몽일 때는 해골을 보여줍니다.",
   "option.midnightthoughts.enable_daily_summary.tooltip": "밤을 건너뛴 뒤 통계 화면을 엽니다.",
-  "option.midnightthoughts.enable_star_dust.tooltip": "글 뒤를 떠다니는 작은 빛 알갱이. 달과 글자는 피해서 배치됩니다.",
+  "option.midnightthoughts.enable_star_dust.tooltip": "글 뒤를 떠다니는 작은 빛 알갱이. 달과 글자는 피해서 배치됩니다. 악몽 중에는 화면 가장자리에서 맥동하는 붉은 빛도 이 설정으로 켜고 끕니다.",
   "option.midnightthoughts.enable_space_objects.tooltip": "글 뒤에 그려지는 먼 행성과 별. 클수록 드물게 나타나고 더 천천히 사라집니다.",
   "option.midnightthoughts.show_slide_progress.tooltip": "글 위의 얇은 막대가 현재 슬라이드가 얼마나 남았는지 보여줍니다.",
   "option.midnightthoughts.user_content_replaces.tooltip": "켜면 직접 만든 슬라이드만 보이고, 끄면 기본 슬라이드와 섞여 나옵니다.",

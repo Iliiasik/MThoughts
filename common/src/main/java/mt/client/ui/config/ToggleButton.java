@@ -1,6 +1,5 @@
 package mt.client.ui.config;
 
-import mt.client.ui.engine.RenderUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -14,14 +13,13 @@ import org.jetbrains.annotations.NotNull;
 import java.util.function.Consumer;
 
 class ToggleButton extends AbstractButton {
-    private static final long SLIDE_MS = 180;
+    private static final float SLIDE_MS = 180.0f;
 
     private final Component name;
     private final Consumer<Boolean> setter;
     private final Runnable changed;
     private boolean value;
-    private long changedAt;
-    private float from;
+    private final Reveal slide;
     private final ConfigStyle.Fit leftFit = new ConfigStyle.Fit();
     private final ConfigStyle.Fit rightFit = new ConfigStyle.Fit();
 
@@ -31,7 +29,7 @@ class ToggleButton extends AbstractButton {
         this.value = value;
         this.setter = setter;
         this.changed = changed;
-        this.from = value ? 1.0f : 0.0f;
+        this.slide = new Reveal(() -> this.value, SLIDE_MS);
     }
 
     private static Component label(boolean value) {
@@ -40,18 +38,10 @@ class ToggleButton extends AbstractButton {
 
     @Override
     public void onPress() {
-        from = position();
-        changedAt = System.currentTimeMillis();
         value = !value;
         setter.accept(value);
         setMessage(label(value));
         changed.run();
-    }
-
-    private float position() {
-        float target = value ? 1.0f : 0.0f;
-        float t = Math.min(1.0f, (System.currentTimeMillis() - changedAt) / (float) SLIDE_MS);
-        return from + (target - from) * RenderUtils.easeInOut(t);
     }
 
     @Override
@@ -59,7 +49,7 @@ class ToggleButton extends AbstractButton {
         Font font = Minecraft.getInstance().font;
         int half = getWidth() / 2;
         float panelAlpha = ConfigStyle.textAlpha(active, alpha);
-        int knob = getX() + Math.round(position() * (getWidth() - half));
+        int knob = getX() + Math.round((float) slide.getAsDouble() * (getWidth() - half));
         if (panelAlpha < 1.0f) {
             graphics.enableScissor(getX(), getY(), knob, getY() + getHeight());
             ConfigStyle.panel(graphics, ConfigStyle.FIELD, getX(), getY(), getWidth(), getHeight(), panelAlpha);

@@ -236,7 +236,7 @@
   "option.midnightthoughts.enable_overlay.tooltip": "睡眠オーバーレイを完全に無効化し、バニラの画面に戻します。",
   "option.midnightthoughts.enable_image.tooltip": "文章の上に現在の月相を表示します。悪夢のときは頭蓋骨になります。",
   "option.midnightthoughts.enable_daily_summary.tooltip": "夜を飛ばした後に統計画面を開きます。",
-  "option.midnightthoughts.enable_star_dust.tooltip": "文章の背後を漂う小さな光の粒。月と文章は避けて配置されます。",
+  "option.midnightthoughts.enable_star_dust.tooltip": "文章の背後を漂う小さな光の粒。月と文章は避けて配置されます。悪夢の間は、画面の端で脈打つ赤い光もこの設定で切り替わります。",
   "option.midnightthoughts.enable_space_objects.tooltip": "文章の背後に描かれる遠い惑星や恒星。大きいものほど希少で、ゆっくり消えます。",
   "option.midnightthoughts.show_slide_progress.tooltip": "文章の上の細いバーが、今のスライドの残り時間を示します。",
   "option.midnightthoughts.user_content_replaces.tooltip": "有効にすると自作スライドだけが表示され、無効では標準のものと混ざります。",

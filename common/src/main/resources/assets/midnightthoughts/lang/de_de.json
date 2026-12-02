@@ -236,7 +236,7 @@
   "option.midnightthoughts.enable_overlay.tooltip": "Schaltet das Schlaf-Overlay ganz ab und behält den Vanilla-Bildschirm.",
   "option.midnightthoughts.enable_image.tooltip": "Zeigt die aktuelle Mondphase über dem Text, im Albtraum den Totenkopf.",
   "option.midnightthoughts.enable_daily_summary.tooltip": "Öffnet die Statistikanzeige, nachdem die Nacht übersprungen wurde.",
-  "option.midnightthoughts.enable_star_dust.tooltip": "Kleine treibende Lichtpunkte hinter dem Text. Sie meiden Mond und Text.",
+  "option.midnightthoughts.enable_star_dust.tooltip": "Kleine treibende Lichtpunkte hinter dem Text. Sie meiden Mond und Text. In Albträumen steuert sie auch das pulsierende rote Leuchten an den Bildschirmrändern.",
   "option.midnightthoughts.enable_space_objects.tooltip": "Ferne Planeten und Sterne hinter dem Text. Große sind seltener und verblassen langsamer.",
   "option.midnightthoughts.show_slide_progress.tooltip": "Ein dünner Balken über dem Text zeigt, wie lange die Folie noch bleibt.",
   "option.midnightthoughts.user_content_replaces.tooltip": "An werden nur eigene Folien gezeigt. Aus werden sie mit den mitgelieferten gemischt.",

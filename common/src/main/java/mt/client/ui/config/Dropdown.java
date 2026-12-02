@@ -31,8 +31,9 @@ class Dropdown<T> extends AbstractButton {
     private final Runnable changed;
     private int index;
     private int scroll;
-    private float flip;
-    private long last = System.currentTimeMillis();
+    private final Reveal flip = new Reveal(() -> open == this, FLIP_MS);
+    private String[] rowCache;
+    private int rowRoom;
     private final ConfigStyle.Fit fit = new ConfigStyle.Fit();
 
     Dropdown(int width, int height, Component name, List<T> values, T current,
@@ -62,6 +63,7 @@ class Dropdown<T> extends AbstractButton {
             return;
         }
         open = this;
+        rowCache = null;
         scroll = Mth.clamp(index - MAX_ROWS / 2, 0, maxScroll());
     }
 
@@ -76,6 +78,17 @@ class Dropdown<T> extends AbstractButton {
     private int listTop(int screenHeight) {
         int below = getY() + getHeight();
         return below + rows() * ROW <= screenHeight - 4 ? below : getY() - rows() * ROW;
+    }
+
+    private String rowText(Font font, int value, int room) {
+        if (rowCache == null || rowRoom != room) {
+            rowCache = new String[values.size()];
+            rowRoom = room;
+        }
+        if (rowCache[value] == null) {
+            rowCache[value] = RenderUtils.truncateWithEllipsis(font, label.apply(values.get(value)).getString(), room);
+        }
+        return rowCache[value];
     }
 
     boolean outsideList(double mouseX, double mouseY, int screenHeight) {
@@ -99,8 +112,7 @@ class Dropdown<T> extends AbstractButton {
                 graphics.fill(x + 1, rowY + 1, x + w - 1, rowY + ROW - 1,
                         ConfigStyle.argb(ConfigStyle.TEXT, over ? 0.18f : 0.08f));
             }
-            String text = RenderUtils.truncateWithEllipsis(font, label.apply(values.get(value)).getString(), w - PADDING * 2);
-            ConfigStyle.text(graphics, font, text, x + PADDING, rowY + (ROW - font.lineHeight) / 2 + 1,
+            ConfigStyle.text(graphics, font, rowText(font, value, w - PADDING * 2), x + PADDING, rowY + (ROW - font.lineHeight) / 2 + 1,
                     value == index ? ConfigStyle.TEXT_ACCENT : ConfigStyle.TEXT, 1.0f);
         }
         if (maxScroll() > 0) {
@@ -137,10 +149,6 @@ class Dropdown<T> extends AbstractButton {
         float shown = ConfigStyle.textAlpha(active, alpha);
         ConfigStyle.button(graphics, getX(), getY(), getWidth(), getHeight(),
                 open == this || ConfigStyle.highlighted(this), active, alpha);
-        long now = System.currentTimeMillis();
-        float step = (now - last) / FLIP_MS;
-        last = now;
-        flip = open == this ? Math.min(1.0f, flip + step) : Math.max(0.0f, flip - step);
         float arrowWidth = ConfigStyle.pixelWidth(ConfigStyle.DROP_WIDTH, 1.0f);
         float arrowHeight = ConfigStyle.pixelWidth(ConfigStyle.DROP_HEIGHT, 1.0f);
         fit.update(font, getMessage(), getWidth() - PADDING * 3 - Math.round(arrowWidth));
@@ -150,7 +158,7 @@ class Dropdown<T> extends AbstractButton {
         float centerY = getY() + getHeight() / 2.0f;
         graphics.pose().pushPose();
         graphics.pose().translate(0, centerY, 0);
-        float turn = RenderUtils.smoothstep(flip);
+        float turn = (float) flip.getAsDouble();
         graphics.pose().scale(1.0f, Math.abs(1.0f - 2.0f * turn), 1.0f);
         graphics.pose().translate(0, -centerY, 0);
         ConfigStyle.pixelArt(graphics, ConfigStyle.DROP, arrowX, centerY - arrowHeight / 2.0f,

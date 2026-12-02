@@ -236,7 +236,7 @@
   "option.midnightthoughts.enable_overlay.tooltip": "Desativa toda a sobreposição e mantém a tela original.",
   "option.midnightthoughts.enable_image.tooltip": "Mostra a fase atual da lua acima do texto, ou a caveira num pesadelo.",
   "option.midnightthoughts.enable_daily_summary.tooltip": "Abre a tela de estatísticas depois que a noite passa.",
-  "option.midnightthoughts.enable_star_dust.tooltip": "Pequenas faíscas à deriva atrás do texto. Elas evitam a lua e o texto.",
+  "option.midnightthoughts.enable_star_dust.tooltip": "Pequenas faíscas à deriva atrás do texto. Elas evitam a lua e o texto. Nos pesadelos também controla o brilho vermelho pulsante nas bordas da tela.",
   "option.midnightthoughts.enable_space_objects.tooltip": "Planetas e estrelas distantes atrás do texto. Os maiores são mais raros e somem mais devagar.",
   "option.midnightthoughts.show_slide_progress.tooltip": "Uma barra fina sobre o texto mostra quanto o slide atual ainda dura.",
   "option.midnightthoughts.user_content_replaces.tooltip": "Ligado, só aparecem os seus slides. Desligado, eles se misturam aos embutidos.",

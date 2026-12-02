@@ -64,10 +64,10 @@ final class PageKit {
     }
 
     static void section(ScrollPage.Block block, Component title) {
+        Font font = Minecraft.getInstance().font;
+        String text = title.getString().toUpperCase(Locale.ROOT);
+        int textWidth = font.width(text);
         block.paint(0, (graphics, x, top, w, alpha, mouseX, mouseY) -> {
-            Font font = Minecraft.getInstance().font;
-            String text = title.getString().toUpperCase(Locale.ROOT);
-            int textWidth = font.width(text);
             int center = x + w / 2;
             int lineY = top + SECTION_HEIGHT / 2 - SECTION_LINE / 2;
             int line = ConfigStyle.argb(ConfigStyle.TEXT, alpha * SECTION_LINE_ALPHA);
@@ -124,11 +124,11 @@ final class PageKit {
     }
 
     static int empty(ScrollPage.Block block, int y, Component text) {
-        block.paint(y, (graphics, x, top, w, alpha, mouseX, mouseY) -> {
-            Font font = Minecraft.getInstance().font;
-            ConfigStyle.text(graphics, font, text.getString(), x + (w - font.width(text)) / 2, top + 8,
-                    ConfigStyle.TEXT, alpha * ConfigStyle.QUIET);
-        });
+        Font font = Minecraft.getInstance().font;
+        String shown = text.getString();
+        int width = font.width(shown);
+        block.paint(y, (graphics, x, top, w, alpha, mouseX, mouseY) ->
+                ConfigStyle.text(graphics, font, shown, x + (w - width) / 2, top + 8, ConfigStyle.TEXT, alpha * ConfigStyle.QUIET));
         return y + ROW;
     }
 

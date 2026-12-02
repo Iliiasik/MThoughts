@@ -104,9 +104,10 @@ final class WellRestedEditor {
         Font font = Minecraft.getInstance().font;
 
         ScrollPage.Block levels = page.block(LEVELS_HEIGHT);
-        Component levelText = text("well_rested.level");
+        String levelText = text("well_rested.level").getString();
+        int levelWidth = font.width(levelText);
         levels.paint(0, (graphics, x, y, w, alpha, mouseX, mouseY) -> ConfigStyle.text(graphics, font,
-                levelText.getString(), x + (w - font.width(levelText)) / 2, y, ConfigStyle.TEXT, alpha * ConfigStyle.QUIET));
+                levelText, x + (w - levelWidth) / 2, y, ConfigStyle.TEXT, alpha * ConfigStyle.QUIET));
         int levelsWidth = LEVELS.size() * LEVEL_WIDTH + (LEVELS.size() - 1) * PageKit.GAP;
         for (int i = 0; i < LEVELS.size(); i++) {
             int number = LEVELS.get(i);

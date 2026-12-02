@@ -126,6 +126,7 @@ public class MidnightThoughtsConfigScreen extends Screen {
     private final List<AbstractWidget> dialog = new ArrayList<>();
     private Dialog openDialog;
     private List<FormattedCharSequence> dialogLines = List.of();
+    private String dialogTitle = "";
     private Suggestions suggestions;
     private final ConfigStyle.Fit errorFit = new ConfigStyle.Fit();
 
@@ -353,7 +354,7 @@ public class MidnightThoughtsConfigScreen extends Screen {
         current = build(tab);
         clearFocus();
         attach();
-        transitionStart = System.currentTimeMillis();
+        transitionStart = Util.getMillis();
     }
 
     private ConfigView build(ConfigTab tab) {
@@ -404,8 +405,8 @@ public class MidnightThoughtsConfigScreen extends Screen {
         List<Integer> baseX = new ArrayList<>();
         List<MenuHeader> headers = new ArrayList<>();
         if (!compact) {
-            headers.add(new MenuHeader(Component.translatable(KEY + ".menu.settings"), left, top, buttonWidth, false, 0));
-            headers.add(new MenuHeader(Component.translatable(KEY + ".menu.more"), left,
+            headers.add(new MenuHeader(header(KEY + ".menu.settings"), left, top, buttonWidth, false, 0));
+            headers.add(new MenuHeader(header(KEY + ".menu.more"), left,
                     top + MENU_HEADER + groupStart * step + MENU_GROUP_GAP, buttonWidth, true, groupStart));
         }
         for (int i = 0; i < tabs.length; i++) {
@@ -450,6 +451,7 @@ public class MidnightThoughtsConfigScreen extends Screen {
 
     private ConfigView buildTab(ConfigTab tab) {
         ConfigView view = new ConfigView(tab);
+        view.title = tab.title().getString();
         view.back = new StyledButton(saveX(tab) - BUTTON_GAP - BUTTON_WIDTH, bottomRow(),
                 BUTTON_WIDTH, BUTTON_HEIGHT, CommonComponents.GUI_BACK, b -> switchTo(tab.parent())).control();
         view.widgets.add(view.back);
@@ -682,6 +684,7 @@ public class MidnightThoughtsConfigScreen extends Screen {
     private void showDialog(Dialog shown) {
         Dropdown.close();
         openDialog = shown;
+        dialogTitle = Component.translatable(shown.key()).getString();
         dialogLines = font.split(Component.translatable(shown.key() + ".message"), DIALOG_WIDTH - DIALOG_PADDING * 2);
         dialog.clear();
         int count = shown.choices().size();
@@ -720,7 +723,7 @@ public class MidnightThoughtsConfigScreen extends Screen {
     }
 
     private boolean transitioning() {
-        return previous != null && System.currentTimeMillis() - transitionStart < outMs + IN_MS;
+        return previous != null && Util.getMillis() - transitionStart < outMs + IN_MS;
     }
 
     @Override
@@ -745,7 +748,7 @@ public class MidnightThoughtsConfigScreen extends Screen {
         ConfigStyle.takeTooltip();
         renderBackground(graphics);
         boolean confirming = !dialog.isEmpty();
-        long elapsed = System.currentTimeMillis() - transitionStart;
+        long elapsed = Util.getMillis() - transitionStart;
         if (previous != null && elapsed >= outMs + IN_MS) previous = null;
         ConfigView leaving = previous;
         boolean moving = leaving != null;
@@ -813,7 +816,7 @@ public class MidnightThoughtsConfigScreen extends Screen {
         } else {
             graphics.fill(0, MARGIN - 3, MARGIN - TITLE_BAR_WIDTH, MARGIN + font.lineHeight * TITLE_SCALE - 1,
                     ConfigStyle.argb(ConfigStyle.TITLE_BAR, alpha));
-            renderLarge(graphics, view.tab.title().getString(), alpha);
+            renderLarge(graphics, view.title, alpha);
         }
         for (ConfigView.Painter painter : view.painters) painter.paint(graphics, mouseX, mouseY, alpha);
         for (Pane list : view.lists) {
@@ -880,7 +883,7 @@ public class MidnightThoughtsConfigScreen extends Screen {
     }
 
     private void renderMenuHeader(GuiGraphics graphics, MenuHeader header, int x, float alpha) {
-        String text = header.text().getString().toUpperCase(Locale.ROOT);
+        String text = header.text();
         int textWidth = font.width(text);
         int textY = header.y() + (MENU_HEADER - font.lineHeight) / 2;
         int lineY = textY + font.lineHeight / 2 - 1;
@@ -1035,8 +1038,7 @@ public class MidnightThoughtsConfigScreen extends Screen {
         int y = dialogTop();
         ConfigStyle.panel(graphics, ConfigStyle.MODAL, x, y, DIALOG_WIDTH, dialogHeight(), 1.0f);
         int textY = y + DIALOG_PADDING;
-        ConfigStyle.text(graphics, font, Component.translatable(openDialog.key()).getString(),
-                x + DIALOG_PADDING, textY, ConfigStyle.TEXT, 1.0f);
+        ConfigStyle.text(graphics, font, dialogTitle, x + DIALOG_PADDING, textY, ConfigStyle.TEXT, 1.0f);
         textY += font.lineHeight * 2;
         for (FormattedCharSequence line : dialogLines) {
             ConfigStyle.text(graphics, font, line, x + DIALOG_PADDING, textY, ConfigStyle.QUIET);
@@ -1143,7 +1145,11 @@ public class MidnightThoughtsConfigScreen extends Screen {
                       List<AbstractWidget> slide, List<Integer> baseX, int buttons, int bottomRight,
                       List<MenuHeader> headers) {}
 
-    record MenuHeader(Component text, int x, int y, int width, boolean right, int order) {}
+    record MenuHeader(String text, int x, int y, int width, boolean right, int order) {}
+
+    private static String header(String key) {
+        return Component.translatable(key).getString().toUpperCase(Locale.ROOT);
+    }
 
     private record Choice(Component label, Runnable action) {}
 

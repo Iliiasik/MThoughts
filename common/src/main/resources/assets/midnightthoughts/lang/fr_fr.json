@@ -236,7 +236,7 @@
   "option.midnightthoughts.enable_overlay.tooltip": "Désactive entièrement la surimpression et garde l'écran d'origine.",
   "option.midnightthoughts.enable_image.tooltip": "Affiche la phase lunaire actuelle au-dessus du texte, ou le crâne en cauchemar.",
   "option.midnightthoughts.enable_daily_summary.tooltip": "Ouvre l'écran de statistiques une fois la nuit passée.",
-  "option.midnightthoughts.enable_star_dust.tooltip": "De petites lueurs dérivantes derrière le texte. Elles évitent la lune et le texte.",
+  "option.midnightthoughts.enable_star_dust.tooltip": "De petites lueurs dérivantes derrière le texte. Elles évitent la lune et le texte. Pendant les cauchemars, elle contrôle aussi la lueur rouge pulsante sur les bords de l'écran.",
   "option.midnightthoughts.enable_space_objects.tooltip": "Des planètes et étoiles lointaines derrière le texte. Les grandes sont plus rares et s'estompent plus lentement.",
   "option.midnightthoughts.show_slide_progress.tooltip": "Une fine barre au-dessus du texte indique la durée restante de la diapositive.",
   "option.midnightthoughts.user_content_replaces.tooltip": "Activé, seules vos diapositives s'affichent. Désactivé, elles se mêlent à celles d'origine.",

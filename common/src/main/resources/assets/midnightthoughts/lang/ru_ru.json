@@ -236,7 +236,7 @@
   "option.midnightthoughts.enable_overlay.tooltip": "Полностью отключает оверлей сна и возвращает ванильный экран.",
   "option.midnightthoughts.enable_image.tooltip": "Показывает текущую фазу луны над текстом, а в кошмаре - череп.",
   "option.midnightthoughts.enable_daily_summary.tooltip": "Открывает экран статистики после того, как ночь пропущена.",
-  "option.midnightthoughts.enable_star_dust.tooltip": "Мелкие дрейфующие искры за текстом. Они не залезают на луну и на текст.",
+  "option.midnightthoughts.enable_star_dust.tooltip": "Мелкие дрейфующие искры за текстом. Они не залезают на луну и на текст. В кошмарах эта опция также включает пульсирующее красное свечение по краям экрана.",
   "option.midnightthoughts.enable_space_objects.tooltip": "Далёкие планеты и звёзды за текстом. Крупные встречаются реже и гаснут медленнее.",
   "option.midnightthoughts.show_slide_progress.tooltip": "Тонкая полоса над текстом показывает, сколько ещё висит текущий слайд.",
   "option.midnightthoughts.user_content_replaces.tooltip": "Включено - показываются только ваши слайды. Выключено - они идут вперемешку со встроенными.",

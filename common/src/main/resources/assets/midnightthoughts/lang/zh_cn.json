@@ -236,7 +236,7 @@
   "option.midnightthoughts.enable_overlay.tooltip": "完全关闭睡眠覆盖层，保留原版界面。",
   "option.midnightthoughts.enable_image.tooltip": "在文字上方显示当前月相，噩梦时显示骷髅。",
   "option.midnightthoughts.enable_daily_summary.tooltip": "跳过夜晚后打开统计界面。",
-  "option.midnightthoughts.enable_star_dust.tooltip": "文字后方漂浮的细小光点，会避开月亮和文字。",
+  "option.midnightthoughts.enable_star_dust.tooltip": "文字后方漂浮的细小光点，会避开月亮和文字。在噩梦中，此选项也控制屏幕边缘跳动的红色光晕。",
   "option.midnightthoughts.enable_space_objects.tooltip": "文字后方的遥远行星与恒星。越大的越稀有，淡出也越慢。",
   "option.midnightthoughts.show_slide_progress.tooltip": "文字上方的细条显示当前幻灯片还会停留多久。",
   "option.midnightthoughts.user_content_replaces.tooltip": "开启后只显示你自己的幻灯片；关闭则与内置内容混合。",

@@ -9,6 +9,7 @@ import java.util.List;
 
 final class ConfigView {
     final ConfigTab tab;
+    String title = "";
     final List<AbstractWidget> widgets = new ArrayList<>();
     final List<Pane> lists = new ArrayList<>();
     final List<Painter> painters = new ArrayList<>();

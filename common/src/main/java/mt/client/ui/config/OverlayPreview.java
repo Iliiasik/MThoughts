@@ -53,6 +53,7 @@ final class OverlayPreview {
     private long phaseLength = 1;
     private Phase phase = Phase.IN;
     private int slide;
+    private final String[] samples = new String[SLIDES];
     private String wrappedText;
     private int wrappedWidth;
     private List<String> wrapped = List.of();
@@ -145,16 +146,19 @@ final class OverlayPreview {
         graphics.fill(x + w - 1, y + 1, x + w, y + h - 1, border);
     }
 
-    private Component sample(int slide) {
-        return Component.translatable(KEY + (nightmare ? "nightmare." : "sample.") + (slide + 1));
+    private String sample(int slide) {
+        if (samples[slide] == null) {
+            samples[slide] = Component.translatable(KEY + (nightmare ? "nightmare." : "sample.") + (slide + 1)).getString();
+        }
+        return samples[slide];
     }
 
-    private void drawText(GuiGraphics graphics, Font font, Component text, float centerX, int top, int width,
+    private void drawText(GuiGraphics graphics, Font font, String text, float centerX, int top, int width,
                           float textScale, float alpha) {
         int a = RenderUtils.alphaByte(alpha);
         if (a < 4) return;
         float scale = Math.max(0.25f, VIRTUAL_TEXT_SCALE * textScale);
-        List<String> lines = wrap(font, text.getString(), Math.max(1, Math.round(width / scale)));
+        List<String> lines = wrap(font, text, Math.max(1, Math.round(width / scale)));
         int lineHeight = font.lineHeight + VIRTUAL_LINE_SPACING;
         graphics.pose().pushPose();
         graphics.pose().translate(centerX, top, 0);

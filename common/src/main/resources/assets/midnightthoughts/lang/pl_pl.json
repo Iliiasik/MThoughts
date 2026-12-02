@@ -236,7 +236,7 @@
   "option.midnightthoughts.enable_overlay.tooltip": "Całkowicie wyłącza nakładkę snu i zostawia oryginalny ekran.",
   "option.midnightthoughts.enable_image.tooltip": "Pokazuje aktualną fazę księżyca nad tekstem, a w koszmarze czaszkę.",
   "option.midnightthoughts.enable_daily_summary.tooltip": "Otwiera ekran statystyk po przespaniu nocy.",
-  "option.midnightthoughts.enable_star_dust.tooltip": "Małe dryfujące iskry za tekstem. Omijają księżyc i tekst.",
+  "option.midnightthoughts.enable_star_dust.tooltip": "Małe dryfujące iskry za tekstem. Omijają księżyc i tekst. W koszmarach steruje też pulsującą czerwoną poświatą na krawędziach ekranu.",
   "option.midnightthoughts.enable_space_objects.tooltip": "Odległe planety i gwiazdy za tekstem. Większe są rzadsze i gasną wolniej.",
   "option.midnightthoughts.show_slide_progress.tooltip": "Cienki pasek nad tekstem pokazuje, jak długo zostaje slajd.",
   "option.midnightthoughts.user_content_replaces.tooltip": "Włączone - widoczne są tylko twoje slajdy. Wyłączone - mieszają się z wbudowanymi.",

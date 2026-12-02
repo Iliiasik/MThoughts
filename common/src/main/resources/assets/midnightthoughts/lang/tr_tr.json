@@ -236,7 +236,7 @@
   "option.midnightthoughts.enable_overlay.tooltip": "Uyku katmanını tamamen kapatır ve orijinal ekranı bırakır.",
   "option.midnightthoughts.enable_image.tooltip": "Metnin üstünde güncel ay evresini, kâbusta ise kafatasını gösterir.",
   "option.midnightthoughts.enable_daily_summary.tooltip": "Gece atlandıktan sonra istatistik ekranını açar.",
-  "option.midnightthoughts.enable_star_dust.tooltip": "Metnin arkasında süzülen küçük ışık benekleri. Ay ve metinden uzak durur.",
+  "option.midnightthoughts.enable_star_dust.tooltip": "Metnin arkasında süzülen küçük ışık benekleri. Ay ve metinden uzak durur. Kâbuslarda ekran kenarlarındaki atan kırmızı parıltıyı da bu ayar açıp kapatır.",
   "option.midnightthoughts.enable_space_objects.tooltip": "Metnin arkasında uzak gezegenler ve yıldızlar. Büyük olanlar daha nadirdir ve daha yavaş söner.",
   "option.midnightthoughts.show_slide_progress.tooltip": "Metnin üstündeki ince çubuk, slaytın ne kadar kalacağını gösterir.",
   "option.midnightthoughts.user_content_replaces.tooltip": "Açıkken yalnızca kendi slaytlarınız görünür. Kapalıyken yerleşik olanlarla karışır.",
