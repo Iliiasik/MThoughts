@@ -88,6 +88,7 @@ public class MidnightThoughtsConfigScreen extends Screen {
     private static final int DIALOG_PADDING = 14;
     private static final float DIALOG_DIM = 0.6f;
     private static final int DIALOG_Z = 400;
+    private static final int PREVIEW_DIM_Z = 10;
     private static final long OUT_MS = 220;
     private static final long MAIN_OUT_MS = 450;
     private static final long IN_MS = 300;
@@ -438,7 +439,7 @@ public class MidnightThoughtsConfigScreen extends Screen {
         }
 
         view.main = new MainLayout(compact, unit, titleScale, titleY, status, statusBeside, statusY,
-                configShown ? titleScale : 0, configX, configY, slide, baseX, buttons, bottomRight, headers);
+                configShown ? titleScale : 0, configX, configY, slide, baseX, new float[slide.size()], buttons, bottomRight, headers);
         view.zones.add(new OverlayRect(0, 0, titleRight, headerBottom));
         view.zones.add(statusBeside ? new OverlayRect(statusLeft, statusY, width, statusBottom)
                 : new OverlayRect(MARGIN, statusY, width - MARGIN, statusBottom));
@@ -498,9 +499,12 @@ public class MidnightThoughtsConfigScreen extends Screen {
         view.painters.add((graphics, mouseX, mouseY, alpha) -> {
             int dim = ConfigStyle.argb(ConfigStyle.SKY_DEEP, alpha * (1.0f - ConfigStyle.DISABLED) * (1.0f - (float) lit.getAsDouble()));
             preview.paint(graphics, overlay, x, top, previewWidth, previewHeight, alpha);
-            graphics.fill(x, top, x + previewWidth, top + previewHeight, dim);
             nightmarePreview.paint(graphics, overlay, x, lower, previewWidth, previewHeight, alpha);
+            graphics.pose().pushPose();
+            graphics.pose().translate(0, 0, PREVIEW_DIM_Z);
+            graphics.fill(x, top, x + previewWidth, top + previewHeight, dim);
             graphics.fill(x, lower, x + previewWidth, lower + previewHeight, dim);
+            graphics.pose().popPose();
         });
     }
 
@@ -827,15 +831,29 @@ public class MidnightThoughtsConfigScreen extends Screen {
         for (AbstractWidget widget : view.widgets) {
             boolean kept = steady && widget == view.back || bothReset && widget == view.reset;
             widget.setAlpha(kept ? 1.0f : alpha);
-            widget.render(graphics, mouseX, mouseY, partialTick);
+            int slot = view.main == null ? -1 : view.main.slide().indexOf(widget);
+            renderNudged(graphics, widget, slot < 0 ? 0.0f : view.main.nudge()[slot], mouseX, mouseY, partialTick);
         }
-        int shift = view.tab == null && !view.main.compact() ? mainShift(view.main, alpha) : 0;
-        saveButton.setX(saveX(view.tab) + shift);
-        doneButton.setX(doneX(view.tab) + shift);
+        float shift = view.tab == null && !view.main.compact() ? mainShift(view.main, alpha) : 0.0f;
+        int whole = (int) Math.floor(shift);
+        saveButton.setX(saveX(view.tab) + whole);
+        doneButton.setX(doneX(view.tab) + whole);
         saveButton.setAlpha(steady ? 1.0f : alpha);
         doneButton.setAlpha(steady ? 1.0f : alpha);
-        saveButton.render(graphics, mouseX, mouseY, partialTick);
-        doneButton.render(graphics, mouseX, mouseY, partialTick);
+        renderNudged(graphics, saveButton, shift - whole, mouseX, mouseY, partialTick);
+        renderNudged(graphics, doneButton, shift - whole, mouseX, mouseY, partialTick);
+    }
+
+    private static void renderNudged(GuiGraphics graphics, AbstractWidget widget, float nudge, int mouseX, int mouseY,
+                                     float partialTick) {
+        if (nudge == 0.0f) {
+            widget.render(graphics, mouseX, mouseY, partialTick);
+            return;
+        }
+        graphics.pose().pushPose();
+        graphics.pose().translate(nudge, 0, 0);
+        widget.render(graphics, mouseX, mouseY, partialTick);
+        graphics.pose().popPose();
     }
 
     private void renderMain(GuiGraphics graphics, MainLayout layout, float alpha) {
@@ -870,15 +888,21 @@ public class MidnightThoughtsConfigScreen extends Screen {
         int count = layout.buttons();
         for (MenuHeader header : layout.headers()) {
             float local = Math.max(0.0f, Math.min(1.0f, motion * (1.0f + MENU_STAGGER * count) - MENU_STAGGER * header.order()));
-            int shift = -Math.round((1.0f - ease(local)) * (header.width() + header.x() + MARGIN));
-            renderMenuHeader(graphics, header, header.x() + shift, alpha);
+            float shift = -(1.0f - ease(local)) * (header.width() + header.x() + MARGIN);
+            graphics.pose().pushPose();
+            graphics.pose().translate(shift, 0, 0);
+            renderMenuHeader(graphics, header, header.x(), alpha);
+            graphics.pose().popPose();
         }
         for (int i = 0; i < slide.size(); i++) {
             AbstractWidget widget = slide.get(i);
             int order = Math.min(i, count);
             float local = Math.max(0.0f, Math.min(1.0f, motion * (1.0f + MENU_STAGGER * count) - MENU_STAGGER * order));
             int away = widget.getWidth() + layout.baseX().get(i) + MARGIN;
-            widget.setX(layout.baseX().get(i) - Math.round((1.0f - ease(local)) * away));
+            float x = layout.baseX().get(i) - (1.0f - ease(local)) * away;
+            int whole = (int) Math.floor(x);
+            widget.setX(whole);
+            layout.nudge()[i] = x - whole;
         }
     }
 
@@ -894,10 +918,10 @@ public class MidnightThoughtsConfigScreen extends Screen {
         ConfigStyle.text(graphics, font, text, textX, textY, ConfigStyle.TEXT, alpha);
     }
 
-    private int mainShift(MainLayout layout, float alpha) {
+    private float mainShift(MainLayout layout, float alpha) {
         int count = layout.buttons();
         float local = Math.max(0.0f, Math.min(1.0f, alpha * (1.0f + MENU_STAGGER * count) - MENU_STAGGER * count));
-        return -Math.round((1.0f - ease(local)) * (layout.bottomRight() + MARGIN));
+        return -(1.0f - ease(local)) * (layout.bottomRight() + MARGIN);
     }
 
     private static float ease(float t) {
@@ -1142,7 +1166,7 @@ public class MidnightThoughtsConfigScreen extends Screen {
 
     record MainLayout(boolean compact, float unit, float titleScale, float titleY,
                       List<FormattedCharSequence> status, boolean statusBeside, int statusY, float configScale, float configX, float configY,
-                      List<AbstractWidget> slide, List<Integer> baseX, int buttons, int bottomRight,
+                      List<AbstractWidget> slide, List<Integer> baseX, float[] nudge, int buttons, int bottomRight,
                       List<MenuHeader> headers) {}
 
     record MenuHeader(String text, int x, int y, int width, boolean right, int order) {}
