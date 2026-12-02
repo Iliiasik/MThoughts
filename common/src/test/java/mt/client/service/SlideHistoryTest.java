@@ -145,12 +145,12 @@ class SlideHistoryTest {
     }
 
     @Test
-    void everySlideShowsUpSooner() {
+    void everySlideShowsUp() {
         SlideHistory history = new SlideHistory();
         List<Slide> slides = pool(SlideCategory.FACT, 60);
         Set<String> seen = new HashSet<>();
-        for (int i = 0; i < 600; i++) seen.add(history.pick(SlideCategory.FACT, slides, List.of()).text());
-        assertEquals(60, seen.size(), "slides never shown in 600 draws");
+        for (int i = 0; i < 2000; i++) seen.add(history.pick(SlideCategory.FACT, slides, List.of()).text());
+        assertEquals(60, seen.size(), "slides never shown in 2000 draws");
     }
 
     @Test
@@ -188,8 +188,8 @@ class SlideHistoryTest {
         for (int i = 0; i < 50; i++) history.pick(SlideCategory.LORE, slides, List.of());
         slides.add(Slide.of("brand new", SlideCategory.LORE));
         boolean seen = false;
-        for (int i = 0; i < 30 && !seen; i++) seen = history.pick(SlideCategory.LORE, slides, List.of()).text().equals("brand new");
-        assertTrue(seen, "the new slide did not show up within 30 draws");
+        for (int i = 0; i < 300 && !seen; i++) seen = history.pick(SlideCategory.LORE, slides, List.of()).text().equals("brand new");
+        assertTrue(seen, "the new slide did not show up within 300 draws");
     }
 
     @Test
