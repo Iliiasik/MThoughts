@@ -181,11 +181,15 @@ final class AchievementsEditor {
         id.setEditable(editable);
         id.setResponder(value -> {
             def.id = value;
+            achievement.refresh();
             host.changed();
         });
         PageKit.option(page.block(row), width, text("id"), text("id.description"), true, id);
         PageKit.option(page.block(row), width, text("name"), text("name.description"), true,
-                localized("name", def.name, editable, value -> def.name = value, host));
+                localized("name", def.name, editable, value -> {
+                    def.name = value;
+                    achievement.refresh();
+                }, host));
         PageKit.option(page.block(row), width, text("tooltip"), text("tooltip.description"), false,
                 localized("tooltip", def.tooltip, editable, value -> def.tooltip = value, host));
 

@@ -91,6 +91,10 @@ class Dropdown<T> extends AbstractButton {
         return rowCache[value];
     }
 
+    void refresh() {
+        setMessage(label.apply(values.get(index)));
+    }
+
     boolean outsideList(double mouseX, double mouseY, int screenHeight) {
         int top = listTop(screenHeight);
         return mouseX < getX() || mouseX >= getX() + getWidth() || mouseY < top || mouseY >= top + rows() * ROW;
