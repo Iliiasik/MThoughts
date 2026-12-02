@@ -21,6 +21,7 @@ import net.minecraft.client.gui.components.MultiLineEditBox;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
@@ -542,11 +543,17 @@ public class MidnightThoughtsConfigScreen extends Screen {
                 new Choice(CommonComponents.GUI_CANCEL, this::closeDialog))));
     }
 
+    private static String editStatus() {
+        IntegratedServer host = Minecraft.getInstance().getSingleplayerServer();
+        if (host == null) return "operator";
+        return host.isPublished() ? "host" : "singleplayer";
+    }
+
     private Component statusText() {
         String status = switch (mode) {
             case LOCAL -> "local";
             case LOADING -> "loading";
-            case EDIT -> Minecraft.getInstance().hasSingleplayerServer() ? "singleplayer" : "operator";
+            case EDIT -> editStatus();
             case READ_ONLY -> "readonly";
         };
         return Component.translatable(KEY + ".status." + status);

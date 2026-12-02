@@ -42,6 +42,7 @@
   "screen.midnightthoughts.config.editor": "Редактор",
   "screen.midnightthoughts.config.status.local": "Локальные настройки, действуют в одиночной игре.",
   "screen.midnightthoughts.config.status.singleplayer": "Одиночная игра: изменения сразу применяются к этому миру.",
+  "screen.midnightthoughts.config.status.host": "Вы хозяин мира: изменения сразу применяются для всех игроков.",
   "screen.midnightthoughts.config.status.loading": "Загрузка настроек сервера...",
   "screen.midnightthoughts.config.status.operator": "Вы оператор: изменения применяются к серверу для всех игроков.",
   "screen.midnightthoughts.config.status.readonly": "Настройки сервера здесь только для чтения. Личные настройки можно менять.",

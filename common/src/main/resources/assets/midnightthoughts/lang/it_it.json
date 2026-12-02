@@ -42,6 +42,7 @@
   "screen.midnightthoughts.config.editor": "Editor",
   "screen.midnightthoughts.config.status.local": "Impostazioni locali, usate in giocatore singolo.",
   "screen.midnightthoughts.config.status.singleplayer": "Giocatore singolo: le modifiche si applicano subito a questo mondo.",
+  "screen.midnightthoughts.config.status.host": "Ospiti questo mondo: le modifiche valgono subito per tutti i giocatori.",
   "screen.midnightthoughts.config.status.loading": "Caricamento delle impostazioni del server...",
   "screen.midnightthoughts.config.status.operator": "Sei un operatore: le modifiche valgono sul server per tutti i giocatori.",
   "screen.midnightthoughts.config.status.readonly": "Qui le impostazioni del server sono in sola lettura. Puoi cambiare quelle personali.",

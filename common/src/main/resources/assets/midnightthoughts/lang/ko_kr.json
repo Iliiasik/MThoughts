@@ -42,6 +42,7 @@
   "screen.midnightthoughts.config.editor": "편집기",
   "screen.midnightthoughts.config.status.local": "로컬 설정이며 싱글플레이에서 사용됩니다.",
   "screen.midnightthoughts.config.status.singleplayer": "싱글플레이: 변경 사항이 이 월드에 바로 적용됩니다.",
+  "screen.midnightthoughts.config.status.host": "이 월드의 호스트입니다. 변경 사항이 모든 플레이어에게 바로 적용됩니다.",
   "screen.midnightthoughts.config.status.loading": "서버 설정을 불러오는 중...",
   "screen.midnightthoughts.config.status.operator": "오퍼레이터입니다. 변경 사항은 서버의 모든 플레이어에게 적용됩니다.",
   "screen.midnightthoughts.config.status.readonly": "여기서 서버 설정은 읽기 전용입니다. 개인 설정은 바꿀 수 있습니다.",

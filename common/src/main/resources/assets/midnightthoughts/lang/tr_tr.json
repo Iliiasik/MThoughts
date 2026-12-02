@@ -42,6 +42,7 @@
   "screen.midnightthoughts.config.editor": "Düzenleyici",
   "screen.midnightthoughts.config.status.local": "Yerel ayarlar, tek oyunculuda kullanılır.",
   "screen.midnightthoughts.config.status.singleplayer": "Tek oyunculu: değişiklikler bu dünyaya hemen uygulanır.",
+  "screen.midnightthoughts.config.status.host": "Bu dünyanın sahibisin: değişiklikler tüm oyuncular için hemen uygulanır.",
   "screen.midnightthoughts.config.status.loading": "Sunucu ayarları yükleniyor...",
   "screen.midnightthoughts.config.status.operator": "Operatörsün: değişiklikler sunucuda tüm oyunculara uygulanır.",
   "screen.midnightthoughts.config.status.readonly": "Burada sunucu ayarları salt okunur. Kişisel ayarlarını değiştirebilirsin.",

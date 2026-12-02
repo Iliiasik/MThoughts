@@ -42,6 +42,7 @@
   "screen.midnightthoughts.config.editor": "エディター",
   "screen.midnightthoughts.config.status.local": "ローカル設定です。シングルプレイで使われます。",
   "screen.midnightthoughts.config.status.singleplayer": "シングルプレイ：変更はすぐにこのワールドへ反映されます。",
+  "screen.midnightthoughts.config.status.host": "このワールドのホストです。変更はすぐに全プレイヤーに適用されます。",
   "screen.midnightthoughts.config.status.loading": "サーバー設定を読み込み中...",
   "screen.midnightthoughts.config.status.operator": "あなたはオペレーターです。変更はサーバーの全プレイヤーに適用されます。",
   "screen.midnightthoughts.config.status.readonly": "ここではサーバー設定は読み取り専用です。個人設定は変更できます。",

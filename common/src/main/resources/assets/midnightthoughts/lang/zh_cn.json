@@ -42,6 +42,7 @@
   "screen.midnightthoughts.config.editor": "编辑器",
   "screen.midnightthoughts.config.status.local": "本地设置，用于单人游戏。",
   "screen.midnightthoughts.config.status.singleplayer": "单人游戏：更改会立即应用到此世界。",
+  "screen.midnightthoughts.config.status.host": "你是此世界的主机：更改会立即对所有玩家生效。",
   "screen.midnightthoughts.config.status.loading": "正在加载服务器设置...",
   "screen.midnightthoughts.config.status.operator": "你是管理员：更改会应用到服务器上的所有玩家。",
   "screen.midnightthoughts.config.status.readonly": "此处的服务器设置为只读，你可以更改个人设置。",
