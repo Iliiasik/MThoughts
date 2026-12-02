@@ -44,20 +44,6 @@ final class WellRestedEditor {
 
     private int level = 1;
 
-    static boolean valid(MidnightThoughtsConfig config) {
-        List<String> attributes = ids(Registries.ATTRIBUTE);
-        List<String> effects = ids(Registries.MOB_EFFECT);
-        for (MidnightThoughtsConfig.WellRestedLevel level : config.getWellRested().levels.values()) {
-            for (MidnightThoughtsConfig.AttributeBonus bonus : level.attributes) {
-                if (!attributes.contains(IdField.normalize(bonus.id))) return false;
-            }
-            for (MidnightThoughtsConfig.EffectBonus bonus : level.effects) {
-                if (!effects.contains(IdField.normalize(bonus.id))) return false;
-            }
-        }
-        return true;
-    }
-
     private static List<String> ids(ResourceKey<?> registry) {
         return IDS.computeIfAbsent(registry, WellRestedEditor::collect);
     }

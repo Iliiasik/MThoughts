@@ -50,22 +50,12 @@ final class AchievementsEditor {
             if (other != def && def.id.equals(other.id)) return "error.duplicate";
         }
         if (def.name == null || def.name.isBlank()) return "error.name";
-        if (!hasCondition(def.conditions)) return "error.conditions";
+        if (def.conditions == null) return null;
         for (int i = 0; i < STATS.length; i++) {
             Integer[] values = read(def.conditions, i);
             if (values[1] != null && values[2] != null && values[1] > values[2]) return "error.range";
         }
         return null;
-    }
-
-    private static boolean hasCondition(AchievementDefinition.Conditions c) {
-        if (c == null) return false;
-        for (int i = 0; i < STATS.length; i++) {
-            for (Integer value : read(c, i)) {
-                if (value != null) return true;
-            }
-        }
-        return false;
     }
 
     private static Integer[] read(AchievementDefinition.Conditions c, int stat) {
@@ -231,7 +221,6 @@ final class AchievementsEditor {
         def.id = id;
         def.name = LocalizedText.of(id);
         def.conditions = new AchievementDefinition.Conditions();
-        def.conditions.deathsEq = 0;
         return def;
     }
 

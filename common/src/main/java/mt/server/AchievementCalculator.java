@@ -48,7 +48,7 @@ public class AchievementCalculator {
     }
 
     private static boolean conditionsHold(AchievementDefinition.Conditions c, DailyPlayerStats.DailyDelta delta) {
-        if (c == null) return false;
+        if (c == null) return true;
         return matches(delta.deaths(), c.deathsEq, c.deathsMin, c.deathsMax)
                 && matches(delta.mobsKilled(), c.mobsKilledEq, c.mobsKilledMin, c.mobsKilledMax)
                 && matches(delta.blocksDestroyed(), c.blocksDestroyedEq, c.blocksDestroyedMin, c.blocksDestroyedMax)

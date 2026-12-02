@@ -571,9 +571,6 @@ public class MidnightThoughtsConfigScreen extends Screen {
         }
         Component achievement = AchievementsEditor.firstProblem(draft.achievements);
         if (achievement != null) return new Problem(ConfigTab.ACHIEVEMENTS, achievement);
-        if (!WellRestedEditor.valid(draft.config)) {
-            return new Problem(ConfigTab.WELL_RESTED, Component.translatable(KEY + ".editor.error.unknown_id"));
-        }
         return null;
     }
 

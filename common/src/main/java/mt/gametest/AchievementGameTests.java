@@ -26,7 +26,7 @@ final class AchievementGameTests {
                 "a weaker night announces nothing and the next better night beats the stored record",
                 "a custom achievement is given exactly when its conditions hold and only once",
                 "/midnightthoughts reload achievements makes new rules count on the next night",
-                "empty conditions match any night, missing conditions never match, ranges include both ends",
+                "empty or missing conditions match any night, ranges include both ends",
                 "several achievements earned in one night are all announced")));
 
         cases.add(new GameTestCase(ID, "records_from_the_second_night", "Personal records are announced from the second night on", 1200, ctx -> {
@@ -119,7 +119,7 @@ final class AchievementGameTests {
             recordNight(ctx, player, bed, "the fourth night", 3500, 0, List.of("distance_record"));
         }));
 
-        cases.add(new GameTestCase(ID, "empty_and_missing_conditions", "Empty conditions match any night, missing conditions never match", 600, ctx -> {
+        cases.add(new GameTestCase(ID, "empty_and_missing_conditions", "Empty or missing conditions match any night", 600, ctx -> {
             CommandGameTests.writeAchievements("{\"achievements\":["
                     + "{\"id\":\"anything\",\"name\":\"Anything\",\"conditions\":{}},"
                     + "{\"id\":\"nothing\",\"name\":\"Nothing\"}]}");
@@ -132,7 +132,7 @@ final class AchievementGameTests {
                     .then(() -> {
                         List<String> got = achievements(ctx, player, player);
                         ctx.check(got.contains("anything"), "empty conditions were not met: " + got);
-                        ctx.check(!got.contains("nothing"), "missing conditions were met: " + got);
+                        ctx.check(got.contains("nothing"), "missing conditions were not met: " + got);
                     });
         }));
 
