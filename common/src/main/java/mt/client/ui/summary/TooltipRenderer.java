@@ -28,14 +28,14 @@ public final class TooltipRenderer {
             if (area.contains(mouseX, mouseY)) {
                 List<String> lines = area.lines().get();
                 if (!lines.isEmpty()) {
-                    draw(context, font, mouseX, mouseY, lines, area.titled(), layout, screenWidth, screenHeight, fadeAlpha);
+                    draw(context, font, mouseX, mouseY, lines, layout, screenWidth, screenHeight, fadeAlpha);
                 }
                 return;
             }
         }
     }
 
-    private static void draw(GuiGraphics context, Font font, int mouseX, int mouseY, List<String> lines, boolean titled,
+    private static void draw(GuiGraphics context, Font font, int mouseX, int mouseY, List<String> lines,
                              SummaryLayout layout, int screenWidth, int screenHeight, float fadeAlpha) {
         if (lines.isEmpty()) return;
 
@@ -77,7 +77,7 @@ public final class TooltipRenderer {
 
         ThemeColors.TextStyle style = ThemeColors.current().tooltip();
         int color = style.argb(fadeAlpha);
-        int description = titled ? style.argb(fadeAlpha * DESCRIPTION_ALPHA) : color;
+        int description = style.argb(fadeAlpha * DESCRIPTION_ALPHA);
         for (int i = 0; i < fitted.size(); i++) {
             RenderUtils.renderScaledText(context, font, fitted.get(i),
                     x + inset, y + inset + i * step, i < titleLines ? color : description, pixelScale, style.shadow());

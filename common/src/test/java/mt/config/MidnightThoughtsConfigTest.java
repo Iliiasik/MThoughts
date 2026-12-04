@@ -295,21 +295,9 @@ class MidnightThoughtsConfigTest {
     }
 
     @Test
-    void summaryStyleDefaultsToTableAndKeepsPicture() throws IOException {
-        writeConfig("{}");
-        assertEquals(MidnightThoughtsConfig.SUMMARY_STYLE_TABLE, MidnightThoughtsConfig.load().getUi().summaryStyle);
-
-        writeConfig("{\"ui\":{\"summaryStyle\":\"picture\"}}");
-        assertEquals(MidnightThoughtsConfig.SUMMARY_STYLE_PICTURE, MidnightThoughtsConfig.load().getUi().summaryStyle);
-    }
-
-    @Test
-    void unknownSummaryStyleIsResetToTable() throws IOException {
-        for (String style : new String[]{"grid", "", "PICTURE", "picture "}) {
-            writeConfig("{\"ui\":{\"summaryStyle\":\"" + style + "\"}}");
-            assertEquals(MidnightThoughtsConfig.SUMMARY_STYLE_TABLE, MidnightThoughtsConfig.load().getUi().summaryStyle,
-                    "style \"" + style + "\"");
-        }
+    void removedSummaryStyleIsIgnored() throws IOException {
+        writeConfig("{\"ui\":{\"summaryStyle\":\"picture\",\"summaryScale\":2}}");
+        assertEquals(2, MidnightThoughtsConfig.load().getUi().summaryScale);
     }
 
     @Test

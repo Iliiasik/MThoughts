@@ -3,8 +3,12 @@ package mt.common;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import mt.client.ui.summary.SummaryConstants;
+import mt.client.ui.summary.SummaryLayout;
 import org.junit.jupiter.api.Test;
 
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -28,9 +32,13 @@ class ResourceIntegrityTest {
     private static final List<String> THEMES = List.of("classic", "magic", "tech", "vanilla");
 
     private static final List<String> THEMED_TEXTURES = List.of(
-            "frame", "info", "info_mvp", "badge", "days", "stats_panel",
+            "frame", "info", "stats_table", "clock",
             "achievement_badge", "tooltip", "button_left", "button_right", "sleeping_hud",
             "comfort_achieved", "comfort_locked");
+
+    private static final List<String> BOOK_TEXTURES = List.of("underline");
+
+    private static final List<String> PLANCHET_TEXTURES = List.of("badge", "days");
 
     private static final List<String> SHARED_TEXTURES = List.of(
             "overlay/nightmares/skull", "hud/scale", "hud/fill", "hud/well_rested",
@@ -95,12 +103,38 @@ class ResourceIntegrityTest {
     @Test
     void everyThemeShipsEveryTexture() {
         for (String theme : THEMES) {
-            for (String name : THEMED_TEXTURES) {
+            boolean book = SummaryLayout.View.of(theme) == SummaryLayout.View.BOOK;
+            List<String> names = new ArrayList<>(THEMED_TEXTURES);
+            names.addAll(book ? BOOK_TEXTURES : PLANCHET_TEXTURES);
+            for (String name : names) {
                 Path file = assets().resolve("textures/gui/" + theme + "/" + name + ".png");
                 assertTrue(Files.isRegularFile(file), "missing texture " + file);
                 assertTrue(file.toFile().length() > 0, "empty texture " + file);
             }
+            for (String name : book ? PLANCHET_TEXTURES : BOOK_TEXTURES) {
+                Path file = assets().resolve("textures/gui/" + theme + "/" + name + ".png");
+                assertFalse(Files.exists(file), "texture the " + theme + " view never draws: " + file);
+            }
         }
+    }
+
+    @Test
+    void summaryTexturesMatchTheirView() throws IOException {
+        for (String theme : THEMES) {
+            boolean book = SummaryLayout.View.of(theme) == SummaryLayout.View.BOOK;
+            assertSize(theme, "clock", book ? SummaryConstants.BOOK_CLOCK_TEXTURE_WIDTH
+                    : SummaryConstants.PLANCHET_CLOCK_TEXTURE_WIDTH, SummaryConstants.CLOCK_TEXTURE_HEIGHT);
+            if (book) {
+                assertSize(theme, "underline", SummaryConstants.UNDERLINE_TEXTURE_WIDTH,
+                        SummaryConstants.UNDERLINE_TEXTURE_HEIGHT);
+            }
+        }
+    }
+
+    private static void assertSize(String theme, String name, int width, int height) throws IOException {
+        Path file = assets().resolve("textures/gui/" + theme + "/" + name + ".png");
+        BufferedImage image = ImageIO.read(file.toFile());
+        assertEquals(width + "x" + height, image.getWidth() + "x" + image.getHeight(), "size of " + file);
     }
 
     @Test

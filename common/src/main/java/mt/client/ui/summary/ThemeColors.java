@@ -8,11 +8,6 @@ import mt.network.packet.SyncConfigPacket;
 
 public class ThemeColors {
 
-    public static boolean pictureStyle() {
-        return MidnightThoughtsConfig.SUMMARY_STYLE_PICTURE.equals(
-                MidnightThoughtsConfig.getInstance().getUi().summaryStyle);
-    }
-
     public static String currentTheme() {
         SyncConfigPacket cached = ServerConfigCache.get();
         if (cached != null && MidnightThoughtsConfigValidation.isValidTheme(cached.theme())) {

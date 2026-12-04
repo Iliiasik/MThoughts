@@ -23,7 +23,6 @@ final class ConfigOptions {
     private static final String BLOCKS_KEY = OPTION_PREFIX + "blocks";
     private static final String SCALE_KEY = OPTION_PREFIX + "scale";
     private static final String SUMMARY_SCALE_AUTO_KEY = OPTION_PREFIX + "summary_scale.auto";
-    private static final String SUMMARY_STYLE_PREFIX = OPTION_PREFIX + "summary_style.";
     private static final String THEME_PREFIX = "midnightthoughts.theme.";
     private static final String HUD_POSITION_PREFIX = OPTION_PREFIX + "hud_position.";
 
@@ -102,8 +101,6 @@ final class ConfigOptions {
     }
 
     private void personal(MidnightThoughtsConfig.UISettings ui) {
-        choice("summary_style", MidnightThoughtsConfig.SUMMARY_STYLES, SUMMARY_STYLE_PREFIX, ui.summaryStyle,
-                value -> ui.summaryStyle = value);
         slider("summary_scale", MidnightThoughtsConfig.SUMMARY_SCALE_AUTO, MidnightThoughtsConfig.SUMMARY_SCALE_MAX,
                 ui.summaryScale,
                 value -> value == MidnightThoughtsConfig.SUMMARY_SCALE_AUTO

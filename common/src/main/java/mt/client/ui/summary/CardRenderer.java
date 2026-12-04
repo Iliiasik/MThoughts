@@ -23,8 +23,9 @@ public final class CardRenderer {
                               SummaryLayout layout, float fadeAlpha, float countProgress, List<HoverArea> areas) {
         renderHead(context, player, layout, fadeAlpha);
         addRewardsArea(player, layout, areas);
-        renderDaysChip(context, font, player, layout, fadeAlpha, areas);
-        StatsPanelRenderer.render(context, font, player, layout, fadeAlpha, countProgress, areas);
+        renderClock(context, layout, fadeAlpha, areas);
+        renderDaysChip(context, font, player, layout, fadeAlpha);
+        StatsPanelRenderer.render(context, font, player, layout, fadeAlpha, countProgress);
         AchievementRenderer.render(context, player.achievements(), layout, fadeAlpha, areas);
     }
 
@@ -45,9 +46,9 @@ public final class CardRenderer {
         }
         if (entry == null) return;
 
-        int size = layout.s(SummaryLayout.HEAD);
-        int x = layout.contentX();
-        int y = layout.columnsY();
+        int size = layout.headSize();
+        int x = layout.headX();
+        int y = layout.headY();
 
         ResourceLocation skin = McaCompat.headTexture(entry.getProfile().getId());
         if (skin == null) skin = entry.getSkinLocation();
@@ -63,24 +64,35 @@ public final class CardRenderer {
 
     private static void addRewardsArea(DailySummaryPacket.PlayerDailySummary player, SummaryLayout layout,
                                        List<HoverArea> areas) {
-        int size = layout.s(SummaryLayout.HEAD);
-        areas.add(new HoverArea(layout.contentX(), layout.columnsY(), size, size, () -> RewardsTooltip.lines(player), true));
+        int size = layout.headSize();
+        areas.add(new HoverArea(layout.headX(), layout.headY(), size, size, () -> RewardsTooltip.lines(player)));
+    }
+
+    private static void renderClock(GuiGraphics context, SummaryLayout layout, float fadeAlpha, List<HoverArea> areas) {
+        int x = layout.clockX();
+        int y = layout.clockY();
+        int width = layout.clockWidth();
+        int height = layout.clockHeight();
+        RenderHelper.blitTexture(context, SummaryConstants.getClockTexture(), x, y, width, height, fadeAlpha);
+        areas.add(new HoverArea(x, y, width, height, ClockTooltip::lines));
     }
 
     private static void renderDaysChip(GuiGraphics context, Font font,
                                          DailySummaryPacket.PlayerDailySummary player,
-                                         SummaryLayout layout, float fadeAlpha, List<HoverArea> areas) {
+                                         SummaryLayout layout, float fadeAlpha) {
         String text = Component.translatable("midnightthoughts.summary.days",
                 NumberFormatter.formatLargeNumber(player.day())).getString();
 
-        int x = layout.contentX();
+        int x = layout.chipX();
         int y = layout.chipY();
-        int width = layout.chipColumnWidth();
-        int height = layout.s(SummaryConstants.CHIP_TEXTURE_HEIGHT);
+        int width = layout.chipWidth();
+        int height = layout.chipHeight();
         int inset = layout.s(SummaryConstants.CHIP_INSET);
         float textScale = layout.textScale();
 
-        RenderHelper.blitTexture(context, SummaryConstants.getChipTexture(), x, y, width, height, fadeAlpha);
+        if (!layout.book()) {
+            RenderHelper.blitTexture(context, SummaryConstants.getChipTexture(), x, y, width, height, fadeAlpha);
+        }
 
         String fitted = RenderUtils.truncateWithEllipsis(font, text,
                 Math.max(1, Math.round((width - inset * 2) / textScale)));
@@ -91,7 +103,5 @@ public final class CardRenderer {
                 RenderUtils.centeredX(x, width, textWidth),
                 RenderUtils.centeredTextY(y, height, textScale, style.shadow()),
                 style.argb(fadeAlpha), textScale, style.shadow());
-
-        areas.add(new HoverArea(x, y, width, height, SeasonChip::tooltipLines, true));
     }
 }

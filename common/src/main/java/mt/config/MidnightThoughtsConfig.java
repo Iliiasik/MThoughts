@@ -27,9 +27,6 @@ public final class MidnightThoughtsConfig {
     public static final List<String> THEMES = List.of("vanilla", "magic", "classic", "tech");
     public static final int SUMMARY_SCALE_AUTO = 0;
     public static final int SUMMARY_SCALE_MAX = 4;
-    public static final String SUMMARY_STYLE_PICTURE = "picture";
-    public static final String SUMMARY_STYLE_TABLE = "table";
-    public static final List<String> SUMMARY_STYLES = List.of(SUMMARY_STYLE_TABLE, SUMMARY_STYLE_PICTURE);
 
     public static final float EXPERIENCE_PER_POINT_MAX = 10.0f;
     public static final int EXPERIENCE_LIMIT_MAX = 1_000_000;
@@ -502,18 +499,15 @@ public final class MidnightThoughtsConfig {
         public boolean hideWellRestedHud = false;
         public boolean hideSleepingPlayersHud = false;
         public int summaryScale = SUMMARY_SCALE_AUTO;
-        public String summaryStyle = SUMMARY_STYLE_TABLE;
         public boolean showComfortTooltip = true;
 
         public void copyPersonal(UISettings other) {
             summaryScale = other.summaryScale;
-            summaryStyle = other.summaryStyle;
             showComfortTooltip = other.showComfortTooltip;
         }
 
         public boolean samePersonal(UISettings other) {
-            return summaryScale == other.summaryScale && summaryStyle.equals(other.summaryStyle)
-                    && showComfortTooltip == other.showComfortTooltip;
+            return summaryScale == other.summaryScale && showComfortTooltip == other.showComfortTooltip;
         }
     }
 }

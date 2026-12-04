@@ -31,7 +31,7 @@ public final class AchievementRenderer {
             RenderHelper.blitTexture(context, SummaryConstants.getAchievementTexture(),
                     x, y, size, size, fadeAlpha);
 
-            areas.add(new HoverArea(x, y, size, size, () -> describe(id), true));
+            areas.add(new HoverArea(x, y, size, size, () -> describe(id)));
         }
     }
 

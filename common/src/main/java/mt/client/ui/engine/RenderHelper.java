@@ -113,6 +113,35 @@ public class RenderHelper {
         RenderSystem.disableBlend();
     }
 
+    public static void blitThreeSlice(GuiGraphics context, ResourceLocation texture,
+                                      int x, int y, int width, int height,
+                                      int texW, int texH, int capW, int pixelScale, float alpha) {
+        if (width <= 0 || height <= 0) return;
+
+        int cap = Math.min(capW * Math.max(1, pixelScale), width / 2);
+        int innerW = width - cap * 2;
+        int srcInnerW = texW - capW * 2;
+
+        Matrix4f pose = context.pose().last().pose();
+        BufferBuilder buffer = Tesselator.getInstance().getBuilder();
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, alpha);
+        RenderSystem.setShader(GameRenderer::getPositionTexShader);
+        RenderSystem.setShaderTexture(0, texture);
+        buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+
+        slice(buffer, pose, x, y, cap, height, 0, 0, capW, texH, texW, texH);
+        slice(buffer, pose, x + width - cap, y, cap, height, texW - capW, 0, capW, texH, texW, texH);
+        if (innerW > 0 && srcInnerW > 0) {
+            slice(buffer, pose, x + cap, y, innerW, height, capW, 0, srcInnerW, texH, texW, texH);
+        }
+
+        BufferUploader.drawWithShader(buffer.end());
+        RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
+        RenderSystem.disableBlend();
+    }
+
     private static void slice(BufferBuilder buffer, Matrix4f pose,
                               int x, int y, int width, int height,
                               int u, int v, int uWidth, int vHeight, int texW, int texH) {

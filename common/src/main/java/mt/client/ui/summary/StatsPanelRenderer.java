@@ -3,25 +3,12 @@ package mt.client.ui.summary;
 import mt.client.ui.engine.RenderHelper;
 import mt.client.ui.engine.RenderUtils;
 import mt.client.util.NumberFormatter;
-import mt.client.util.Plurals;
 import mt.network.packet.DailySummaryPacket;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 
-import java.util.ArrayList;
-import java.util.List;
-
 public final class StatsPanelRenderer {
-
-    private static final String[] KEYS = {
-            "midnightthoughts.summary.stat.blocks",
-            "midnightthoughts.summary.stat.distance",
-            "midnightthoughts.summary.stat.mobs",
-            "midnightthoughts.summary.stat.deaths",
-            "midnightthoughts.summary.stat.jumps",
-            "midnightthoughts.summary.stat.damage"
-    };
 
     private static final String[] TABLE_KEYS = {
             "midnightthoughts.summary.table.blocks",
@@ -32,37 +19,26 @@ public final class StatsPanelRenderer {
             "midnightthoughts.summary.table.damage"
     };
 
-    private static final String[] UNITS = {
-            "midnightthoughts.summary.unit.blocks",
-            "midnightthoughts.summary.unit.blocks",
-            "midnightthoughts.summary.unit.mobs",
-            "midnightthoughts.summary.unit.times",
-            "midnightthoughts.summary.unit.times",
-            "midnightthoughts.summary.unit.damage"
-    };
+    private static final float LEADER_ALPHA = 0.6f;
 
     private StatsPanelRenderer() {}
 
     public static void render(GuiGraphics context, Font font, DailySummaryPacket.PlayerDailySummary player,
-                              SummaryLayout layout, float fadeAlpha, float countProgress, List<HoverArea> areas) {
+                              SummaryLayout layout, float fadeAlpha, float countProgress) {
         int x = layout.panelX();
-        int y = layout.columnsY();
+        int y = layout.panelY();
         int width = layout.panelWidth();
         int height = layout.panelHeight();
 
-        if (ThemeColors.pictureStyle()) {
-            RenderHelper.blitTexture(context, SummaryConstants.getStatsPanelTexture(),
+        if (!layout.book()) {
+            RenderHelper.blitTexture(context, SummaryConstants.getStatsTableTexture(),
                     x, y, width, height, fadeAlpha);
-            areas.add(new HoverArea(x, y, width, height, () -> lines(values(player)), false));
-            return;
         }
-
-        RenderHelper.blitTexture(context, SummaryConstants.getStatsTableTexture(),
-                x, y, width, height, fadeAlpha);
-        renderTable(context, font, counted(values(player), countProgress), layout, fadeAlpha);
+        int[] values = values(player);
+        renderTable(context, font, values, counted(values, countProgress), layout, fadeAlpha);
     }
 
-    private static void renderTable(GuiGraphics context, Font font, int[] values,
+    private static void renderTable(GuiGraphics context, Font font, int[] values, int[] shown,
                                     SummaryLayout layout, float fadeAlpha) {
         ThemeColors.TextStyle style = ThemeColors.current().table();
         int color = style.argb(fadeAlpha);
@@ -72,16 +48,39 @@ public final class StatsPanelRenderer {
 
         for (int row = 0; row < SummaryLayout.TABLE_ROWS; row++) {
             int y = layout.tableRowY(row);
-            String value = NumberFormatter.formatLargeNumber(values[row]);
+            String value = NumberFormatter.formatLargeNumber(shown[row]);
             int valueWidth = RenderUtils.scaledWidth(font, value, scale);
-            int labelBudget = right - left - valueWidth - layout.s(SummaryLayout.TABLE_MIN_GAP);
+            int reserved = Math.max(valueWidth,
+                    RenderUtils.scaledWidth(font, NumberFormatter.formatLargeNumber(values[row]), scale));
+            int labelBudget = right - left - reserved - layout.s(SummaryLayout.TABLE_MIN_GAP);
             String label = RenderUtils.truncateWithEllipsis(font,
                     Component.translatable(TABLE_KEYS[row]).getString(),
                     Math.max(1, Math.round(labelBudget / scale)));
 
             RenderUtils.renderScaledText(context, font, label, left, y, color, scale, style.shadow());
             RenderUtils.renderScaledText(context, font, value, right - valueWidth, y, color, scale, style.shadow());
+            if (layout.book()) {
+                renderLeader(context, layout, left + RenderUtils.scaledWidth(font, label, scale), right - reserved, y,
+                        style.argb(fadeAlpha * LEADER_ALPHA));
+            }
         }
+    }
+
+    private static void renderLeader(GuiGraphics context, SummaryLayout layout, int from, int to,
+                                     int rowY, int color) {
+        int dot = layout.s(1);
+        int y = rowY + layout.s(SummaryLayout.LEADER_ROW);
+        for (int x : leaderDots(from, to, layout.scale)) context.fill(x, y, x + dot, y + dot, color);
+    }
+
+    static int[] leaderDots(int from, int to, int scale) {
+        int step = SummaryLayout.LEADER_STEP * scale;
+        int first = from + (SummaryLayout.LEADER_GAP - 1) * scale;
+        int end = to - SummaryLayout.LEADER_GAP * scale - scale;
+        if (first > end) return new int[0];
+        int[] dots = new int[(end - first) / step + 1];
+        for (int i = 0; i < dots.length; i++) dots[i] = first + i * step;
+        return dots;
     }
 
     static int[] counted(int[] values, float progress) {
@@ -103,15 +102,5 @@ public final class StatsPanelRenderer {
                 player.jumps(),
                 player.damageDealt() / 10
         };
-    }
-
-    private static List<String> lines(int[] values) {
-        List<String> lines = new ArrayList<>(KEYS.length);
-        for (int i = 0; i < KEYS.length; i++) {
-            lines.add(Component.translatable(KEYS[i],
-                    NumberFormatter.formatLargeNumber(values[i]),
-                    Plurals.unit(UNITS[i], values[i])).getString());
-        }
-        return lines;
     }
 }

@@ -1,5 +1,6 @@
 package mt.client.ui;
 
+import mt.client.ui.engine.RenderUtils;
 import mt.client.ui.summary.*;
 import mt.config.MidnightThoughtsConfig;
 import mt.network.packet.DailySummaryPacket;
@@ -47,6 +48,10 @@ public class DailySummaryScreen extends Screen {
         return MidnightThoughtsConfig.getInstance().getUi().summaryScale;
     }
 
+    private void calculateLayout() {
+        layout.calculate(width, height, maxScale(), SummaryLayout.View.of(ThemeColors.currentTheme()));
+    }
+
     private int rank(DailySummaryPacket.PlayerDailySummary card) {
         if (card.isMvp()) return 0;
         if (card.playerName() != null && card.playerName().equals(selfName)) return 1;
@@ -56,7 +61,7 @@ public class DailySummaryScreen extends Screen {
     @Override
     protected void init() {
         super.init();
-        layout.calculate(width, height, maxScale());
+        calculateLayout();
 
         if (cards.size() > 1) {
             addNavigationButtons();
@@ -94,11 +99,11 @@ public class DailySummaryScreen extends Screen {
         updateFadeAnimation();
         hoverAreas.clear();
 
-        layout.calculate(width, height, maxScale());
+        calculateLayout();
 
         if (!cards.isEmpty()) {
             DailySummaryPacket.PlayerDailySummary card = cards.get(Math.min(currentPage, cards.size() - 1));
-            FrameRenderer.render(context, layout, card.isMvp(), fadeAlpha);
+            FrameRenderer.render(context, layout, fadeAlpha);
             FrameRenderer.renderBadge(context, font, layout, headline(card), fadeAlpha);
             CardRenderer.render(context, font, card, layout, fadeAlpha, countProgress(), hoverAreas);
         }
@@ -119,9 +124,10 @@ public class DailySummaryScreen extends Screen {
                     ? "midnightthoughts.summary.headline.self_mvp"
                     : "midnightthoughts.summary.headline.self");
         }
+        String name = RenderUtils.truncateWithEllipsis(font, card.playerName(), FrameRenderer.badgeTextWidth(layout));
         return Component.translatable(card.isMvp()
                 ? "midnightthoughts.summary.headline.friend_mvp"
-                : "midnightthoughts.summary.headline.friend", card.playerName());
+                : "midnightthoughts.summary.headline.friend", name);
     }
 
     private float countProgress() {
