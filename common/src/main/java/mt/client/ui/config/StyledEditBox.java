@@ -7,6 +7,8 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.function.Consumer;
+
 class StyledEditBox extends EditBox {
     static final int ERROR = 0xFF7A7A;
 
@@ -54,6 +56,16 @@ class StyledEditBox extends EditBox {
     public void setEditable(boolean editable) {
         super.setEditable(editable);
         this.editable = editable;
+    }
+
+    @Override
+    public void setResponder(@NotNull Consumer<String> responder) {
+        String[] reported = {getValue()};
+        super.setResponder(value -> {
+            if (value.equals(reported[0])) return;
+            reported[0] = value;
+            responder.accept(value);
+        });
     }
 
     @Override

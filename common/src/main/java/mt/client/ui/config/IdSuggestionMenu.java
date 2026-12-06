@@ -36,12 +36,13 @@ final class IdSuggestionMenu {
         graphics.pose().pushPose();
         graphics.pose().translate(0, 0, Z);
         ConfigStyle.panel(graphics, ConfigStyle.MODAL, menu.x(), menu.y(), menu.width(), menu.height(), 1.0f);
+        int rowRight = menu.x() + menu.width() - (total > rows ? 6 : 2);
         for (int row = 0; row < rows; row++) {
             int i = first + row;
             int top = menu.y() + 2 + row * ROW_HEIGHT;
             boolean over = mouseX >= menu.x() && mouseX < menu.x() + menu.width() && mouseY >= top && mouseY < top + ROW_HEIGHT;
             if (over) {
-                graphics.fill(menu.x() + 2, top, menu.x() + menu.width() - 2, top + ROW_HEIGHT,
+                graphics.fill(menu.x() + 2, top, rowRight, top + ROW_HEIGHT,
                         ConfigStyle.argb(ConfigStyle.TEXT, 0.12f));
             }
             ConfigStyle.text(graphics, font, menu.names().get(i), menu.x() + PADDING, top + 2, ConfigStyle.TEXT, 1.0f);

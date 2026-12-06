@@ -108,12 +108,13 @@ class Dropdown<T> extends AbstractButton {
         graphics.pose().pushPose();
         graphics.pose().translate(0, 0, 400);
         ConfigStyle.panel(graphics, ConfigStyle.BUTTON, x, top, w, rows() * ROW, 1.0f);
+        int rowRight = maxScroll() > 0 ? x + w - 5 : x + w - 1;
         for (int i = 0; i < rows(); i++) {
             int value = scroll + i;
             int rowY = top + i * ROW;
             boolean over = mouseX >= x && mouseX < x + w && mouseY >= rowY && mouseY < rowY + ROW;
             if (over || value == index) {
-                graphics.fill(x + 1, rowY + 1, x + w - 1, rowY + ROW - 1,
+                graphics.fill(x + 1, rowY + 1, rowRight, rowY + ROW - 1,
                         ConfigStyle.argb(ConfigStyle.TEXT, over ? 0.18f : 0.08f));
             }
             ConfigStyle.text(graphics, font, rowText(font, value, w - PADDING * 2), x + PADDING, rowY + (ROW - font.lineHeight) / 2 + 1,

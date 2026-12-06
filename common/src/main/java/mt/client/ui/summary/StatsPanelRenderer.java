@@ -73,7 +73,10 @@ public final class StatsPanelRenderer {
                                      int rowY, int color) {
         int dot = layout.s(1);
         int y = rowY + layout.s(SummaryLayout.LEADER_ROW);
-        for (int x : leaderDots(from, to, layout.scale)) context.fill(x, y, x + dot, y + dot, color);
+        for (int x : leaderDots(from, to, layout.scale)) {
+            RenderHelper.fillQuad(context, x, y, x + dot, y + dot, color, color, color, color);
+        }
+        context.flush();
     }
 
     static int[] leaderDots(int from, int to, int scale) {
