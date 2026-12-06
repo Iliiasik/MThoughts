@@ -11,16 +11,17 @@ public class SleepStateManager {
         isSleeping = player != null && player.isSleeping();
     }
 
-    public boolean isSleeping() {
-        return isSleeping;
+    public enum Phase {
+        AWAKE, FELL_ASLEEP, ASLEEP, WOKE_UP;
+
+        public boolean sleeping() {
+            return this == FELL_ASLEEP || this == ASLEEP;
+        }
     }
 
-    public boolean justStartedSleeping() {
-        return isSleeping && !wasSleeping;
-    }
-
-    public boolean justStoppedSleeping() {
-        return !isSleeping && wasSleeping;
+    public Phase phase() {
+        if (isSleeping) return wasSleeping ? Phase.ASLEEP : Phase.FELL_ASLEEP;
+        return wasSleeping ? Phase.WOKE_UP : Phase.AWAKE;
     }
 }
 

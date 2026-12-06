@@ -4,6 +4,7 @@ import mt.client.ui.engine.RenderUtils;
 import mt.client.ui.summary.*;
 import mt.config.MidnightThoughtsConfig;
 import mt.network.packet.DailySummaryPacket;
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -18,7 +19,6 @@ import java.util.List;
 
 public class DailySummaryScreen extends Screen {
     private static final long FADE_DURATION = 300;
-    private static final long COUNT_DURATION = 800;
 
     private final List<DailySummaryPacket.PlayerDailySummary> cards;
     private final List<HoverArea> hoverAreas = new ArrayList<>();
@@ -35,7 +35,7 @@ public class DailySummaryScreen extends Screen {
         this.selfName = resolveSelfName();
         this.cards = new ArrayList<>(players);
         this.cards.sort(Comparator.comparingInt(this::rank));
-        this.screenOpenTime = System.currentTimeMillis();
+        this.screenOpenTime = Util.getMillis();
         this.countStartTime = screenOpenTime + FADE_DURATION;
     }
 
@@ -83,7 +83,7 @@ public class DailySummaryScreen extends Screen {
         int next = currentPage + delta;
         if (next < 0 || next >= cards.size()) return;
         currentPage = next;
-        countStartTime = System.currentTimeMillis();
+        countStartTime = Util.getMillis();
         rebuildWidgets();
     }
 
@@ -105,7 +105,7 @@ public class DailySummaryScreen extends Screen {
             DailySummaryPacket.PlayerDailySummary card = cards.get(Math.min(currentPage, cards.size() - 1));
             FrameRenderer.render(context, layout, fadeAlpha);
             FrameRenderer.renderBadge(context, font, layout, headline(card), fadeAlpha);
-            CardRenderer.render(context, font, card, layout, fadeAlpha, countProgress(), hoverAreas);
+            CardRenderer.render(context, font, card, layout, fadeAlpha, countElapsed(), hoverAreas);
         }
 
         for (GuiEventListener child : this.children()) {
@@ -130,14 +130,12 @@ public class DailySummaryScreen extends Screen {
                 : "midnightthoughts.summary.headline.friend", name);
     }
 
-    private float countProgress() {
-        long elapsed = System.currentTimeMillis() - countStartTime;
-        if (elapsed <= 0) return 0.0f;
-        return Math.min(1.0f, elapsed / (float) COUNT_DURATION);
+    private long countElapsed() {
+        return Math.max(0L, Util.getMillis() - countStartTime);
     }
 
     private void updateFadeAnimation() {
-        long elapsed = System.currentTimeMillis() - screenOpenTime;
+        long elapsed = Util.getMillis() - screenOpenTime;
         fadeAlpha = Math.min(1.0f, elapsed / (float) FADE_DURATION);
     }
 

@@ -3,13 +3,14 @@ package mt.client.ui.config;
 import com.mojang.blaze3d.platform.InputConstants;
 import mt.client.render.OverlayRect;
 import mt.client.ui.engine.RenderUtils;
-import mt.common.EditorData;
+import mt.common.UserSlide;
 import mt.config.MidnightThoughtsConfig;
 import mt.network.packet.ConfigSnapshotPacket;
 import mt.network.packet.EditorUploadPacket;
 import mt.network.packet.RequestConfigSnapshotPacket;
 import mt.network.packet.SaveConfigResultPacket;
 import mt.platform.MTClientNetwork;
+import mt.server.AchievementDefinition;
 import mt.server.AchievementLoader;
 import mt.server.UserContentInitializer;
 import net.minecraft.Util;
@@ -28,13 +29,12 @@ import net.minecraft.util.FormattedCharSequence;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 
 public class MidnightThoughtsConfigScreen extends Screen {
@@ -70,9 +70,6 @@ public class MidnightThoughtsConfigScreen extends Screen {
     private static final int LIST_GAP = 10;
     private static final int PREVIEW_GAP = 36;
     private static final int TITLE_BAR_WIDTH = 6;
-    private static final int SUGGESTION_HEIGHT = 22;
-    private static final int SUGGESTION_PADDING = 6;
-    private static final int SUGGESTION_ROWS = 6;
     private static final int ERROR_PADDING = 8;
     private static final int ERROR_MIN_WIDTH = 60;
     private static final float WAVE_MS = 700.0f;
@@ -94,8 +91,6 @@ public class MidnightThoughtsConfigScreen extends Screen {
     private static final long IN_MS = 300;
     private static final ConfigTab[] EDITORS = {ConfigTab.SLIDES, ConfigTab.ACHIEVEMENTS, ConfigTab.WELL_RESTED};
 
-    private static int uploads;
-
     private final Screen parent;
     private final NightSky sky = new NightSky();
     private final OverlayPreview preview = new OverlayPreview(false);
@@ -104,14 +99,8 @@ public class MidnightThoughtsConfigScreen extends Screen {
     private final AchievementsEditor achievementsEditor = new AchievementsEditor();
     private final WellRestedEditor wellRestedEditor = new WellRestedEditor();
     private final Set<Object> invalid = new HashSet<>();
-    private Mode mode;
-    private EditorDraft draft;
-    private int revision;
-    private boolean requested;
-    private boolean saving;
-    private boolean closeAfterSave;
+    private final EditSession session;
     private boolean rebuildPending;
-    private EditorDraft.Snapshot pending;
     private Problem problem;
     private boolean waving;
     private long waveStart;
@@ -128,21 +117,21 @@ public class MidnightThoughtsConfigScreen extends Screen {
     private Dialog openDialog;
     private List<FormattedCharSequence> dialogLines = List.of();
     private String dialogTitle = "";
-    private Suggestions suggestions;
+    private final IdSuggestionMenu idMenu = new IdSuggestionMenu();
     private final ConfigStyle.Fit errorFit = new ConfigStyle.Fit();
 
     public MidnightThoughtsConfigScreen(Screen parent) {
         super(Component.translatable(KEY));
         this.parent = parent;
-        this.mode = Minecraft.getInstance().level == null ? Mode.LOCAL : Mode.LOADING;
-        this.draft = EditorDraft.local();
+        this.session = new EditSession(new GamePort(), EditorDraft.local(), Minecraft.getInstance().level != null);
     }
 
     @Override
     protected void init() {
-        long now = System.currentTimeMillis();
+        long now = Util.getMillis();
         Dropdown.close();
         sky.reset(now);
+        idMenu.resize(MARGIN, width - MARGIN, height - MARGIN);
         int y = bottomRow();
         doneButton = new StyledButton(doneX(openTab), y, BUTTON_WIDTH, BUTTON_HEIGHT,
                 CommonComponents.GUI_DONE, button -> onClose()).control();
@@ -153,100 +142,62 @@ public class MidnightThoughtsConfigScreen extends Screen {
         current = build(openTab);
         if (openDialog != null) showDialog(openDialog);
         else attach();
-        if (mode == Mode.LOADING && !requested) {
-            requested = true;
-            MTClientNetwork.sendToServer(new RequestConfigSnapshotPacket());
-        }
+        session.start();
     }
 
     public void onSnapshot(ConfigSnapshotPacket packet) {
-        requested = false;
-        EditorData data = EditorData.fromJson(packet.data());
-        if (data == null || data.config == null) return;
-        if (data.slides == null) data.slides = new LinkedHashMap<>();
-        if (data.achievements == null) data.achievements = new ArrayList<>();
-        data.config.getUi().copyPersonal(MidnightThoughtsConfig.getInstance().getUi());
-        EditorDraft fresh = EditorDraft.of(data);
-        fresh.config.getUi().copyPersonal(draft.config.getUi());
-        if (fresh.dirty()) fresh.touch();
-        draft = fresh;
-        revision = packet.revision();
-        mode = packet.canEdit() ? Mode.EDIT : Mode.READ_ONLY;
-        rebuild();
+        if (session.onSnapshot(packet)) rebuild();
     }
 
     public void onRevision(int latest) {
-        if (mode != Mode.EDIT && mode != Mode.READ_ONLY || saving || requested || openDialog != null || latest == revision) return;
-        if (!serverChanged()) {
-            refresh();
-            return;
-        }
+        if (!session.onRevision(latest, openDialog != null)) return;
         showDialog(new Dialog(KEY + ".changed", List.of(
                 new Choice(Component.translatable(KEY + ".reload"), () -> {
                     closeDialog();
-                    refresh();
+                    session.refresh();
                 }),
                 new Choice(Component.translatable(KEY + ".keep"), this::closeDialog))));
     }
 
-    private boolean serverChanged() {
-        return draft.backup || draft.slidesDirty() || draft.achievementsDirty() || serverConfigChanged();
-    }
-
-    private boolean serverConfigChanged() {
-        MidnightThoughtsConfig saved = draft.savedConfig();
-        return saved == null || !serverPart(draft.config).equals(serverPart(saved));
-    }
-
-    private void refresh() {
-        requested = true;
-        MTClientNetwork.sendToServer(new RequestConfigSnapshotPacket());
-    }
-
     public void onSaveResult(SaveConfigResultPacket packet) {
-        saving = false;
-        switch (packet.status()) {
-            case SAVED -> {
-                revision = packet.revision();
-                if (pending != null) draft.markSaved(pending);
-                pending = null;
-                if (closeAfterSave) {
-                    close();
-                    return;
-                }
+        if (!react(session.onSaveResult(packet))) onChanged();
+    }
+
+    private boolean react(EditSession.Outcome outcome) {
+        switch (outcome) {
+            case CLOSE -> {
+                close();
+                return true;
             }
-            case CONFLICT -> {
-                closeAfterSave = false;
-                showDialog(new Dialog(KEY + ".conflict", List.of(
-                        new Choice(Component.translatable(KEY + ".overwrite"), () -> {
-                            closeDialog();
-                            saveRemote(true);
-                        }),
-                        new Choice(Component.translatable(KEY + ".reload"), () -> {
-                            closeDialog();
-                            reload();
-                        }),
-                        new Choice(CommonComponents.GUI_CANCEL, this::closeDialog))));
-            }
+            case CONFLICT -> showDialog(new Dialog(KEY + ".conflict", List.of(
+                    new Choice(Component.translatable(KEY + ".overwrite"), () -> {
+                        closeDialog();
+                        if (!react(session.overwrite())) onChanged();
+                    }),
+                    new Choice(Component.translatable(KEY + ".reload"), () -> {
+                        closeDialog();
+                        reload();
+                    }),
+                    new Choice(CommonComponents.GUI_CANCEL, this::closeDialog))));
             case DENIED -> {
-                closeAfterSave = false;
-                reload();
-                showDialog(new Dialog(KEY + ".denied", List.of(new Choice(CommonComponents.GUI_OK, this::closeDialog))));
+                rebuild();
+                notice(KEY + ".denied");
             }
-            case INVALID -> {
-                closeAfterSave = false;
-                showDialog(new Dialog(KEY + ".invalid", List.of(new Choice(CommonComponents.GUI_OK, this::closeDialog))));
+            case INVALID -> notice(KEY + ".invalid");
+            case WRITE_FAILED -> notice(KEY + ".write_failed");
+            case TOO_LARGE -> notice(KEY + ".too_large");
+            default -> {
             }
         }
-        onChanged();
+        return false;
     }
 
-    private boolean canEdit() {
-        return mode == Mode.LOCAL || mode == Mode.EDIT;
+    private void notice(String key) {
+        showDialog(new Dialog(key, List.of(new Choice(CommonComponents.GUI_OK, this::closeDialog))));
     }
 
     private void changed() {
-        draft.touch();
+        session.draft().touch();
         onChanged();
     }
 
@@ -257,12 +208,12 @@ public class MidnightThoughtsConfigScreen extends Screen {
     private final ConfigView.Host host = new ConfigView.Host() {
         @Override
         public EditorDraft draft() {
-            return draft;
+            return session.draft();
         }
 
         @Override
         public boolean canEdit() {
-            return MidnightThoughtsConfigScreen.this.canEdit();
+            return session.canEdit();
         }
 
         @Override
@@ -294,9 +245,7 @@ public class MidnightThoughtsConfigScreen extends Screen {
     }
 
     private void reload() {
-        mode = Mode.LOADING;
-        requested = true;
-        MTClientNetwork.sendToServer(new RequestConfigSnapshotPacket());
+        session.reload();
         rebuild();
     }
 
@@ -316,7 +265,7 @@ public class MidnightThoughtsConfigScreen extends Screen {
     }
 
     private boolean editable(ConfigTab tab) {
-        return canEdit() || tab.personal();
+        return session.canEdit() || tab.personal();
     }
 
     private int bottomRow() {
@@ -418,7 +367,7 @@ public class MidnightThoughtsConfigScreen extends Screen {
             StyledButton button = new StyledButton(x, y, buttonWidth, buttonHeight, tab.title(), b -> switchTo(tab));
             if (!compact && i >= groupStart) button.alignRight();
             else if (!compact) button.alignLeft();
-            button.active = mode != Mode.LOADING || tab.personal();
+            button.active = session.mode() != EditSession.Mode.LOADING || tab.personal();
             slide.add(button);
             baseX.add(x);
             view.widgets.add(button);
@@ -427,7 +376,7 @@ public class MidnightThoughtsConfigScreen extends Screen {
 
         StyledButton resetAll = new StyledButton(MARGIN, bottomRow(), BUTTON_WIDTH, BUTTON_HEIGHT,
                 Component.translatable(KEY + ".reset_all"), b -> confirmResetAll()).control();
-        resetAll.active = canEdit();
+        resetAll.active = session.canEdit();
         int linkY = bottomRow() + (BUTTON_HEIGHT - ConfigStyle.LINK_HEIGHT) / 2;
         LinkButton curseforge = new LinkButton(linkX, linkY, ConfigStyle.CURSEFORGE, Component.literal("CurseForge"), CURSEFORGE_URL);
         LinkButton modrinth = new LinkButton(linkX + ConfigStyle.LINK_WIDTH + LINK_GAP, linkY, ConfigStyle.MODRINTH,
@@ -480,7 +429,7 @@ public class MidnightThoughtsConfigScreen extends Screen {
         boolean preview = tab == ConfigTab.OVERLAY && width >= OverlayPreview.MIN_SCREEN_WIDTH;
         int right = preview ? area.left() + area.width() / 2 : area.right();
         ScrollPage page = new ScrollPage(area.left(), area.top(), right + ScrollPage.GUTTER, area.bottom());
-        ConfigOptions.fill(page, tab, draft.config, editable(tab), this::changed);
+        ConfigOptions.fill(page, tab, session.draft().config, editable(tab), this::changed);
         if (preview) addPreview(view, right + PREVIEW_GAP, area);
         return page;
     }
@@ -493,7 +442,7 @@ public class MidnightThoughtsConfigScreen extends Screen {
         int previewWidth = Math.min(columnWidth, previewHeight * 16 / 9);
         int x = left + (columnWidth - previewWidth) / 2;
         int top = area.top() + Math.max(0, (column - previewHeight * 2 - GRID_GAP) / 2);
-        MidnightThoughtsConfig.SleepOverlaySettings overlay = draft.config.getSleepOverlay();
+        MidnightThoughtsConfig.SleepOverlaySettings overlay = session.draft().config.getSleepOverlay();
         Reveal lit = new Reveal(() -> overlay.enableOverlay, ConfigStyle.DIM_MS);
         int lower = top + previewHeight + GRID_GAP;
         view.painters.add((graphics, mouseX, mouseY, alpha) -> {
@@ -514,7 +463,7 @@ public class MidnightThoughtsConfigScreen extends Screen {
             ConfigTab editor = EDITORS[i];
             StyledButton open = new StyledButton(0, 0, PageKit.CONTROL_WIDTH, ConfigStyle.FIELD_HEIGHT,
                     Component.translatable(KEY + ".open"), b -> switchTo(editor));
-            open.active = mode != Mode.LOADING;
+            open.active = session.mode() != EditSession.Mode.LOADING;
             PageKit.option(page.block(PageKit.OPTION_HEIGHT), page.contentWidth(), editor.title(), editor.description(),
                     i < EDITORS.length - 1, open);
         }
@@ -524,8 +473,8 @@ public class MidnightThoughtsConfigScreen extends Screen {
     private void confirmReset(ConfigTab tab) {
         showDialog(new Dialog(KEY + ".reset_tab", List.of(
                 new Choice(Component.translatable(KEY + ".reset"), () -> {
-                    draft.config.resetSection(tab.section());
-                    draft.touch();
+                    session.draft().config.resetSection(tab.section());
+                    session.draft().touch();
                     closeDialog();
                     rebuildNow();
                     announce();
@@ -536,13 +485,7 @@ public class MidnightThoughtsConfigScreen extends Screen {
     private void confirmResetAll() {
         showDialog(new Dialog(KEY + ".reset_all", List.of(
                 new Choice(Component.translatable(KEY + ".reset"), () -> {
-                    MidnightThoughtsConfig fresh = MidnightThoughtsConfig.defaults();
-                    if (mode == Mode.EDIT && !Minecraft.getInstance().hasSingleplayerServer()) {
-                        fresh.getUi().copyPersonal(draft.config.getUi());
-                    }
-                    draft.config = fresh;
-                    draft.backup = true;
-                    draft.touch();
+                    session.resetAll();
                     closeDialog();
                     rebuildNow();
                 }),
@@ -556,7 +499,7 @@ public class MidnightThoughtsConfigScreen extends Screen {
     }
 
     private Component statusText() {
-        String status = switch (mode) {
+        String status = switch (session.mode()) {
             case LOCAL -> "local";
             case LOADING -> "loading";
             case EDIT -> editStatus();
@@ -570,12 +513,12 @@ public class MidnightThoughtsConfigScreen extends Screen {
     }
 
     private Problem findProblem() {
-        if (!canEdit()) return null;
+        if (!session.canEdit()) return null;
         if (!invalid.isEmpty()) {
             return new Problem(openTab == null ? ConfigTab.EDITOR : openTab,
                     Component.translatable(KEY + ".editor.error.values"));
         }
-        Component achievement = AchievementsEditor.firstProblem(draft.achievements);
+        Component achievement = AchievementsEditor.firstProblem(session.draft().achievements);
         if (achievement != null) return new Problem(ConfigTab.ACHIEVEMENTS, achievement);
         return null;
     }
@@ -586,98 +529,28 @@ public class MidnightThoughtsConfigScreen extends Screen {
 
     private void onChanged() {
         problem = findProblem();
-        if (saveButton != null) saveButton.active = draft.touched() && !saving && valid();
+        if (saveButton != null) saveButton.active = session.canSave(valid());
         if (current != null && current.back != null) current.back.active = canLeave();
     }
 
-    private static String serverPart(MidnightThoughtsConfig config) {
-        MidnightThoughtsConfig copy = config.copy();
-        copy.getUi().copyPersonal(new MidnightThoughtsConfig.UISettings());
-        return copy.toJson();
-    }
-
-    private boolean personalDirty() {
-        MidnightThoughtsConfig saved = draft.savedConfig();
-        if (saved == null) return true;
-        return !draft.config.getUi().samePersonal(saved.getUi());
-    }
-
-    private void savePersonal() {
-        MidnightThoughtsConfig local = MidnightThoughtsConfig.getInstance().copy();
-        local.getUi().copyPersonal(draft.config.getUi());
-        MidnightThoughtsConfig.applyEdited(local);
-    }
-
     private void save() {
-        if (saving || !draft.touched() || !valid()) return;
-        if (!draft.dirty()) {
-            draft.markSaved();
-            onChanged();
-            return;
-        }
-        switch (mode) {
-            case LOCAL -> saveLocal();
-            case EDIT -> saveRemote(false);
-            case LOADING, READ_ONLY -> {
-                savePersonal();
-                draft.markSaved();
-            }
-        }
-        onChanged();
-    }
-
-    private void saveLocal() {
-        EditorDraft.Snapshot snapshot = draft.snapshot();
-        try {
-            if (draft.slidesDirty()) UserContentInitializer.writeAll(draft.slides);
-            if (draft.achievementsDirty()) AchievementLoader.save(draft.achievements);
-        } catch (IOException exception) {
-            closeAfterSave = false;
-            showDialog(new Dialog(KEY + ".write_failed", List.of(new Choice(CommonComponents.GUI_OK, this::closeDialog))));
-            return;
-        }
-        if (draft.configDirty() || draft.backup) {
-            if (draft.backup) MidnightThoughtsConfig.backupCurrent();
-            MidnightThoughtsConfig.applyEdited(draft.config);
-        }
-        draft.markSaved(snapshot);
-    }
-
-    private void saveRemote(boolean force) {
-        boolean host = Minecraft.getInstance().hasSingleplayerServer();
-        EditorDraft.Snapshot snapshot = draft.snapshot();
-        if (!host && personalDirty()) savePersonal();
-        boolean config = draft.backup || (host ? draft.configDirty() : serverConfigChanged());
-        if (!config && !draft.slidesDirty() && !draft.achievementsDirty()) {
-            draft.markSaved(snapshot);
-            return;
-        }
-        byte[] bytes = draft.changes(config).toJson().getBytes(StandardCharsets.UTF_8);
-        int total = Math.max(1, (bytes.length + EditorUploadPacket.CHUNK_BYTES - 1) / EditorUploadPacket.CHUNK_BYTES);
-        if (total > EditorUploadPacket.MAX_CHUNKS) {
-            closeAfterSave = false;
-            showDialog(new Dialog(KEY + ".too_large", List.of(new Choice(CommonComponents.GUI_OK, this::closeDialog))));
-            return;
-        }
-        saving = true;
-        pending = snapshot;
-        int upload = ++uploads;
-        for (int i = 0; i < total; i++) {
-            int start = i * EditorUploadPacket.CHUNK_BYTES;
-            byte[] chunk = Arrays.copyOfRange(bytes, start, Math.min(bytes.length, start + EditorUploadPacket.CHUNK_BYTES));
-            MTClientNetwork.sendToServer(new EditorUploadPacket(upload, i, total, revision, force, chunk));
-        }
+        if (!valid()) return;
+        react(session.save());
         onChanged();
     }
 
     private void saveAndClose() {
-        Dialog asking = openDialog;
-        closeAfterSave = true;
-        save();
-        if (saving) {
-            for (AbstractWidget widget : dialog) widget.active = false;
-        } else if (openDialog == asking) {
-            close();
+        EditSession.Outcome outcome = valid() ? session.saveAndClose() : EditSession.Outcome.IGNORED;
+        switch (outcome) {
+            case SENT -> {
+                onChanged();
+                for (AbstractWidget widget : dialog) widget.active = false;
+            }
+            case DONE, IGNORED -> close();
+            default -> {
+                react(outcome);
+                onChanged();
+            }
         }
     }
 
@@ -732,7 +605,7 @@ public class MidnightThoughtsConfigScreen extends Screen {
 
     @Override
     public void tick() {
-        long now = System.currentTimeMillis();
+        long now = Util.getMillis();
         sky.tick(now);
         preview.tick(now);
         nightmarePreview.tick(now);
@@ -766,7 +639,7 @@ public class MidnightThoughtsConfigScreen extends Screen {
             renderView(graphics, current, in, mx, my, partialTick);
         }
         if (problem != null && problem.tab() == openTab && openTab != null) renderError(graphics, moving ? 0.0f : 1.0f);
-        if (!moving && !confirming) renderSuggestions(graphics, mouseX, mouseY);
+        if (!moving && !confirming) idMenu.render(graphics, suggesting(), mouseX, mouseY);
         Dropdown<?> dropdown = Dropdown.open();
         if (dropdown != null && !moving && !confirming) dropdown.renderList(graphics, mouseX, mouseY, height);
         ConfigStyle.Tooltip tooltip = ConfigStyle.takeTooltip();
@@ -957,101 +830,10 @@ public class MidnightThoughtsConfigScreen extends Screen {
         return field != null && field == focusedLeaf() && field.editable() ? field : null;
     }
 
-    private Suggestions suggestions() {
-        IdField field = suggesting();
-        if (field == null) return null;
-        List<String> found = field.suggestions();
-        if (found.isEmpty()) return null;
-        if (suggestions == null || suggestions.field() != field || suggestions.found() != found) {
-            int menuWidth = field.getWidth();
-            for (String id : found) {
-                menuWidth = Math.max(menuWidth, Math.max(font.width(field.name(id)), font.width(id)) + SUGGESTION_PADDING * 2);
-            }
-            menuWidth = Math.min(menuWidth, width - MARGIN * 2);
-            int textWidth = menuWidth - SUGGESTION_PADDING * 2;
-            List<String> names = new ArrayList<>();
-            List<String> ids = new ArrayList<>();
-            for (String id : found) {
-                names.add(RenderUtils.truncateWithEllipsis(font, field.name(id), textWidth));
-                ids.add(RenderUtils.truncateWithEllipsis(font, id, textWidth));
-            }
-            suggestions = new Suggestions(field, found, menuWidth, names, ids);
-        }
-        return suggestions;
-    }
-
-    private Menu suggestionMenu(Suggestions shown) {
-        IdField field = shown.field();
-        int menuHeight = Math.min(shown.found().size(), SUGGESTION_ROWS) * SUGGESTION_HEIGHT + 4;
-        int x = Math.max(MARGIN, Math.min(field.getX(), width - MARGIN - shown.width()));
-        int below = field.getY() + field.getHeight() + 2;
-        int y = below + menuHeight <= height - MARGIN ? below : field.getY() - 2 - menuHeight;
-        return new Menu(x, y, shown.width(), menuHeight);
-    }
-
-    private void renderSuggestions(GuiGraphics graphics, int mouseX, int mouseY) {
-        Suggestions shown = suggestions();
-        if (shown == null) return;
-        Menu menu = suggestionMenu(shown);
-        int total = shown.found().size();
-        graphics.pose().pushPose();
-        graphics.pose().translate(0, 0, 400);
-        ConfigStyle.panel(graphics, ConfigStyle.MODAL, menu.x(), menu.y(), menu.width(), menu.height(), 1.0f);
-        int rows = Math.min(total, SUGGESTION_ROWS);
-        int first = shown.field().scroll(total, rows);
-        for (int row = 0; row < rows; row++) {
-            int i = first + row;
-            int top = menu.y() + 2 + row * SUGGESTION_HEIGHT;
-            boolean over = mouseX >= menu.x() && mouseX < menu.x() + menu.width() && mouseY >= top && mouseY < top + SUGGESTION_HEIGHT;
-            if (over) {
-                graphics.fill(menu.x() + 2, top, menu.x() + menu.width() - 2, top + SUGGESTION_HEIGHT,
-                        ConfigStyle.argb(ConfigStyle.TEXT, 0.12f));
-            }
-            ConfigStyle.text(graphics, font, shown.names().get(i), menu.x() + SUGGESTION_PADDING, top + 2, ConfigStyle.TEXT, 1.0f);
-            ConfigStyle.text(graphics, font, shown.ids().get(i), menu.x() + SUGGESTION_PADDING, top + 2 + font.lineHeight + 1,
-                    ConfigStyle.TEXT_ACCENT, 0.8f);
-        }
-        if (total > rows) {
-            int track = menu.height() - 4;
-            int thumb = Math.max(8, track * rows / total);
-            int thumbY = menu.y() + 2 + (track - thumb) * first / (total - rows);
-            graphics.fill(menu.x() + menu.width() - 4, thumbY, menu.x() + menu.width() - 2, thumbY + thumb,
-                    ConfigStyle.argb(ConfigStyle.TEXT, 0.5f));
-        }
-        graphics.pose().popPose();
-    }
-
-    private boolean clickSuggestion(double mouseX, double mouseY) {
-        Suggestions shown = suggestions();
-        if (shown == null) return false;
-        Menu menu = suggestionMenu(shown);
-        int top = menu.y() + 2;
-        int total = shown.found().size();
-        int rows = Math.min(total, SUGGESTION_ROWS);
-        if (mouseX < menu.x() || mouseX >= menu.x() + menu.width() || mouseY < top || mouseY >= top + rows * SUGGESTION_HEIGHT) {
-            return false;
-        }
-        IdField field = shown.field();
-        field.accept(shown.found().get(field.scroll(total, rows) + (int) ((mouseY - top) / SUGGESTION_HEIGHT)));
-        return true;
-    }
-
-    private boolean scrollSuggestions(double mouseX, double mouseY, double delta) {
-        Suggestions shown = suggestions();
-        if (shown == null || !overMenu(suggestionMenu(shown), mouseX, mouseY)) return false;
-        shown.field().scrollBy(-(int) Math.signum(delta));
-        return true;
-    }
-
     private boolean overOverlay(double mouseX, double mouseY) {
-        Suggestions shown = suggestions();
-        if (shown != null && overMenu(suggestionMenu(shown), mouseX, mouseY)) return true;
+        if (idMenu.covers(suggesting(), mouseX, mouseY)) return true;
         Dropdown<?> dropdown = Dropdown.open();
         return dropdown != null && !dropdown.outsideList(mouseX, mouseY, height);
-    }
-
-    private static boolean overMenu(Menu menu, double mouseX, double mouseY) {
-        return mouseX >= menu.x() && mouseX < menu.x() + menu.width() && mouseY >= menu.y() && mouseY < menu.y() + menu.height();
     }
 
     private void renderDialog(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
@@ -1076,7 +858,7 @@ public class MidnightThoughtsConfigScreen extends Screen {
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (transitioning()) return true;
         if (openDialog != null && !overDialog(mouseX, mouseY)) {
-            if (!saving) closeDialog();
+            if (!session.saving()) closeDialog();
             return true;
         }
         Dropdown<?> dropdown = Dropdown.open();
@@ -1087,7 +869,7 @@ public class MidnightThoughtsConfigScreen extends Screen {
                 return true;
             }
         }
-        if (openDialog == null && button == 0 && clickSuggestion(mouseX, mouseY)) return true;
+        if (openDialog == null && button == 0 && idMenu.click(suggesting(), mouseX, mouseY)) return true;
         GuiEventListener before = focusedLeaf();
         boolean handled = super.mouseClicked(mouseX, mouseY, button);
         if (!handled) clearFocus();
@@ -1118,7 +900,7 @@ public class MidnightThoughtsConfigScreen extends Screen {
     public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
         Dropdown<?> dropdown = Dropdown.open();
         if (dropdown != null && openDialog == null && dropdown.scrollList(mouseX, mouseY, delta, height)) return true;
-        if (openDialog == null && scrollSuggestions(mouseX, mouseY, delta)) return true;
+        if (openDialog == null && idMenu.scroll(suggesting(), mouseX, mouseY, delta)) return true;
         return super.mouseScrolled(mouseX, mouseY, delta);
     }
 
@@ -1140,7 +922,7 @@ public class MidnightThoughtsConfigScreen extends Screen {
         if (keyCode == InputConstants.KEY_ESCAPE) {
             if (Dropdown.open() != null) Dropdown.close();
             else if (openDialog != null) {
-                if (!saving) closeDialog();
+                if (!session.saving()) closeDialog();
             }
             else if (openTab != null && canLeave()) switchTo(openTab.parent());
             else onClose();
@@ -1151,7 +933,7 @@ public class MidnightThoughtsConfigScreen extends Screen {
 
     @Override
     public void onClose() {
-        if (!draft.touched() || !draft.dirty()) {
+        if (!session.hasUnsavedChanges()) {
             close();
             return;
         }
@@ -1161,8 +943,6 @@ public class MidnightThoughtsConfigScreen extends Screen {
         choices.add(new Choice(CommonComponents.GUI_CANCEL, this::closeDialog));
         showDialog(new Dialog(KEY + ".unsaved", choices));
     }
-
-    private enum Mode { LOCAL, LOADING, EDIT, READ_ONLY }
 
     record MainLayout(boolean compact, float unit, float titleScale, float titleY,
                       List<FormattedCharSequence> status, boolean statusBeside, int statusY, float configScale, float configX, float configY,
@@ -1179,9 +959,47 @@ public class MidnightThoughtsConfigScreen extends Screen {
 
     private record Problem(ConfigTab tab, Component message) {}
 
-    private record Menu(int x, int y, int width, int height) {}
-
-    private record Suggestions(IdField field, List<String> found, int width, List<String> names, List<String> ids) {}
-
     private record Dialog(String key, List<Choice> choices) {}
+
+    private static final class GamePort implements EditSession.Port {
+        @Override
+        public void requestSnapshot() {
+            MTClientNetwork.sendToServer(new RequestConfigSnapshotPacket());
+        }
+
+        @Override
+        public void upload(EditorUploadPacket packet) {
+            MTClientNetwork.sendToServer(packet);
+        }
+
+        @Override
+        public void writeSlides(Map<String, Map<String, List<UserSlide>>> slides) throws IOException {
+            UserContentInitializer.writeAll(slides);
+        }
+
+        @Override
+        public void writeAchievements(List<AchievementDefinition> achievements) throws IOException {
+            AchievementLoader.save(achievements);
+        }
+
+        @Override
+        public void backupConfig() {
+            MidnightThoughtsConfig.backupCurrent();
+        }
+
+        @Override
+        public void applyConfig(MidnightThoughtsConfig config) {
+            MidnightThoughtsConfig.applyEdited(config);
+        }
+
+        @Override
+        public MidnightThoughtsConfig localConfig() {
+            return MidnightThoughtsConfig.getInstance();
+        }
+
+        @Override
+        public boolean hostsWorld() {
+            return Minecraft.getInstance().hasSingleplayerServer();
+        }
+    }
 }

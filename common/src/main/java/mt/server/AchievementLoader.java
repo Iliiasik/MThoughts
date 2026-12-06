@@ -2,6 +2,7 @@ package mt.server;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import mt.common.AtomicFiles;
 import mt.config.MidnightThoughtsConfig;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -64,7 +65,7 @@ public class AchievementLoader {
     }
 
     public static void save(List<AchievementDefinition> achievements) throws IOException {
-        mt.common.AtomicFiles.writeString(getFilePath(), GSON.toJson(new AchievementsFile(achievements)));
+        AtomicFiles.writeString(getFilePath(), GSON.toJson(new AchievementsFile(achievements)));
         cached = null;
     }
 

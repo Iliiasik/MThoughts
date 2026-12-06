@@ -20,12 +20,12 @@ public final class CardRenderer {
     private CardRenderer() {}
 
     public static void render(GuiGraphics context, Font font, DailySummaryPacket.PlayerDailySummary player,
-                              SummaryLayout layout, float fadeAlpha, float countProgress, List<HoverArea> areas) {
+                              SummaryLayout layout, float fadeAlpha, long countElapsed, List<HoverArea> areas) {
         renderHead(context, player, layout, fadeAlpha);
         addRewardsArea(player, layout, areas);
         renderClock(context, layout, fadeAlpha, areas);
         renderDaysChip(context, font, player, layout, fadeAlpha);
-        StatsPanelRenderer.render(context, font, player, layout, fadeAlpha, countProgress);
+        StatsPanelRenderer.render(context, font, player, layout, fadeAlpha, countElapsed);
         AchievementRenderer.render(context, player.achievements(), layout, fadeAlpha, areas);
     }
 

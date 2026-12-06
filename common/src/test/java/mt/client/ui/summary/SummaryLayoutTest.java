@@ -98,10 +98,8 @@ class SummaryLayoutTest {
 
                 inside(leftFrom, leftTo, layout.headX(), layout.headSize(), "head" + at);
                 inside(leftFrom, leftTo, layout.clockX(), layout.clockWidth(), "clock" + at);
-                for (int count = 1; count <= SummaryLayout.ACHIEVEMENT_COUNT; count++) {
-                    inside(leftFrom, leftTo, layout.achievementsX(count), layout.achievementRowWidth(count),
-                            count + " achievements" + at);
-                }
+                inside(leftFrom, leftTo, layout.achievementsX(),
+                        layout.achievementRowWidth(), "achievement slots" + at);
                 inside(rightFrom, rightTo, layout.badgeAreaX(), layout.badgeAreaWidth(), "badge" + at);
                 inside(rightFrom, rightTo, layout.chipX(), layout.chipWidth(), "chip" + at);
                 inside(rightFrom, rightTo, layout.panelX(), layout.panelWidth(), "panel" + at);
@@ -134,13 +132,12 @@ class SummaryLayoutTest {
             for (int cap = 1; cap <= MidnightThoughtsConfig.SUMMARY_SCALE_MAX; cap++) {
                 SummaryLayout layout = book(space[0], space[1], cap);
                 String at = " at " + space[0] + "x" + space[1] + " cap " + cap;
-                int above = layout.underlineY() - layout.headlineBottom();
+                int headlineBottom = layout.badgeAreaY() + layout.s(SummaryLayout.BADGE_LINE_STEP + SummaryLayout.GLYPH_HEIGHT);
+                int above = layout.underlineY() - headlineBottom;
                 int below = layout.tableRowY(0) - (layout.underlineY() + layout.s(SummaryConstants.UNDERLINE_TEXTURE_HEIGHT));
 
                 assertEquals(above, below, "underline must split the gap evenly" + at);
                 assertTrue(above >= layout.s(SummaryLayout.GAP), "underline crowds the text" + at);
-                assertEquals(layout.badgeAreaY() + layout.s(SummaryLayout.BADGE_LINE_STEP + SummaryLayout.GLYPH_HEIGHT),
-                        layout.headlineBottom(), "headline ink ends with its second line" + at);
             }
         }
     }
@@ -182,9 +179,7 @@ class SummaryLayoutTest {
                 SummaryLayout layout = book(space[0], space[1], cap);
                 String at = " at " + space[0] + "x" + space[1] + " cap " + cap;
                 int first = layout.infoX() + layout.s(7);
-                for (int count = 1; count <= SummaryLayout.ACHIEVEMENT_COUNT; count++) {
-                    assertEquals(first, layout.achievementsX(count), count + " seals must start in the first slot" + at);
-                }
+                assertEquals(first, layout.achievementsX(), "seals must start in the first slot" + at);
                 assertEquals(layout.infoY() + layout.s(130), layout.achievementsY(), "slot row" + at);
             }
         }
@@ -199,8 +194,8 @@ class SummaryLayoutTest {
         assertEquals(leftCenter2, 2 * layout.headX() + layout.headSize(), "head");
         assertEquals(rightCenter2, 2 * layout.chipX() + layout.chipWidth(), "chip");
         assertEquals(leftCenter2, 2 * layout.clockX() + layout.clockWidth(), "clock");
-        assertEquals(leftCenter2, 2 * layout.achievementsX(SummaryLayout.ACHIEVEMENT_COUNT)
-                + layout.achievementRowWidth(SummaryLayout.ACHIEVEMENT_COUNT), "full row of seals");
+        assertEquals(leftCenter2, 2 * layout.achievementsX()
+                + layout.achievementRowWidth(), "full row of seals");
     }
 
     @Test
@@ -307,7 +302,7 @@ class SummaryLayoutTest {
                     "achievement row must end flush with the content" + at);
             assertEquals(layout.panelY() + layout.panelHeight() + layout.s(SummaryLayout.GAP), layout.achievementsY(),
                     "achievement row sits one gap under the panel" + at);
-            assertTrue(layout.achievementRowWidth(SummaryLayout.ACHIEVEMENT_COUNT) <= layout.panelWidth(),
+            assertTrue(layout.achievementRowWidth() <= layout.panelWidth(),
                     "achievement row is wider than the panel" + at);
         }
     }
@@ -347,14 +342,17 @@ class SummaryLayoutTest {
     }
 
     @Test
-    void planchetCentersTheAchievementRowUnderThePanel() {
-        SummaryLayout layout = at(1920, 1080);
-        for (int count = 1; count <= SummaryLayout.ACHIEVEMENT_COUNT; count++) {
-            assertEquals(2 * layout.panelX() + layout.panelWidth(),
-                    2 * layout.achievementsX(count) + layout.achievementRowWidth(count),
-                    "row of " + count + " is off center");
+    void planchetSlotsAreFixedAndTheFullRowIsCenteredUnderThePanel() {
+        for (int[] space : GUI_SPACES) {
+            for (int cap = 1; cap <= MidnightThoughtsConfig.SUMMARY_SCALE_MAX; cap++) {
+                SummaryLayout layout = at(space[0], space[1], cap);
+                String at = " at " + space[0] + "x" + space[1] + " cap " + cap;
+                assertEquals(layout.infoX() + layout.s(99), layout.achievementsX(), "first slot" + at);
+                assertEquals(2 * layout.panelX() + layout.panelWidth(),
+                        2 * layout.achievementsX() + layout.achievementRowWidth(),
+                        "the full row is off center" + at);
+            }
         }
-        assertEquals(0, layout.achievementRowWidth(0), "an empty row must take no width");
     }
 
     @Test

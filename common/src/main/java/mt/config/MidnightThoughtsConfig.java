@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonParser;
 import mt.cache.ServerConfigCache;
+import mt.common.AtomicFiles;
 import mt.network.packet.SyncConfigPacket;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -203,7 +204,7 @@ public final class MidnightThoughtsConfig {
     public void save() {
         Path configPath = getConfigPath();
         try {
-            mt.common.AtomicFiles.writeString(configPath, GSON.toJson(this));
+            AtomicFiles.writeString(configPath, GSON.toJson(this));
         } catch (IOException e) {
             LOGGER.error("Failed to save configuration: {}", e.getMessage());
         }

@@ -11,6 +11,7 @@ import mt.network.packet.RequestComfortPacket;
 import mt.platform.MTClientNetwork;
 import mt.server.ComfortCalculator;
 import mt.server.WellRestedEffect;
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -60,7 +61,7 @@ public final class ComfortTooltip {
     private static long receivedAt;
     private static Layout shown;
     private static float alpha;
-    private static long last = System.currentTimeMillis();
+    private static long last = Util.getMillis();
 
     private ComfortTooltip() {}
 
@@ -91,7 +92,7 @@ public final class ComfortTooltip {
             if (info != null && !info.pos().equals(bed)) info = null;
             sinceRequest = REQUEST_INTERVAL;
         }
-        boolean waiting = info == null || System.currentTimeMillis() - receivedAt >= FRESH_MS;
+        boolean waiting = info == null || Util.getMillis() - receivedAt >= FRESH_MS;
         if (++sinceRequest >= (waiting ? RETRY_INTERVAL : REQUEST_INTERVAL)) {
             sinceRequest = 0;
             MTClientNetwork.sendToServer(new RequestComfortPacket(bed));
@@ -103,7 +104,7 @@ public final class ComfortTooltip {
         try {
             shown = layout(packet);
             info = packet;
-            receivedAt = System.currentTimeMillis();
+            receivedAt = Util.getMillis();
         } catch (RuntimeException exception) {
             fail(exception);
         }
@@ -148,7 +149,7 @@ public final class ComfortTooltip {
 
     public static void render(GuiGraphics graphics) {
         Minecraft minecraft = Minecraft.getInstance();
-        long now = System.currentTimeMillis();
+        long now = Util.getMillis();
         boolean visible = target != null && info != null && now - receivedAt < FRESH_MS;
         float step = (now - last) / FADE_MS;
         last = now;

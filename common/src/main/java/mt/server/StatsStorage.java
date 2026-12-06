@@ -2,6 +2,7 @@ package mt.server;
 
 import com.google.gson.*;
 import com.google.gson.reflect.TypeToken;
+import mt.common.AtomicFiles;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.storage.LevelResource;
 import org.slf4j.Logger;
@@ -72,7 +73,7 @@ public class StatsStorage {
 
     private static void writeAtomically(Path savePath) {
         try {
-            mt.common.AtomicFiles.writeString(savePath, GSON.toJson(stats, STATS_TYPE));
+            AtomicFiles.writeString(savePath, GSON.toJson(stats, STATS_TYPE));
             dirty = false;
         } catch (IOException e) {
             LOGGER.error("[StatsStorage] Failed to save stats", e);
@@ -80,14 +81,7 @@ public class StatsStorage {
     }
 
     private static Path getStatsFilePath(MinecraftServer server) {
-        if (server == null) return null;
-        try {
-            Path worldDir = server.getWorldPath(LevelResource.ROOT);
-            return worldDir.resolve(STATS_FILE);
-        } catch (Exception e) {
-            LOGGER.error("[StatsStorage] Failed to get save path", e);
-            return null;
-        }
+        return server == null ? null : server.getWorldPath(LevelResource.ROOT).resolve(STATS_FILE);
     }
 
     private static Map<String, SavedPlayerStats> readAll(Path savePath) {

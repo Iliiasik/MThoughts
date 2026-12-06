@@ -32,13 +32,13 @@ class ResourceIntegrityTest {
     private static final List<String> THEMES = List.of("classic", "magic", "tech", "vanilla");
 
     private static final List<String> THEMED_TEXTURES = List.of(
-            "frame", "info", "stats_table", "clock",
+            "frame", "info", "clock",
             "achievement_badge", "tooltip", "button_left", "button_right", "sleeping_hud",
             "comfort_achieved", "comfort_locked");
 
     private static final List<String> BOOK_TEXTURES = List.of("underline");
 
-    private static final List<String> PLANCHET_TEXTURES = List.of("badge", "days");
+    private static final List<String> PLANCHET_TEXTURES = List.of("badge", "days", "stats_table");
 
     private static final List<String> SHARED_TEXTURES = List.of(
             "overlay/nightmares/skull", "hud/scale", "hud/fill", "hud/well_rested",

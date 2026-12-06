@@ -13,6 +13,7 @@ import mt.integration.mca.McaCompat;
 import mt.network.packet.RequestMoonPhasePacket;
 import mt.platform.MTClientNetwork;
 import net.minecraft.ChatFormatting;
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -20,7 +21,6 @@ import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.Mth;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -61,7 +61,6 @@ public class SleepOverlayRenderer {
     private static final float GROUP_TOP_PERCENT = 0.30f;
     private static final int MAX_TEXT_LINES = 6;
     private static final int SHORT_TEXT_LINES = 2;
-    private static final long SLEEP_DEBOUNCE_MS = 200;
 
     private final SleepStateManager sleepStateManager;
     private final SlideService slideService;
@@ -70,19 +69,8 @@ public class SleepOverlayRenderer {
     private final SpaceField spaceField = new SpaceField();
     private final NightmareField nightmareField = new NightmareField();
 
-    private Slide currentSlide;
-    private Slide nextSlide;
-    private Slide outgoingSlide;
-    private long visibleStartTime;
-    private long transitionStart;
-    private long lastSleepEndTime;
-    private int currentSlideDuration;
-    private float incomingAlpha = 0f;
-    private float outgoingAlpha = 0f;
-    private SlideState slideState = SlideState.HIDDEN;
-    private boolean isOverlayVisible = false;
-    private float presence = 0f;
-    private long presenceUpdatedAt;
+    private final SleepPresence presence = new SleepPresence();
+    private final SlideSequencer slides;
     private float overlayAlpha = 0f;
     private boolean texturesWarm = false;
     private int moonPhase = 0;
@@ -90,10 +78,6 @@ public class SleepOverlayRenderer {
 
     private final LayoutCache currentCache = new LayoutCache();
     private final LayoutCache outgoingCache = new LayoutCache();
-
-    private enum SlideState {
-        HIDDEN, VISIBLE, TRANSITION
-    }
 
     private record TextLayout(List<String> lines, float scale) {}
 
@@ -118,6 +102,27 @@ public class SleepOverlayRenderer {
         this.sleepStateManager = sleepStateManager;
         this.slideService = slideService;
         this.config = config;
+        this.slides = new SlideSequencer(new SlideSequencer.Source() {
+            @Override
+            public Slide next() {
+                return getNightmareAwareSlide();
+            }
+
+            @Override
+            public int durationMs(Slide slide) {
+                return config.getSlideDisplayTime(slideService.relativeLength(slide));
+            }
+
+            @Override
+            public int fadeOutMs() {
+                return config.getFadeOutDurationMs();
+            }
+
+            @Override
+            public int fadeInMs() {
+                return config.getFadeInDurationMs();
+            }
+        });
     }
 
     public void setMoonPhase(int moonPhase) {
@@ -128,21 +133,14 @@ public class SleepOverlayRenderer {
         if (!config.isEnableOverlay()) return;
         warmTextures();
 
-        long now = System.currentTimeMillis();
-        updatePresence(now);
+        long now = Util.getMillis();
+        SleepStateManager.Phase phase = sleepStateManager.phase();
+        fadePresence(now);
+        SleepPresence.Change change = presence.track(now, phase);
+        if (change == SleepPresence.Change.STARTED) onSleepStart(now);
+        else if (change == SleepPresence.Change.ENDED) onSleepEnd();
 
-        if (sleepStateManager.justStoppedSleeping()) lastSleepEndTime = now;
-
-        if (sleepStateManager.justStartedSleeping()) {
-            boolean wasRecentlySleeping = (now - lastSleepEndTime) < SLEEP_DEBOUNCE_MS;
-            if (!isOverlayVisible && !wasRecentlySleeping) onSleepStart();
-        }
-
-        if (!sleepStateManager.isSleeping() && isOverlayVisible) {
-            if ((now - lastSleepEndTime) >= SLEEP_DEBOUNCE_MS && presence <= 0f) onSleepEnd();
-        }
-
-        if (sleepStateManager.isSleeping() && isOverlayVisible) {
+        if (phase.sleeping() && presence.visible()) {
             syncNightmareState(now);
             if (config.isEnableStarDust() && !isNightmareOverlay) {
                 starField.tick(now);
@@ -161,14 +159,8 @@ public class SleepOverlayRenderer {
         texturesWarm = true;
     }
 
-    private void updatePresence(long now) {
-        long elapsed = Math.max(0L, now - presenceUpdatedAt);
-        presenceUpdatedAt = now;
-        if (isOverlayVisible && sleepStateManager.isSleeping()) {
-            presence = Math.min(1f, presence + elapsed / (float) Math.max(1, config.getOverlayFadeInMs()));
-        } else {
-            presence = Math.max(0f, presence - elapsed / (float) Math.max(1, config.getOverlayFadeOutMs()));
-        }
+    private void fadePresence(long now) {
+        presence.fade(now, sleepStateManager.phase(), config.getOverlayFadeInMs(), config.getOverlayFadeOutMs());
     }
 
     private void syncNightmareState(long now) {
@@ -180,12 +172,7 @@ public class SleepOverlayRenderer {
     }
 
     private void startSlides(long now) {
-        currentSlide = getNightmareAwareSlide();
-        nextSlide = getNightmareAwareSlide();
-        outgoingSlide = null;
-        outgoingAlpha = 0f;
-        incomingAlpha = 1f;
-        showCurrent(now);
+        slides.start(now);
         if (isNightmareOverlay) {
             nightmareField.reset(now);
         } else {
@@ -194,30 +181,15 @@ public class SleepOverlayRenderer {
         }
     }
 
-    private void showCurrent(long now) {
-        visibleStartTime = now;
-        currentSlideDuration = config.getSlideDisplayTime(slideService.relativeLength(currentSlide));
-        slideState = SlideState.VISIBLE;
-    }
-
-    private void onSleepStart() {
+    private void onSleepStart(long now) {
         MTClientNetwork.sendToServer(new RequestMoonPhasePacket());
         prewarmSummaryHeads();
         isNightmareOverlay = WellRestedClientState.isNightmareMode();
-        isOverlayVisible = true;
-        long now = System.currentTimeMillis();
-        presenceUpdatedAt = now;
         startSlides(now);
     }
 
     private void onSleepEnd() {
-        currentSlide = null;
-        nextSlide = null;
-        outgoingSlide = null;
-        slideState = SlideState.HIDDEN;
-        incomingAlpha = 0f;
-        outgoingAlpha = 0f;
-        isOverlayVisible = false;
+        slides.stop();
         isNightmareOverlay = false;
     }
 
@@ -237,58 +209,17 @@ public class SleepOverlayRenderer {
         return slideService.next();
     }
 
-    private void updateSlideState() {
-        long now = System.currentTimeMillis();
-        switch (slideState) {
-            case VISIBLE -> {
-                incomingAlpha = 1f;
-                outgoingAlpha = 0f;
-                if (now - visibleStartTime >= currentSlideDuration) {
-                    outgoingSlide = currentSlide;
-                    currentSlide = nextSlide != null ? nextSlide : getNightmareAwareSlide();
-                    nextSlide = getNightmareAwareSlide();
-                    transitionStart = now;
-                    outgoingAlpha = 1f;
-                    incomingAlpha = 0f;
-                    slideState = SlideState.TRANSITION;
-                }
-            }
-            case TRANSITION -> {
-                long elapsed = now - transitionStart;
-                int fadeOut = Math.max(1, config.getFadeOutDurationMs());
-                int fadeIn = Math.max(1, config.getFadeInDurationMs());
-                float outP = Mth.clamp(elapsed / (float) fadeOut, 0.0f, 1.0f);
-                float inP = Mth.clamp((elapsed - fadeOut) / (float) fadeIn, 0.0f, 1.0f);
-                outgoingAlpha = 1f - RenderUtils.easeInOut(outP);
-                incomingAlpha = RenderUtils.easeInOut(inP);
-                if (inP >= 1f) {
-                    outgoingSlide = null;
-                    outgoingAlpha = 0f;
-                    incomingAlpha = 1f;
-                    showCurrent(now);
-                }
-            }
-            case HIDDEN -> {
-                incomingAlpha = 0f;
-                outgoingAlpha = 0f;
-            }
-        }
-    }
-
     public void render(GuiGraphics context, int screenWidth, int screenHeight) {
         if (!config.isEnableOverlay()) return;
-        updatePresence(System.currentTimeMillis());
-        if (!isShowing()) return;
-        overlayAlpha = RenderUtils.easeInOut(presence);
+        long now = Util.getMillis();
+        fadePresence(now);
+        if (!presence.showing()) return;
+        overlayAlpha = RenderUtils.easeInOut(presence.presence());
         renderOverlay(context, screenWidth, screenHeight);
         context.flush();
-        updateSlideState();
-        renderContent(context, screenWidth, screenHeight);
+        slides.update(now);
+        renderContent(context, screenWidth, screenHeight, now);
         context.flush();
-    }
-
-    private boolean isShowing() {
-        return isOverlayVisible && presence > 0f;
     }
 
     private void renderOverlay(GuiGraphics context, int w, int h) {
@@ -311,7 +242,7 @@ public class SleepOverlayRenderer {
         context.flush();
     }
 
-    private void renderContent(GuiGraphics context, int w, int h) {
+    private void renderContent(GuiGraphics context, int w, int h, long now) {
         Minecraft mc = Minecraft.getInstance();
         Font font = mc.font;
 
@@ -364,21 +295,22 @@ public class SleepOverlayRenderer {
             renderImage(context, centerX, imageTop, imageSize);
         }
 
-        if (outgoingSlide != null && outgoingAlpha > 0.01f) {
-            TextLayout outgoing = outgoingCache.get(outgoingSlide, font, textAreaWidth, textScale);
+        float outgoingAlpha = slides.outgoingAlpha();
+        if (slides.outgoing() != null && outgoingAlpha > 0.01f) {
+            TextLayout outgoing = outgoingCache.get(slides.outgoing(), font, textAreaWidth, textScale);
             float drift = VIRTUAL_TEXT_DRIFT * baseScale * (1f - outgoingAlpha);
             drawLayout(context, font, outgoing, centerX - drift, textTop, lineHeight, outgoingAlpha * overlayAlpha);
         }
 
-        if (currentSlide != null && incomingAlpha > 0.01f) {
-            TextLayout currentLayout = currentCache.get(currentSlide, font, textAreaWidth, textScale);
+        float incomingAlpha = slides.incomingAlpha();
+        if (slides.current() != null && incomingAlpha > 0.01f) {
+            TextLayout currentLayout = currentCache.get(slides.current(), font, textAreaWidth, textScale);
             float drift = VIRTUAL_TEXT_DRIFT * baseScale * (1f - incomingAlpha);
             drawLayout(context, font, currentLayout, centerX + drift, textTop, lineHeight, incomingAlpha * overlayAlpha);
         }
 
-        if (showProgress && currentSlide != null && slideState != SlideState.HIDDEN) {
-            float frac = slideState == SlideState.VISIBLE ? slideProgress() : 0f;
-            drawProgress(context, centerX, progressTop, progressHeight, progressScale, frac, incomingAlpha * overlayAlpha);
+        if (showProgress && slides.active()) {
+            drawProgress(context, centerX, progressTop, progressHeight, progressScale, slides.progress(now), incomingAlpha * overlayAlpha);
         }
     }
 
@@ -496,12 +428,6 @@ public class SleepOverlayRenderer {
         context.pose().popPose();
     }
 
-    private float slideProgress() {
-        if (currentSlideDuration <= 0) return 0f;
-        long elapsed = System.currentTimeMillis() - visibleStartTime;
-        return Mth.clamp(elapsed / (float) currentSlideDuration, 0.0f, 1.0f);
-    }
-
     public static List<String> wrapText(String raw, Font font, int maxWidth) {
         List<String> lines = new ArrayList<>();
         String text = raw == null ? null : ChatFormatting.stripFormatting(raw);
@@ -554,14 +480,14 @@ public class SleepOverlayRenderer {
     }
 
     public boolean shouldHideCrosshair() {
-        return isShowing();
+        return presence.showing();
     }
 
     public boolean shouldHideChat() {
-        return config.isHideChatWhenSleeping() && isShowing();
+        return config.isHideChatWhenSleeping() && presence.showing();
     }
 
     public boolean shouldHideHudMessages() {
-        return config.isHideHudMessagesWhenSleeping() && isShowing();
+        return config.isHideHudMessagesWhenSleeping() && presence.showing();
     }
 }

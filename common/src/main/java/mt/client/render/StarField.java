@@ -2,6 +2,7 @@ package mt.client.render;
 
 import mt.client.ui.engine.RenderHelper;
 import mt.client.ui.engine.RenderUtils;
+import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
 
 import java.util.List;
@@ -22,7 +23,7 @@ public class StarField {
     private final boolean[] big = new boolean[STAR_COUNT];
     private final Random rng = new Random();
     private long nextShuffle;
-    private long origin = System.currentTimeMillis();
+    private long origin = Util.getMillis();
 
     public StarField() {
         regenerate();
@@ -46,7 +47,7 @@ public class StarField {
                        float fade) {
         int contentMargin = Math.round(CONTENT_MARGIN_VIRTUAL * baseScale);
         int edgeMargin = Math.round(SpaceField.EDGE_MARGIN_VIRTUAL * baseScale);
-        float elapsed = System.currentTimeMillis() - origin;
+        float elapsed = Util.getMillis() - origin;
 
         for (int i = 0; i < STAR_COUNT; i++) {
             float twinkle = SpaceField.settle(0.35f + 0.65f * (float) Math.sin(elapsed * speed[i] + phase[i]), elapsed);

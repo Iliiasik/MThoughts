@@ -1,0 +1,369 @@
+package mt.client.ui.config;
+
+import mt.common.EditorData;
+import mt.common.UserSlide;
+import mt.config.MidnightThoughtsConfig;
+import mt.network.packet.ConfigSnapshotPacket;
+import mt.network.packet.EditorUploadPacket;
+import mt.network.packet.SaveConfigResultPacket;
+import mt.server.AchievementDefinition;
+import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class EditSessionTest {
+
+    private static final class FakePort implements EditSession.Port {
+        final MidnightThoughtsConfig local = MidnightThoughtsConfig.defaults();
+        final List<EditorUploadPacket> uploads = new ArrayList<>();
+        final List<MidnightThoughtsConfig> applied = new ArrayList<>();
+        int requests;
+        int slidesWritten;
+        int achievementsWritten;
+        int backups;
+        boolean host;
+        boolean failWrites;
+
+        @Override
+        public void requestSnapshot() {
+            requests++;
+        }
+
+        @Override
+        public void upload(EditorUploadPacket packet) {
+            uploads.add(packet);
+        }
+
+        @Override
+        public void writeSlides(Map<String, Map<String, List<UserSlide>>> slides) throws IOException {
+            if (failWrites) throw new IOException("disk full");
+            slidesWritten++;
+        }
+
+        @Override
+        public void writeAchievements(List<AchievementDefinition> achievements) throws IOException {
+            if (failWrites) throw new IOException("disk full");
+            achievementsWritten++;
+        }
+
+        @Override
+        public void backupConfig() {
+            backups++;
+        }
+
+        @Override
+        public void applyConfig(MidnightThoughtsConfig config) {
+            applied.add(config);
+        }
+
+        @Override
+        public MidnightThoughtsConfig localConfig() {
+            return local;
+        }
+
+        @Override
+        public boolean hostsWorld() {
+            return host;
+        }
+    }
+
+    private static EditorData data() {
+        EditorData data = new EditorData();
+        data.config = MidnightThoughtsConfig.defaults();
+        data.slides = new LinkedHashMap<>();
+        data.achievements = new ArrayList<>();
+        return data;
+    }
+
+    private static EditSession local(FakePort port) {
+        return new EditSession(port, EditorDraft.of(data()), false);
+    }
+
+    private static EditSession remote(FakePort port, boolean canEdit) {
+        EditSession session = new EditSession(port, EditorDraft.of(data()), true);
+        session.start();
+        session.onSnapshot(new ConfigSnapshotPacket(1, canEdit, data().toJson()));
+        return session;
+    }
+
+    private static void addSlide(EditSession session) {
+        session.draft().slides("en_us", "facts").add(UserSlide.of("A new thought."));
+        session.draft().touch();
+    }
+
+    private static void toggleServerOption(EditSession session) {
+        MidnightThoughtsConfig.ServerSettings server = session.draft().config.getServer();
+        server.resetPhantomTimerForNonSleepers = !server.resetPhantomTimerForNonSleepers;
+        session.draft().touch();
+    }
+
+    private static void changePersonal(EditSession session) {
+        session.draft().config.getUi().summaryScale = 3;
+        session.draft().touch();
+    }
+
+    private static SaveConfigResultPacket result(SaveConfigResultPacket.Status status, int revision) {
+        return new SaveConfigResultPacket(status, revision);
+    }
+
+    @Test
+    void localSaveWritesOnlyWhatChanged() {
+        FakePort port = new FakePort();
+        EditSession session = local(port);
+        addSlide(session);
+
+        assertEquals(EditSession.Outcome.DONE, session.save());
+        assertEquals(1, port.slidesWritten);
+        assertEquals(0, port.achievementsWritten);
+        assertTrue(port.applied.isEmpty(), "the config did not change");
+        assertFalse(session.hasUnsavedChanges());
+        assertEquals(EditSession.Outcome.IGNORED, session.save(), "nothing left to save");
+    }
+
+    @Test
+    void touchedButUnchangedSaveWritesNothing() {
+        FakePort port = new FakePort();
+        EditSession session = local(port);
+        session.draft().touch();
+
+        assertEquals(EditSession.Outcome.DONE, session.save());
+        assertEquals(0, port.slidesWritten);
+        assertTrue(port.applied.isEmpty());
+        assertFalse(session.canSave(true));
+    }
+
+    @Test
+    void resetAllBacksUpBeforeApplying() {
+        FakePort port = new FakePort();
+        EditorData changed = data();
+        changed.config.getServer().resetPhantomTimerForNonSleepers = false;
+        EditSession session = new EditSession(port, EditorDraft.of(changed), false);
+        session.resetAll();
+
+        assertEquals(EditSession.Outcome.DONE, session.save());
+        assertEquals(1, port.backups);
+        assertEquals(1, port.applied.size());
+    }
+
+    @Test
+    void failedWriteKeepsTheChanges() {
+        FakePort port = new FakePort();
+        port.failWrites = true;
+        EditSession session = local(port);
+        addSlide(session);
+
+        assertEquals(EditSession.Outcome.WRITE_FAILED, session.saveAndClose());
+        assertTrue(session.hasUnsavedChanges());
+    }
+
+    @Test
+    void loadingAsksForTheServerSnapshotOnce() {
+        FakePort port = new FakePort();
+        EditSession session = new EditSession(port, EditorDraft.of(data()), true);
+        session.start();
+        session.start();
+
+        assertEquals(EditSession.Mode.LOADING, session.mode());
+        assertEquals(1, port.requests);
+        assertFalse(session.canEdit());
+    }
+
+    @Test
+    void snapshotDecidesBetweenEditAndReadOnly() {
+        assertEquals(EditSession.Mode.EDIT, remote(new FakePort(), true).mode());
+        EditSession reader = remote(new FakePort(), false);
+        assertEquals(EditSession.Mode.READ_ONLY, reader.mode());
+        assertFalse(reader.canEdit());
+    }
+
+    @Test
+    void brokenSnapshotIsIgnored() {
+        FakePort port = new FakePort();
+        EditSession session = new EditSession(port, EditorDraft.of(data()), true);
+        assertFalse(session.onSnapshot(new ConfigSnapshotPacket(4, true, "not json")));
+        assertEquals(EditSession.Mode.LOADING, session.mode());
+    }
+
+    @Test
+    void snapshotKeepsThePersonalSettingsBeingEdited() {
+        FakePort port = new FakePort();
+        EditSession session = new EditSession(port, EditorDraft.of(data()), true);
+        changePersonal(session);
+        session.onSnapshot(new ConfigSnapshotPacket(2, true, data().toJson()));
+
+        assertEquals(3, session.draft().config.getUi().summaryScale);
+        assertTrue(session.hasUnsavedChanges());
+    }
+
+    @Test
+    void remoteSaveUploadsAndWaitsForTheServer() {
+        FakePort port = new FakePort();
+        EditSession session = remote(port, true);
+        toggleServerOption(session);
+
+        assertEquals(EditSession.Outcome.SENT, session.save());
+        assertFalse(port.uploads.isEmpty());
+        assertEquals(1, port.uploads.get(0).baseRevision());
+        assertFalse(port.uploads.get(0).force());
+        assertTrue(session.saving());
+        assertFalse(session.canSave(true), "no second save while waiting");
+
+        assertEquals(EditSession.Outcome.DONE, session.onSaveResult(result(SaveConfigResultPacket.Status.SAVED, 2)));
+        assertFalse(session.saving());
+        assertFalse(session.hasUnsavedChanges());
+        assertFalse(session.onRevision(2, false), "own revision is not news");
+        assertEquals(1, port.requests);
+    }
+
+    @Test
+    void savingBeforeClosingClosesOnceTheServerAgrees() {
+        FakePort port = new FakePort();
+        EditSession session = remote(port, true);
+        toggleServerOption(session);
+
+        assertEquals(EditSession.Outcome.SENT, session.saveAndClose());
+        assertEquals(EditSession.Outcome.CLOSE, session.onSaveResult(result(SaveConfigResultPacket.Status.SAVED, 2)));
+    }
+
+    @Test
+    void conflictCanBeOverwrittenWithoutClosing() {
+        FakePort port = new FakePort();
+        EditSession session = remote(port, true);
+        toggleServerOption(session);
+        session.saveAndClose();
+
+        assertEquals(EditSession.Outcome.CONFLICT, session.onSaveResult(result(SaveConfigResultPacket.Status.CONFLICT, 5)));
+        assertTrue(session.hasUnsavedChanges(), "the edit survives a conflict");
+        assertEquals(EditSession.Outcome.SENT, session.overwrite());
+        assertTrue(port.uploads.get(port.uploads.size() - 1).force());
+        assertEquals(EditSession.Outcome.DONE, session.onSaveResult(result(SaveConfigResultPacket.Status.SAVED, 6)),
+                "the conflict cancelled the close");
+    }
+
+    @Test
+    void deniedSaveReloadsTheServerState() {
+        FakePort port = new FakePort();
+        EditSession session = remote(port, true);
+        toggleServerOption(session);
+        session.save();
+
+        assertEquals(EditSession.Outcome.DENIED, session.onSaveResult(result(SaveConfigResultPacket.Status.DENIED, 1)));
+        assertEquals(EditSession.Mode.LOADING, session.mode());
+        assertEquals(2, port.requests);
+    }
+
+    @Test
+    void invalidSaveIsReported() {
+        FakePort port = new FakePort();
+        EditSession session = remote(port, true);
+        toggleServerOption(session);
+        session.save();
+
+        assertEquals(EditSession.Outcome.INVALID, session.onSaveResult(result(SaveConfigResultPacket.Status.INVALID, 1)));
+        assertFalse(session.saving());
+    }
+
+    @Test
+    void newRevisionRefreshesSilentlyWithoutServerEdits() {
+        FakePort port = new FakePort();
+        EditSession session = remote(port, true);
+
+        assertFalse(session.onRevision(2, false));
+        assertEquals(2, port.requests, "a silent refresh asks for the snapshot");
+        assertFalse(session.onRevision(3, false), "no second request while one is pending");
+        assertEquals(2, port.requests);
+    }
+
+    @Test
+    void personalEditsDoNotBlockTheSilentRefresh() {
+        FakePort port = new FakePort();
+        EditSession session = remote(port, true);
+        changePersonal(session);
+
+        assertFalse(session.onRevision(2, false));
+        assertEquals(2, port.requests);
+    }
+
+    @Test
+    void serverEditsAskBeforeRefreshing() {
+        FakePort port = new FakePort();
+        EditSession session = remote(port, true);
+        toggleServerOption(session);
+
+        assertTrue(session.onRevision(2, false));
+        assertEquals(1, port.requests, "the player decides first");
+        assertFalse(session.onRevision(2, true), "never on top of another dialog");
+        assertFalse(session.onRevision(1, false), "same revision is not news");
+    }
+
+    @Test
+    void slideEditsAlsoAskBeforeRefreshing() {
+        EditSession session = remote(new FakePort(), true);
+        addSlide(session);
+        assertTrue(session.onRevision(2, false));
+    }
+
+    @Test
+    void personalOnlySaveOnAServerStaysLocal() {
+        FakePort port = new FakePort();
+        EditSession session = remote(port, true);
+        changePersonal(session);
+
+        assertEquals(EditSession.Outcome.DONE, session.save());
+        assertTrue(port.uploads.isEmpty(), "personal settings never go to the server");
+        assertEquals(1, port.applied.size());
+        assertEquals(3, port.applied.get(0).getUi().summaryScale);
+    }
+
+    @Test
+    void readerSavesOnlyPersonalSettings() {
+        FakePort port = new FakePort();
+        EditSession session = remote(port, false);
+        changePersonal(session);
+
+        assertEquals(EditSession.Outcome.DONE, session.save());
+        assertTrue(port.uploads.isEmpty());
+        assertEquals(1, port.applied.size());
+        assertFalse(session.hasUnsavedChanges());
+    }
+
+    @Test
+    void resetAllOnAServerKeepsThePersonalSettings() {
+        FakePort port = new FakePort();
+        EditSession session = remote(port, true);
+        changePersonal(session);
+        session.resetAll();
+        assertEquals(3, session.draft().config.getUi().summaryScale);
+
+        FakePort hostPort = new FakePort();
+        hostPort.host = true;
+        EditSession hosted = remote(hostPort, true);
+        changePersonal(hosted);
+        hosted.resetAll();
+        assertEquals(MidnightThoughtsConfig.SUMMARY_SCALE_AUTO, hosted.draft().config.getUi().summaryScale);
+    }
+
+    @Test
+    void tooLargeUploadIsRefusedBeforeSending() {
+        FakePort port = new FakePort();
+        EditSession session = remote(port, true);
+        String text = "x".repeat(1000);
+        List<UserSlide> slides = session.draft().slides("en_us", "facts");
+        int count = EditorUploadPacket.CHUNK_BYTES * EditorUploadPacket.MAX_CHUNKS / text.length() + 10;
+        for (int i = 0; i < count; i++) slides.add(UserSlide.of(text + i));
+        session.draft().touch();
+
+        assertEquals(EditSession.Outcome.TOO_LARGE, session.saveAndClose());
+        assertTrue(port.uploads.isEmpty());
+        assertFalse(session.saving());
+        assertTrue(session.hasUnsavedChanges());
+    }
+}

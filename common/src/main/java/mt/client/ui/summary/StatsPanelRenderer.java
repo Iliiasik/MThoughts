@@ -20,11 +20,14 @@ public final class StatsPanelRenderer {
     };
 
     private static final float LEADER_ALPHA = 0.6f;
+    static final long COUNT_BASE_MS = 500;
+    static final long COUNT_PER_DECADE_MS = 200;
+    static final long COUNT_MAX_MS = 2000;
 
     private StatsPanelRenderer() {}
 
     public static void render(GuiGraphics context, Font font, DailySummaryPacket.PlayerDailySummary player,
-                              SummaryLayout layout, float fadeAlpha, float countProgress) {
+                              SummaryLayout layout, float fadeAlpha, long countElapsed) {
         int x = layout.panelX();
         int y = layout.panelY();
         int width = layout.panelWidth();
@@ -35,7 +38,7 @@ public final class StatsPanelRenderer {
                     x, y, width, height, fadeAlpha);
         }
         int[] values = values(player);
-        renderTable(context, font, values, counted(values, countProgress), layout, fadeAlpha);
+        renderTable(context, font, values, counted(values, countElapsed), layout, fadeAlpha);
     }
 
     private static void renderTable(GuiGraphics context, Font font, int[] values, int[] shown,
@@ -83,12 +86,17 @@ public final class StatsPanelRenderer {
         return dots;
     }
 
-    static int[] counted(int[] values, float progress) {
-        if (progress >= 1.0f) return values;
-        float eased = Math.max(0.0f, progress) * (2.0f - Math.max(0.0f, progress));
+    static long countDuration(int value) {
+        long decades = Math.round(COUNT_PER_DECADE_MS * Math.log10(Math.max(1, Math.abs((long) value))));
+        return Math.min(COUNT_MAX_MS, COUNT_BASE_MS + decades);
+    }
+
+    static int[] counted(int[] values, long elapsed) {
         int[] shown = new int[values.length];
         for (int i = 0; i < values.length; i++) {
-            shown[i] = (int) Math.round(values[i] * (double) eased);
+            double progress = Math.min(1.0, Math.max(0L, elapsed) / (double) countDuration(values[i]));
+            double eased = progress * (2.0 - progress);
+            shown[i] = progress >= 1.0 ? values[i] : (int) Math.round(values[i] * eased);
         }
         return shown;
     }

@@ -7,6 +7,7 @@ import mt.client.manager.WellRestedClientState;
 import mt.client.ui.ComfortTooltip;
 import mt.client.ui.SleepingPlayersHud;
 import mt.client.ui.config.MidnightThoughtsConfigScreen;
+import mt.config.MidnightThoughtsConfig;
 import mt.network.packet.ComfortInfoPacket;
 import mt.network.packet.ConfigRevisionPacket;
 import mt.network.packet.ConfigSnapshotPacket;
@@ -23,7 +24,7 @@ import net.minecraft.client.Minecraft;
 public class ClientPacketHandlers {
 
     public static void handleDailySummary(DailySummaryPacket packet) {
-        if (mt.config.MidnightThoughtsConfig.getInstance().isEnableDailySummaryScreen()) {
+        if (MidnightThoughtsConfig.getInstance().isEnableDailySummaryScreen()) {
             MTClient.showSummary(packet.summaries());
         }
     }

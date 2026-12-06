@@ -6,6 +6,8 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import mt.common.AtomicFiles;
+import mt.common.SupportedLanguages;
 import mt.common.UserSlide;
 import mt.config.MidnightThoughtsConfig;
 import mt.network.packet.UserContentPacket;
@@ -27,7 +29,7 @@ public class UserContentInitializer {
     private static final Logger LOGGER = LoggerFactory.getLogger("MidnightThoughts");
 
     public static final List<String> CATEGORIES = List.of("facts", "lore", "nightmares", "special", "surreal");
-    private static final List<String> ALL_LANGUAGES = mt.common.SupportedLanguages.codes();
+    private static final List<String> ALL_LANGUAGES = SupportedLanguages.codes();
     private static final String EMPTY_CONTENT = "{\n  \"entries\": []\n}\n";
 
     public static final int MAX_ENTRY_LENGTH = 4096;
@@ -93,7 +95,7 @@ public class UserContentInitializer {
                 String json = WRITER.toJson(root);
                 if (sameContent(file, json)) continue;
                 Files.createDirectories(file.getParent());
-                mt.common.AtomicFiles.writeString(file, json);
+                AtomicFiles.writeString(file, json);
             }
         }
         invalidateCache();

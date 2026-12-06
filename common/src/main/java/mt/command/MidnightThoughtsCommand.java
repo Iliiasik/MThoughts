@@ -25,6 +25,7 @@ import net.minecraft.server.level.ServerPlayer;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Locale;
 
 public final class MidnightThoughtsCommand {
 
@@ -260,7 +261,7 @@ public final class MidnightThoughtsCommand {
 
     private static String formatTicks(int ticks) {
         int totalSeconds = ticks / 20;
-        return totalSeconds / 60 + ":" + String.format("%02d", totalSeconds % 60);
+        return totalSeconds / 60 + ":" + String.format(Locale.ROOT, "%02d", totalSeconds % 60);
     }
 
     private static void doReloadConfig(MinecraftServer server) {

@@ -9,6 +9,7 @@ import mt.client.render.StarField;
 import mt.client.ui.engine.RenderHelper;
 import mt.client.ui.engine.RenderUtils;
 import mt.config.MidnightThoughtsConfig;
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -48,7 +49,7 @@ final class OverlayPreview {
     private final SpaceField space = new SpaceField();
     private final NightmareField nightmares = new NightmareField();
     private final boolean nightmare;
-    private long origin = System.currentTimeMillis();
+    private long origin = Util.getMillis();
     private long phaseStart = origin;
     private long phaseLength = 1;
     private Phase phase = Phase.IN;
@@ -63,7 +64,7 @@ final class OverlayPreview {
     }
 
     void restart() {
-        long now = System.currentTimeMillis();
+        long now = Util.getMillis();
         origin = now;
         phaseStart = now;
         phaseLength = 1;
@@ -80,7 +81,7 @@ final class OverlayPreview {
     void paint(GuiGraphics graphics, MidnightThoughtsConfig.SleepOverlaySettings o, int x, int y, int w, int h,
                float alpha) {
         Font font = Minecraft.getInstance().font;
-        Timeline time = timeline(o, System.currentTimeMillis());
+        Timeline time = timeline(o, Util.getMillis());
         Matrix4f pose = graphics.pose().last().pose();
         int shiftX = Math.round(pose.m30());
         int shiftY = Math.round(pose.m31());

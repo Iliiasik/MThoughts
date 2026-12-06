@@ -8,6 +8,7 @@ import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import mt.MTConstants;
 import mt.client.ui.engine.RenderUtils;
+import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.texture.TextureManager;
@@ -73,7 +74,7 @@ public class SpaceField {
     private int placed;
     private int layoutWidth = -1;
     private int layoutHeight = -1;
-    private long origin = System.currentTimeMillis();
+    private long origin = Util.getMillis();
     private boolean dirty = true;
 
     private static ResourceLocation texture(String name) {
@@ -172,7 +173,7 @@ public class SpaceField {
 
     public void render(GuiGraphics context, float fade) {
         if (placed == 0) return;
-        float elapsed = System.currentTimeMillis() - origin;
+        float elapsed = Util.getMillis() - origin;
         Matrix4f pose = context.pose().last().pose();
         BufferBuilder buffer = Tesselator.getInstance().getBuilder();
         Arrays.fill(drawn, 0, placed, false);

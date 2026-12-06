@@ -1,6 +1,7 @@
 package mt.client.render;
 
 import mt.client.ui.engine.RenderUtils;
+import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
 
 public class NightmareField {
@@ -19,14 +20,14 @@ public class NightmareField {
     private static final float EDGE_WIDTH_MIN = 0.16f;
     private static final float EDGE_WIDTH_MAX = 0.34f;
 
-    private long origin = System.currentTimeMillis();
+    private long origin = Util.getMillis();
 
     public void reset(long now) {
         origin = now;
     }
 
     public void render(GuiGraphics context, int w, int h, float alpha) {
-        float elapsed = Math.max(0f, System.currentTimeMillis() - origin);
+        float elapsed = Math.max(0f, Util.getMillis() - origin);
 
         int edge = RenderUtils.alphaByte(EDGE_ALPHA * alpha);
         int bandHeight = Math.round(h * lerp(EDGE_HEIGHT_MIN, EDGE_HEIGHT_MAX, verticalClosure(elapsed)));

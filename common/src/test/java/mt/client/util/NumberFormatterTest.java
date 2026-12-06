@@ -19,10 +19,13 @@ class NumberFormatterTest {
             "1100, 1.1K",
             "1500, 1.5K",
             "9999, 10K",
-            "999999, 1000K",
+            "999949, 999.9K",
+            "999950, 1M",
+            "999999, 1M",
             "1000000, 1M",
             "1500000, 1.5M",
-            "999999999, 1000M",
+            "999949999, 999.9M",
+            "999999999, 1B",
             "1000000000, 1B",
             "2147483647, 2.1B"
     })
@@ -64,6 +67,14 @@ class NumberFormatterTest {
             String formatted = NumberFormatter.formatLargeNumber(value);
             assertFalse(formatted.isEmpty(), "empty label for " + value);
             assertTrue(formatted.length() <= 7, "label too wide for the badge: " + formatted);
+        }
+    }
+
+    @Test
+    void neverShowsAThousandOfAUnit() {
+        for (long value = 1_000; value < 2_100_000_000L; value += value / 997 + 1) {
+            String formatted = NumberFormatter.formatLargeNumber(value);
+            assertFalse(formatted.startsWith("1000"), value + " was shown as " + formatted);
         }
     }
 

@@ -4,6 +4,8 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import mt.client.ui.engine.RenderUtils;
 import mt.client.ui.summary.SummaryConstants;
 import mt.client.ui.summary.ThemeColors;
+import mt.config.MidnightThoughtsConfig;
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -44,13 +46,13 @@ public class SleepingPlayersHud {
         if (client.player == null) {
             return;
         }
-        if (mt.config.MidnightThoughtsConfig.getInstance().isHideSleepingPlayersHud()) {
+        if (MidnightThoughtsConfig.getInstance().isHideSleepingPlayersHud()) {
             return;
         }
 
         boolean shouldShow = sleepingCount > 0 && totalPlayers > 0;
 
-        long now = System.currentTimeMillis();
+        long now = Util.getMillis();
         float step = fadeStep(now, lastRenderTime);
         lastRenderTime = now;
 

@@ -21,7 +21,7 @@ public final class AchievementRenderer {
 
         int size = layout.achievementSize();
         int step = size + layout.s(SummaryLayout.ACHIEVEMENT_GAP);
-        int startX = layout.achievementsX(count);
+        int startX = layout.achievementsX();
         int y = layout.achievementsY();
 
         for (int i = 0; i < count; i++) {

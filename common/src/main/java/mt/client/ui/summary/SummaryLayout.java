@@ -154,10 +154,6 @@ public final class SummaryLayout {
         return s(SummaryConstants.BADGE_TEXTURE_HEIGHT + (lines - 1) * BADGE_LINE_STEP);
     }
 
-    public int headlineBottom() {
-        return y(BOOK_HEADLINE_BOTTOM);
-    }
-
     public int underlineY() {
         return y(BOOK_UNDERLINE_Y);
     }
@@ -226,18 +222,18 @@ public final class SummaryLayout {
         return y(ACHIEVEMENTS_Y);
     }
 
-    public int achievementsX(int count) {
-        if (book()) return x(LEFT_PAGE_X) + (s(PAGE_WIDTH) - achievementRowWidth(ACHIEVEMENT_COUNT)) / 2;
-        return panelX() + (panelWidth() - achievementRowWidth(count)) / 2;
+    public int achievementsX() {
+        int row = achievementRowWidth();
+        if (book()) return x(LEFT_PAGE_X) + (s(PAGE_WIDTH) - row) / 2;
+        return panelX() + (panelWidth() - row) / 2;
     }
 
     public int achievementSize() {
         return s(SummaryConstants.ACHIEVEMENT_TEXTURE_SIZE);
     }
 
-    public int achievementRowWidth(int count) {
-        if (count <= 0) return 0;
-        return count * achievementSize() + (count - 1) * s(ACHIEVEMENT_GAP);
+    public int achievementRowWidth() {
+        return ACHIEVEMENT_COUNT * achievementSize() + (ACHIEVEMENT_COUNT - 1) * s(ACHIEVEMENT_GAP);
     }
 
     private int tablePadX() {
