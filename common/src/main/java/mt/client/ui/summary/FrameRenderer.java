@@ -4,7 +4,6 @@ import mt.client.ui.engine.RenderHelper;
 import mt.client.ui.engine.RenderUtils;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
 
@@ -25,15 +24,13 @@ public final class FrameRenderer {
                 layout.s(SummaryConstants.INFO_TEXTURE_HEIGHT), fadeAlpha);
     }
 
-    public static void renderBadge(GuiGraphics context, Font font, SummaryLayout layout,
-                                   Component headline, float fadeAlpha) {
+    public static void renderBadge(GuiGraphics context, Font font, SummaryLayout layout, CardText text, float fadeAlpha) {
         float textScale = layout.textScale();
         int inset = layout.s(SummaryConstants.BADGE_BORDER + SummaryConstants.BADGE_INSET);
         int area = layout.badgeAreaWidth();
 
-        List<String> lines = fit(font, headline.getString(), badgeTextWidth(layout), layout.badgeLines());
-        int textWidth = 0;
-        for (String line : lines) textWidth = Math.max(textWidth, RenderUtils.scaledWidth(font, line, textScale));
+        List<String> lines = text.headline;
+        int textWidth = text.headlineWidth;
 
         int width = Math.min(area, textWidth + inset * 2);
         int height = layout.badgeHeight(lines.size());
@@ -72,7 +69,7 @@ public final class FrameRenderer {
         return Math.max(1, Math.round((layout.badgeAreaWidth() - inset * 2) / layout.textScale()));
     }
 
-    private static List<String> fit(Font font, String text, int width, int maxLines) {
+    static List<String> fit(Font font, String text, int width, int maxLines) {
         List<String> lines = new ArrayList<>(maxLines);
         String rest = text;
         while (lines.size() < maxLines - 1) {

@@ -26,56 +26,52 @@ public final class StatsPanelRenderer {
 
     private StatsPanelRenderer() {}
 
-    public static void render(GuiGraphics context, Font font, DailySummaryPacket.PlayerDailySummary player,
-                              SummaryLayout layout, float fadeAlpha, long countElapsed) {
-        int x = layout.panelX();
-        int y = layout.panelY();
-        int width = layout.panelWidth();
-        int height = layout.panelHeight();
-
+    public static void render(GuiGraphics context, Font font, SummaryLayout layout, CardText text,
+                              float fadeAlpha, long countElapsed) {
         if (!layout.book()) {
             RenderHelper.blitTexture(context, SummaryConstants.getStatsTableTexture(),
-                    x, y, width, height, fadeAlpha);
+                    layout.panelX(), layout.panelY(), layout.panelWidth(), layout.panelHeight(), fadeAlpha);
         }
-        int[] values = values(player);
-        renderTable(context, font, values, counted(values, countElapsed), layout, fadeAlpha);
+        renderTable(context, font, layout, text, counted(text.values, countElapsed), fadeAlpha);
     }
 
-    private static void renderTable(GuiGraphics context, Font font, int[] values, int[] shown,
-                                    SummaryLayout layout, float fadeAlpha) {
+    private static void renderTable(GuiGraphics context, Font font, SummaryLayout layout, CardText text, int[] shown,
+                                    float fadeAlpha) {
         ThemeColors.TextStyle style = ThemeColors.current().table();
         int color = style.argb(fadeAlpha);
+        int leaderColor = style.argb(fadeAlpha * LEADER_ALPHA);
         float scale = layout.textScale();
         int left = layout.tableTextLeft();
         int right = layout.tableTextRight();
 
         for (int row = 0; row < SummaryLayout.TABLE_ROWS; row++) {
             int y = layout.tableRowY(row);
-            String value = NumberFormatter.formatLargeNumber(shown[row]);
-            int valueWidth = RenderUtils.scaledWidth(font, value, scale);
-            int reserved = Math.max(valueWidth,
-                    RenderUtils.scaledWidth(font, NumberFormatter.formatLargeNumber(values[row]), scale));
-            int labelBudget = right - left - reserved - layout.s(SummaryLayout.TABLE_MIN_GAP);
-            String label = RenderUtils.truncateWithEllipsis(font,
-                    Component.translatable(TABLE_KEYS[row]).getString(),
-                    Math.max(1, Math.round(labelBudget / scale)));
+            boolean done = shown[row] == text.values[row];
+            String value = done ? text.finals[row] : NumberFormatter.formatLargeNumber(shown[row]);
+            int valueWidth = done ? text.finalWidths[row] : RenderUtils.scaledWidth(font, value, scale);
+            boolean settled = valueWidth <= text.finalWidths[row];
+            String label = settled ? text.labels[row] : label(font, layout, row, valueWidth);
 
             RenderUtils.renderScaledText(context, font, label, left, y, color, scale, style.shadow());
             RenderUtils.renderScaledText(context, font, value, right - valueWidth, y, color, scale, style.shadow());
             if (layout.book()) {
-                renderLeader(context, layout, left + RenderUtils.scaledWidth(font, label, scale), right - reserved, y,
-                        style.argb(fadeAlpha * LEADER_ALPHA));
+                int[] dots = settled ? text.dots[row]
+                        : leaderDots(left + RenderUtils.scaledWidth(font, label, scale), right - valueWidth, layout.scale);
+                renderLeader(context, layout, dots, y, leaderColor);
             }
         }
     }
 
-    private static void renderLeader(GuiGraphics context, SummaryLayout layout, int from, int to,
-                                     int rowY, int color) {
+    static String label(Font font, SummaryLayout layout, int row, int reserved) {
+        int budget = layout.tableTextRight() - layout.tableTextLeft() - reserved - layout.s(SummaryLayout.TABLE_MIN_GAP);
+        return RenderUtils.truncateWithEllipsis(font, Component.translatable(TABLE_KEYS[row]).getString(),
+                Math.max(1, Math.round(budget / layout.textScale())));
+    }
+
+    private static void renderLeader(GuiGraphics context, SummaryLayout layout, int[] dots, int rowY, int color) {
         int dot = layout.s(1);
         int y = rowY + layout.s(SummaryLayout.LEADER_ROW);
-        for (int x : leaderDots(from, to, layout.scale)) {
-            RenderHelper.fillQuad(context, x, y, x + dot, y + dot, color, color, color, color);
-        }
+        for (int x : dots) RenderHelper.fillQuad(context, x, y, x + dot, y + dot, color, color, color, color);
         context.flush();
     }
 
@@ -104,7 +100,7 @@ public final class StatsPanelRenderer {
         return shown;
     }
 
-    private static int[] values(DailySummaryPacket.PlayerDailySummary player) {
+    static int[] values(DailySummaryPacket.PlayerDailySummary player) {
         return new int[]{
                 player.blocksDestroyed(),
                 player.distanceWalked() / 100,

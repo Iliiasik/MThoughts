@@ -8,6 +8,22 @@ import mt.network.packet.SyncConfigPacket;
 
 public class ThemeColors {
 
+    private static final ThemeColor VANILLA = uniform(TextStyle.shadowed(0xFFFFFF));
+    private static final ThemeColor CLASSIC = uniform(TextStyle.flat(0x4F391F));
+    private static final ThemeColor TECH = uniform(TextStyle.shadowed(0xFFFFFF));
+    private static final ThemeColor MAGIC = uniform(TextStyle.flat(0x2C0D26));
+    private static final ThemeColor FALLBACK = new ThemeColor(
+            TextStyle.flat(0x1a1a1a),
+            TextStyle.flat(0x1a1a1a),
+            TextStyle.flat(0x1a1a1a),
+            TextStyle.flat(0x5a3a1a),
+            TextStyle.flat(0x1a1a1a)
+    );
+
+    private static ThemeColor uniform(TextStyle style) {
+        return new ThemeColor(style, style, style, style, style);
+    }
+
     public static String currentTheme() {
         SyncConfigPacket cached = ServerConfigCache.get();
         if (cached != null && MidnightThoughtsConfigValidation.isValidTheme(cached.theme())) {
@@ -22,41 +38,11 @@ public class ThemeColors {
 
     public static ThemeColor getThemeColors(String theme) {
         return switch (theme) {
-            case "vanilla" -> new ThemeColor(
-                    TextStyle.shadowed(0xFFFFFF),
-                    TextStyle.shadowed(0xFFFFFF),
-                    TextStyle.shadowed(0xFFFFFF),
-                    TextStyle.shadowed(0xFFFFFF),
-                    TextStyle.shadowed(0xFFFFFF)
-            );
-            case "classic" -> new ThemeColor(
-                    TextStyle.flat(0x4F391F),
-                    TextStyle.flat(0x4F391F),
-                    TextStyle.flat(0x4F391F),
-                    TextStyle.flat(0x4F391F),
-                    TextStyle.flat(0x4F391F)
-            );
-            case "tech" -> new ThemeColor(
-                    TextStyle.shadowed(0xFFFFFF),
-                    TextStyle.shadowed(0xFFFFFF),
-                    TextStyle.shadowed(0xFFFFFF),
-                    TextStyle.shadowed(0xFFFFFF),
-                    TextStyle.shadowed(0xFFFFFF)
-            );
-            case "magic" -> new ThemeColor(
-                    TextStyle.flat(0x2C0D26),
-                    TextStyle.flat(0x2C0D26),
-                    TextStyle.flat(0x2C0D26),
-                    TextStyle.flat(0x2C0D26),
-                    TextStyle.flat(0x2C0D26)
-            );
-            default -> new ThemeColor(
-                    TextStyle.flat(0x1a1a1a),
-                    TextStyle.flat(0x1a1a1a),
-                    TextStyle.flat(0x1a1a1a),
-                    TextStyle.flat(0x5a3a1a),
-                    TextStyle.flat(0x1a1a1a)
-            );
+            case "vanilla" -> VANILLA;
+            case "classic" -> CLASSIC;
+            case "tech" -> TECH;
+            case "magic" -> MAGIC;
+            default -> FALLBACK;
         };
     }
 

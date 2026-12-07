@@ -29,6 +29,7 @@ public class DailySummaryScreen extends Screen {
     private int currentPage = 0;
     private long countStartTime;
     private float fadeAlpha = 0.0f;
+    private CardText cardText;
 
     public DailySummaryScreen(List<DailySummaryPacket.PlayerDailySummary> players) {
         super(Component.literal("Summary"));
@@ -62,6 +63,7 @@ public class DailySummaryScreen extends Screen {
     protected void init() {
         super.init();
         calculateLayout();
+        cardText = null;
 
         if (cards.size() > 1) {
             addNavigationButtons();
@@ -104,8 +106,9 @@ public class DailySummaryScreen extends Screen {
         if (!cards.isEmpty()) {
             DailySummaryPacket.PlayerDailySummary card = cards.get(Math.min(currentPage, cards.size() - 1));
             FrameRenderer.render(context, layout, fadeAlpha);
-            FrameRenderer.renderBadge(context, font, layout, headline(card), fadeAlpha);
-            CardRenderer.render(context, font, card, layout, fadeAlpha, countElapsed(), hoverAreas);
+            if (cardText == null || !cardText.fits(layout)) cardText = CardText.of(font, layout, card, headline(card));
+            FrameRenderer.renderBadge(context, font, layout, cardText, fadeAlpha);
+            CardRenderer.render(context, font, card, layout, cardText, fadeAlpha, countElapsed(), hoverAreas);
         }
 
         for (GuiEventListener child : this.children()) {

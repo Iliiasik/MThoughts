@@ -90,6 +90,7 @@ public class MidnightThoughtsConfigScreen extends Screen {
     private static final long MAIN_OUT_MS = 450;
     private static final long IN_MS = 300;
     private static final ConfigTab[] EDITORS = {ConfigTab.SLIDES, ConfigTab.ACHIEVEMENTS, ConfigTab.WELL_RESTED};
+    private static final String[] STATUSES = {"local", "loading", "singleplayer", "host", "operator", "readonly"};
 
     private final Screen parent;
     private final NightSky sky = new NightSky();
@@ -328,9 +329,16 @@ public class MidnightThoughtsConfigScreen extends Screen {
         List<FormattedCharSequence> status = font.split(statusText(), STATUS_WIDTH);
         int statusLeft = width - MARGIN;
         for (FormattedCharSequence line : status) statusLeft = Math.min(statusLeft, width - MARGIN - font.width(line));
-        boolean statusBeside = statusLeft >= titleRight + MARGIN * 2;
+        int widestLines = 0;
+        int widest = 0;
+        for (String key : STATUSES) {
+            List<FormattedCharSequence> lines = font.split(Component.translatable(KEY + ".status." + key), STATUS_WIDTH);
+            widestLines = Math.max(widestLines, lines.size());
+            for (FormattedCharSequence line : lines) widest = Math.max(widest, font.width(line));
+        }
+        boolean statusBeside = width - MARGIN - widest >= titleRight + MARGIN * 2;
         int statusY = statusBeside ? MARGIN : headerBottom + STATUS_GAP;
-        int statusBottom = statusY + status.size() * font.lineHeight;
+        int statusBottom = statusY + widestLines * font.lineHeight;
         if (!statusBeside) headerBottom = statusBottom;
         boolean configShown = configX >= bottomRight + MARGIN;
 

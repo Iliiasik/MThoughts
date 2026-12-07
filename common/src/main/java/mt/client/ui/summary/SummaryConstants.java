@@ -3,6 +3,9 @@ package mt.client.ui.summary;
 import mt.MTConstants;
 import net.minecraft.resources.ResourceLocation;
 
+import java.util.HashMap;
+import java.util.Map;
+
 public class SummaryConstants {
 
     public static final int FRAME_TEXTURE_WIDTH = 260;
@@ -43,8 +46,12 @@ public class SummaryConstants {
     public static final int SLEEPING_HUD_TEXTURE_WIDTH = 26;
     public static final int SLEEPING_HUD_TEXTURE_HEIGHT = 16;
 
+    private static final Map<String, Map<String, ResourceLocation>> THEMED = new HashMap<>();
+
     private static ResourceLocation themed(String name) {
-        return MTConstants.id("textures/gui/" + ThemeColors.currentTheme() + "/" + name + ".png");
+        String theme = ThemeColors.currentTheme();
+        return THEMED.computeIfAbsent(theme, key -> new HashMap<>())
+                .computeIfAbsent(name, key -> MTConstants.id("textures/gui/" + theme + "/" + key + ".png"));
     }
 
     public static ResourceLocation getFrameTexture() {
