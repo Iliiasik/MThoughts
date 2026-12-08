@@ -499,7 +499,7 @@ public final class MidnightThoughtsConfig {
         public String wellRestedHudPosition = HUD_POSITION_LEFT;
         public boolean hideWellRestedHud = false;
         public boolean hideSleepingPlayersHud = false;
-        public int summaryScale = SUMMARY_SCALE_AUTO;
+        public int summaryScale = 1;
         public boolean showComfortTooltip = true;
 
         public void copyPersonal(UISettings other) {

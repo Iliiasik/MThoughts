@@ -288,10 +288,10 @@ class MidnightThoughtsConfigTest {
     }
 
     @Test
-    void summaryScaleDefaultsToAuto() throws IOException {
+    void summaryScaleDefaultsToOne() throws IOException {
         writeConfig("{}");
 
-        assertEquals(MidnightThoughtsConfig.SUMMARY_SCALE_AUTO, MidnightThoughtsConfig.load().getUi().summaryScale);
+        assertEquals(1, MidnightThoughtsConfig.load().getUi().summaryScale);
     }
 
     @Test

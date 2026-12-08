@@ -348,7 +348,7 @@ class EditSessionTest {
         EditSession hosted = remote(hostPort, true);
         changePersonal(hosted);
         hosted.resetAll();
-        assertEquals(MidnightThoughtsConfig.SUMMARY_SCALE_AUTO, hosted.draft().config.getUi().summaryScale);
+        assertEquals(1, hosted.draft().config.getUi().summaryScale);
     }
 
     @Test
