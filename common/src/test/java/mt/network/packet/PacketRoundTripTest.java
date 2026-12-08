@@ -13,6 +13,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -353,5 +354,37 @@ class PacketRoundTripTest {
         assertFalse(packet.has(1));
         assertTrue(packet.has(2));
         assertTrue(packet.sleepBlocked());
+    }
+
+    @Test
+    void editorPacketsSurviveTheWire() {
+        FriendlyByteBuf buf = buffer();
+        new ConfigSnapshotPacket(41, true, "{\"config\":{}}").write(buf);
+        assertEquals(new ConfigSnapshotPacket(41, true, "{\"config\":{}}"), ConfigSnapshotPacket.read(buf));
+        assertFullyConsumed(buf);
+
+        for (SaveConfigResultPacket.Status status : SaveConfigResultPacket.Status.values()) {
+            buf = buffer();
+            new SaveConfigResultPacket(status, 7).write(buf);
+            assertEquals(new SaveConfigResultPacket(status, 7), SaveConfigResultPacket.read(buf));
+            assertFullyConsumed(buf);
+        }
+
+        buf = buffer();
+        new RequestConfigSnapshotPacket().write(buf);
+        assertFullyConsumed(buf);
+    }
+
+    @Test
+    void uploadPartsKeepEveryByte() {
+        byte[] data = new byte[EditorUploadPacket.CHUNK_BYTES];
+        for (int i = 0; i < data.length; i++) data[i] = (byte) (i * 31);
+        FriendlyByteBuf buf = buffer();
+        new EditorUploadPacket(3, 2, 5, 9, true, data).write(buf);
+        EditorUploadPacket decoded = EditorUploadPacket.read(buf);
+        assertFullyConsumed(buf);
+        assertEquals(List.of(3, 2, 5, 9, true), List.of(decoded.upload(), decoded.index(), decoded.total(),
+                decoded.baseRevision(), decoded.force()));
+        assertArrayEquals(data, decoded.data(), "a full part changed on the wire");
     }
 }

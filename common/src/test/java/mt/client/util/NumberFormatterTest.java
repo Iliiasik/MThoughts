@@ -27,7 +27,9 @@ class NumberFormatterTest {
             "999949999, 999.9M",
             "999999999, 1B",
             "1000000000, 1B",
-            "2147483647, 2.1B"
+            "2147483647, 2.1B",
+            "999949999999, 999.9B",
+            "5000000000000, 5000B"
     })
     void formatsLargeNumbers(long input, String expected) {
         assertEquals(expected, NumberFormatter.formatLargeNumber(input));

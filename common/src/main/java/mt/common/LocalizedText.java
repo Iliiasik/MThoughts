@@ -73,9 +73,7 @@ public final class LocalizedText {
     static final class Adapter extends TypeAdapter<LocalizedText> {
         @Override
         public void write(JsonWriter out, LocalizedText text) throws IOException {
-            if (text == null) {
-                out.nullValue();
-            } else if (text.values.size() == 1 && text.values.containsKey(ALL)) {
+            if (text.values.size() == 1 && text.values.containsKey(ALL)) {
                 out.value(text.values.get(ALL));
             } else {
                 out.beginObject();
@@ -89,10 +87,6 @@ public final class LocalizedText {
         @Override
         public LocalizedText read(JsonReader in) throws IOException {
             JsonToken token = in.peek();
-            if (token == JsonToken.NULL) {
-                in.nextNull();
-                return null;
-            }
             if (token != JsonToken.BEGIN_OBJECT) return of(in.nextString());
             Map<String, String> values = new LinkedHashMap<>();
             in.beginObject();

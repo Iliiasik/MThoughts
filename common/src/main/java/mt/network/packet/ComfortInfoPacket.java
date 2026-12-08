@@ -12,6 +12,9 @@ import java.util.List;
 public record ComfortInfoPacket(BlockPos pos, int total, int found, List<Integer> weights, boolean nightmare,
                                 boolean sleepBlocked) implements MTPacket {
     public static final ResourceLocation ID = MTConstants.id("comfort_info");
+    public static final String[] CATEGORIES = {
+            "lighting", "carpet", "furniture", "decoration", "structure", "macabre", "hostile", "dark"
+    };
 
     public static ComfortInfoPacket read(FriendlyByteBuf buf) {
         BlockPos pos = buf.readBlockPos();

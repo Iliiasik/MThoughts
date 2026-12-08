@@ -90,6 +90,32 @@ final class CommandGameTests {
             });
         }));
 
+        cases.add(new GameTestCase(ID, "wellrested_grant_many", "wellrested grant and clear work on several players at once", 100, ctx -> {
+            MockPlayer first = ctx.join("First");
+            MockPlayer second = ctx.join("Second");
+            ctx.then(() -> {
+                TestContext.CommandResult granted = ctx.op("midnightthoughts wellrested grant @a 2");
+                ctx.equal(2, granted.result(), "players granted");
+                ctx.check(granted.mentions("2 players"), "the reply did not count the players: " + granted.output());
+                ctx.check(WellRestedEffect.hasEffect(first.get()) && WellRestedEffect.hasEffect(second.get()), "someone was left out");
+                ctx.equal(2, ctx.op("midnightthoughts wellrested clear @a").result(), "players cleared");
+                ctx.check(!WellRestedEffect.hasEffect(first.get()) && !WellRestedEffect.hasEffect(second.get()), "an effect was left");
+            });
+        }));
+
+        cases.add(new GameTestCase(ID, "reports_when_disabled", "comfort and wellrested info explain when their feature is off", 100, ctx -> {
+            ctx.config().getComfort().enabled = false;
+            ctx.config().getWellRested().enabled = false;
+            MockPlayer player = ctx.join("Curious");
+            ctx.then(() -> {
+                TestContext.CommandResult comfort = ctx.opAs(player, "midnightthoughts comfort");
+                ctx.check(comfort.result() > 0 && comfort.mentions("disabled"), "comfort report: " + comfort.output());
+                ctx.check(!comfort.mentions("Total comfort"), "a total was shown while comfort is off");
+                TestContext.CommandResult info = ctx.opAs(player, "midnightthoughts wellrested info");
+                ctx.check(info.result() > 0 && info.mentions("disabled"), "well rested info: " + info.output());
+            });
+        }));
+
         cases.add(new GameTestCase(ID, "wellrested_clear_and_info", "wellrested info and clear report and remove the effect", 100, ctx -> {
             MockPlayer player = ctx.join("Informed");
             ctx.then(() -> {

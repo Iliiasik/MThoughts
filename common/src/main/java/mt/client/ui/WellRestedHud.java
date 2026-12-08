@@ -18,7 +18,7 @@ public class WellRestedHud {
 
     private static final int TEX_SCALE_W = 54;
     private static final int TEX_SCALE_H = 9;
-    private static final int TEX_FILL_W = 50;
+    static final int TEX_FILL_W = 50;
     private static final int TEX_FILL_H = 5;
     private static final int TEX_ICON_SIZE = 9;
     private static final int BAR_GUI_H = 9;
@@ -56,14 +56,10 @@ public class WellRestedHud {
         int ticksRemaining = WellRestedClientState.getTicksRemaining();
         int totalTicks = WellRestedClientState.getTotalTicks();
 
-        float progress = totalTicks > 0
-                ? Mth.clamp((float) ticksRemaining / totalTicks, 0f, 1f)
-                : 0f;
-
         boolean isMvp = WellRestedClientState.isMvp();
         ResourceLocation activeIcon = isMvp ? MVP_ICON_TEXTURE : ICON_TEXTURE;
 
-        String roman = (!isMvp && level >= 1 && level <= 5) ? ROMAN[level] : "";
+        String roman = roman(level, isMvp);
         int romanWidth = roman.isEmpty() ? 0 : font.width(roman);
 
         String position = MidnightThoughtsConfig.getInstance().getWellRestedHudPosition();
@@ -98,17 +94,24 @@ public class WellRestedHud {
         blit(graphics, SCALE_TEXTURE, barX, barY, TEX_SCALE_W, BAR_GUI_H,
                 TEX_SCALE_W, TEX_SCALE_H, TEX_SCALE_W, TEX_SCALE_H);
 
-        if (progress > 0f) {
+        int visibleFillW = fillWidth(ticksRemaining, totalTicks);
+        if (visibleFillW > 0) {
             int fillGuiX = barX + FILL_INSET;
             int fillGuiY = barY + (BAR_GUI_H - TEX_FILL_H) / 2;
-            int visibleFillW = Math.round(TEX_FILL_W * progress);
-            if (visibleFillW > 0) {
-                blit(graphics, FILL_TEXTURE, fillGuiX, fillGuiY, visibleFillW, TEX_FILL_H,
-                        visibleFillW, TEX_FILL_H, TEX_FILL_W, TEX_FILL_H);
-            }
+            blit(graphics, FILL_TEXTURE, fillGuiX, fillGuiY, visibleFillW, TEX_FILL_H,
+                    visibleFillW, TEX_FILL_H, TEX_FILL_W, TEX_FILL_H);
         }
 
         RenderSystem.disableBlend();
+    }
+
+    static String roman(int level, boolean mvp) {
+        return !mvp && level >= 1 && level < ROMAN.length ? ROMAN[level] : "";
+    }
+
+    static int fillWidth(int ticksRemaining, int totalTicks) {
+        if (totalTicks <= 0) return 0;
+        return Math.round(TEX_FILL_W * Mth.clamp((float) ticksRemaining / totalTicks, 0f, 1f));
     }
 
     private static void blit(GuiGraphics graphics, ResourceLocation texture, int x, int y,

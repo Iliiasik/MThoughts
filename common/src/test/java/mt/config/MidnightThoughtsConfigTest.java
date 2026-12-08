@@ -2,6 +2,8 @@ package mt.config;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
+import mt.cache.ServerConfigCache;
+import mt.network.packet.SyncConfigPacket;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -12,6 +14,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.FileTime;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -495,6 +498,135 @@ class MidnightThoughtsConfigTest {
 
         assertEquals(1, level.durationMinutes);
         assertEquals(1.0f, level.regenBonus);
+    }
+
+    @Test
+    void bonusesWithoutAnIdAreDroppedAndEffectLevelsClamped() throws IOException {
+        writeConfig("""
+                {
+                  "wellRested": {
+                    "levels": {
+                      "level1": {
+                        "attributes": [
+                          { "operation": "add_value", "phase1": 1.0 },
+                          null,
+                          { "id": "minecraft:generic.luck", "phase1": -99999.0, "phase2": 1.0, "phase3": 99999.0 }
+                        ],
+                        "effects": [
+                          { "phase1": 3 },
+                          { "id": "minecraft:speed", "phase1": 999, "phase2": -5, "phase3": 256 },
+                          null,
+                          { "id": "minecraft:haste", "phase1": -7, "phase2": 300, "phase3": -9 }
+                        ]
+                      }
+                    }
+                  }
+                }
+                """);
+
+        MidnightThoughtsConfig.WellRestedLevel level = MidnightThoughtsConfig.load().getWellRested().getLevel(1);
+        assertEquals(1, level.attributes.size());
+        MidnightThoughtsConfig.AttributeBonus luck = level.attributes.get(0);
+        assertEquals(List.of(-10000f, 1f, 10000f), List.of(luck.phase1, luck.phase2, luck.phase3));
+        assertEquals(2, level.effects.size());
+        MidnightThoughtsConfig.EffectBonus speed = level.effects.get(0);
+        assertEquals(List.of(255, -1, 255), List.of(speed.phase1, speed.phase2, speed.phase3));
+        MidnightThoughtsConfig.EffectBonus haste = level.effects.get(1);
+        assertEquals(List.of(-1, 255, -1), List.of(haste.phase1, haste.phase2, haste.phase3));
+    }
+
+    @Test
+    void resettingASectionLeavesTheOthersAlone() {
+        MidnightThoughtsConfig config = MidnightThoughtsConfig.defaults();
+        config.getSleepOverlay().fadeInDurationMs = 999;
+        config.getMvp().minScoreRequired = 99;
+        config.getExperience().maxExperiencePerSleep = 50;
+        config.getComfort().scanRadius = 9;
+        config.getServer().suppressVanillaSleepMessages = false;
+        config.getIntegrations().sereneSeasons = false;
+        config.getWellRested().enabled = false;
+        config.getUi().theme = "tech";
+        config.getUi().summaryScale = 3;
+
+        config.resetSection("mvp");
+        assertEquals(10, config.getMvp().minScoreRequired);
+        assertEquals(0, config.getExperience().maxExperiencePerSleep, "experience lives on the MVP tab");
+        assertEquals(999, config.getSleepOverlay().fadeInDurationMs);
+
+        config.resetSection("ui");
+        assertEquals("classic", config.getUi().theme);
+        assertEquals(3, config.getUi().summaryScale, "personal settings survive a shared reset");
+
+        config.resetSection("personal");
+        assertEquals(1, config.getUi().summaryScale);
+
+        config.resetSection("nonsense");
+        for (String section : List.of("sleepOverlay", "comfort", "server", "integrations", "wellRested")) {
+            config.resetSection(section);
+        }
+        assertEquals(MidnightThoughtsConfig.defaults().toJson(), config.toJson());
+    }
+
+    @Test
+    void syncedSettingsComeFromTheServerUntilCleared() {
+        MidnightThoughtsConfig local = MidnightThoughtsConfig.defaults();
+        MidnightThoughtsConfig server = MidnightThoughtsConfig.defaults();
+        MidnightThoughtsConfig.SleepOverlaySettings o = server.getSleepOverlay();
+        o.fadeInDurationMs = 101;
+        o.fadeOutDurationMs = 102;
+        o.overlayFadeInMs = 103;
+        o.overlayFadeOutMs = 104;
+        o.overlayOpacity = 0.11f;
+        o.textOpacity = 0.12f;
+        o.imageOpacity = 0.13f;
+        o.specialSlideChance = 0.14f;
+        o.enableOverlay = !o.enableOverlay;
+        o.enableImage = !o.enableImage;
+        o.enableDailySummaryScreen = !o.enableDailySummaryScreen;
+        o.userContentReplaces = !o.userContentReplaces;
+        o.hideChatWhenSleeping = !o.hideChatWhenSleeping;
+        o.hideHudMessagesWhenSleeping = !o.hideHudMessagesWhenSleeping;
+        o.textScale = 0.7f;
+        o.imageScale = 0.8f;
+        o.enableStarDust = !o.enableStarDust;
+        o.enableSpaceObjects = !o.enableSpaceObjects;
+        o.showSlideProgress = !o.showSlideProgress;
+        server.getUi().wellRestedHudPosition = MidnightThoughtsConfig.HUD_POSITION_BAR;
+        server.getUi().hideWellRestedHud = !server.getUi().hideWellRestedHud;
+        server.getUi().hideSleepingPlayersHud = !server.getUi().hideSleepingPlayersHud;
+        server.getIntegrations().sereneSeasons = !server.getIntegrations().sereneSeasons;
+        server.getIntegrations().eclipticSeasons = !server.getIntegrations().eclipticSeasons;
+
+        List<Object> expected = settings(server, true);
+        List<Object> own = settings(local, false);
+        ServerConfigCache.apply(SyncConfigPacket.of(server));
+        try {
+            assertEquals(expected, settings(local, false));
+        } finally {
+            ServerConfigCache.clear();
+        }
+        assertEquals(own, settings(local, false));
+    }
+
+    private static List<Object> settings(MidnightThoughtsConfig config, boolean fields) {
+        if (fields) {
+            MidnightThoughtsConfig.SleepOverlaySettings o = config.getSleepOverlay();
+            MidnightThoughtsConfig.UISettings ui = config.getUi();
+            return List.of(ui.wellRestedHudPosition, o.fadeInDurationMs, o.fadeOutDurationMs, o.overlayFadeInMs,
+                    o.overlayFadeOutMs, o.overlayOpacity, o.textOpacity, o.imageOpacity, o.specialSlideChance,
+                    o.enableOverlay, o.enableImage, o.enableDailySummaryScreen, o.userContentReplaces,
+                    o.hideChatWhenSleeping, o.hideHudMessagesWhenSleeping, o.textScale, o.imageScale,
+                    ui.hideWellRestedHud, ui.hideSleepingPlayersHud, o.enableStarDust, o.enableSpaceObjects,
+                    config.getIntegrations().sereneSeasons, config.getIntegrations().eclipticSeasons, o.showSlideProgress);
+        }
+        return List.of(config.getWellRestedHudPosition(), config.getFadeInDurationMs(), config.getFadeOutDurationMs(),
+                config.getOverlayFadeInMs(), config.getOverlayFadeOutMs(), config.getOverlayOpacity(),
+                config.getTextOpacity(), config.getImageOpacity(), config.getSpecialSlideChance(),
+                config.isEnableOverlay(), config.isEnableImage(), config.isEnableDailySummaryScreen(),
+                config.isUserContentReplaces(), config.isHideChatWhenSleeping(), config.isHideHudMessagesWhenSleeping(),
+                config.getOverlayTextScale(), config.getOverlayImageScale(), config.isHideWellRestedHud(),
+                config.isHideSleepingPlayersHud(), config.isEnableStarDust(), config.isEnableSpaceObjects(),
+                config.isSereneSeasonsIntegration(), config.isEclipticSeasonsIntegration(), config.isShowSlideProgress());
     }
 
     @Test

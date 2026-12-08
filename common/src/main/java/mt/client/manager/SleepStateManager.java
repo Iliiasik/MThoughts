@@ -1,14 +1,12 @@
 package mt.client.manager;
 
-import net.minecraft.client.player.LocalPlayer;
-
 public class SleepStateManager {
     private boolean isSleeping = false;
     private boolean wasSleeping = false;
 
-    public void tick(LocalPlayer player) {
+    public void tick(boolean sleeping) {
         wasSleeping = isSleeping;
-        isSleeping = player != null && player.isSleeping();
+        isSleeping = sleeping;
     }
 
     public enum Phase {

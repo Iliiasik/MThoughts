@@ -25,6 +25,8 @@ class SleepPresenceTest {
         SleepPresence presence = asleep();
         assertTrue(presence.visible());
         assertFalse(presence.showing(), "nothing drawn before the first fade step");
+        presence.fade(START, Phase.ASLEEP, FADE_IN, FADE_OUT);
+        assertEquals(0f, presence.presence(), "no time passed, no fade");
 
         presence.fade(START + FADE_IN / 2, Phase.ASLEEP, FADE_IN, FADE_OUT);
         assertEquals(0.5f, presence.presence(), 1e-4f);
@@ -84,6 +86,31 @@ class SleepPresenceTest {
         presence.track(START, Phase.WOKE_UP);
         assertEquals(SleepPresence.Change.NONE, presence.track(START + 50, Phase.FELL_ASLEEP));
         assertFalse(presence.visible());
+    }
+
+    @Test
+    void fadeCountsFromTheMomentTheOverlayStarted() {
+        SleepPresence presence = new SleepPresence();
+        assertEquals(SleepPresence.Change.STARTED, presence.track(START, Phase.FELL_ASLEEP));
+        presence.fade(START + FADE_IN / 2, Phase.ASLEEP, FADE_IN, FADE_OUT);
+        assertEquals(0.5f, presence.presence(), 1e-4f);
+    }
+
+    @Test
+    void lyingDownExactlyWhenSettledStartsANewOverlay() {
+        SleepPresence presence = new SleepPresence();
+        presence.track(START, Phase.WOKE_UP);
+        assertEquals(SleepPresence.Change.STARTED,
+                presence.track(START + SleepPresence.DEBOUNCE_MS, Phase.FELL_ASLEEP));
+    }
+
+    @Test
+    void zeroFadeTimesSwitchWithinAMillisecond() {
+        SleepPresence presence = asleep();
+        presence.fade(START + 1, Phase.ASLEEP, 0, 0);
+        assertEquals(1f, presence.presence());
+        presence.fade(START + 2, Phase.AWAKE, 0, 0);
+        assertEquals(0f, presence.presence());
     }
 
     @Test

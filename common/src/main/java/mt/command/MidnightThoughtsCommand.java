@@ -5,6 +5,7 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import mt.config.MidnightThoughtsConfig;
+import mt.network.packet.ComfortInfoPacket;
 import mt.network.packet.SyncAchievementsPacket;
 import mt.platform.MTNetwork;
 import mt.server.AchievementDefinition;
@@ -143,7 +144,7 @@ public final class MidnightThoughtsCommand {
         boolean found = d.found()[i];
         MutableComponent icon = Component.literal(found ? "● " : "○ ")
                 .withStyle(found ? ChatFormatting.GREEN : NOTE);
-        MutableComponent label = Component.literal(displayName(ComfortCalculator.CATEGORY_NAMES[i]))
+        MutableComponent label = Component.literal(displayName(ComfortInfoPacket.CATEGORIES[i]))
                 .withStyle(found ? VALUE : TEXT);
         MutableComponent weight = found ? signed(d.weights()[i]) : note("-");
         return Component.literal(INDENT + INDENT).append(icon).append(label).append(" ").append(weight);

@@ -46,6 +46,7 @@ class LeaderDotsTest {
     @Test
     void noDotsWhenThereIsNoRoom() {
         assertEquals(0, StatsPanelRenderer.leaderDots(40, 43, 1).length);
+        assertEquals(1, StatsPanelRenderer.leaderDots(40, 44, 1).length, "room for exactly one dot");
         assertEquals(0, StatsPanelRenderer.leaderDots(50, 40, 3).length);
     }
 }

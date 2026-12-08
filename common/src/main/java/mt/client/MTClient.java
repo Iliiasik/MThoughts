@@ -55,7 +55,7 @@ public final class MTClient {
 
     public static void tick(LocalPlayer player) {
         if (player == null || sleepStateManager == null) return;
-        sleepStateManager.tick(player);
+        sleepStateManager.tick(player.isSleeping());
         overlayRenderer.tick();
         ComfortTooltip.tick();
         if (pendingSummary != null && !player.isSleeping()) {

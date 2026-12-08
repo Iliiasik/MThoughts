@@ -369,6 +369,7 @@ final class ComfortGameTests {
             ctx.then(() -> {
                 ApiEventLog.setComfortBonus(3);
                 ctx.equal(3, ctx.comfortAt(player, bed), "comfort after the event added 3");
+                ctx.equal(3, ComfortCalculator.calculateComfortLevel(player.get(), bed.head()), "comfort asked again while cached");
                 List<ApiEventLog.Entry> events = ApiEventLog.of("comfort", player.uuid());
                 ctx.equal(1, events.size(), "comfort events fired");
                 ctx.equal(3, events.get(0).value(), "comfort seen by the listener");

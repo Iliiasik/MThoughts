@@ -21,6 +21,9 @@ class SlideSequencerTest {
 
     private static final class Deck implements SlideSequencer.Source {
         final List<Slide> dealt = new ArrayList<>();
+        int duration = DURATION;
+        int fadeOut = FADE_OUT;
+        int fadeIn = FADE_IN;
 
         @Override
         public Slide next() {
@@ -31,17 +34,17 @@ class SlideSequencerTest {
 
         @Override
         public int durationMs(Slide slide) {
-            return DURATION;
+            return duration;
         }
 
         @Override
         public int fadeOutMs() {
-            return FADE_OUT;
+            return fadeOut;
         }
 
         @Override
         public int fadeInMs() {
-            return FADE_IN;
+            return fadeIn;
         }
     }
 
@@ -90,6 +93,8 @@ class SlideSequencerTest {
         assertSame(deck.dealt.get(0), slides.outgoing());
         assertSame(deck.dealt.get(1), slides.current());
         assertEquals(0f, slides.progress(DURATION), "the bar waits during the fade");
+        assertEquals(1f, slides.outgoingAlpha());
+        assertEquals(0f, slides.incomingAlpha());
 
         slides.update(DURATION + FADE_OUT / 2);
         assertTrue(slides.outgoingAlpha() > 0f && slides.outgoingAlpha() < 1f, "old slide fades out first");
@@ -142,6 +147,67 @@ class SlideSequencerTest {
         assertEquals(0f, slides.outgoingAlpha());
         slides.update(DURATION * 10L);
         assertNull(slides.current(), "a stopped sequencer stays quiet");
+        assertEquals(0f, slides.incomingAlpha());
+        assertEquals(0f, slides.progress(DURATION * 10L));
+    }
+
+    @Test
+    void stopWhileVisibleHidesTheSlide() {
+        SlideSequencer slides = new SlideSequencer(new Deck());
+        slides.start(0);
+        slides.stop();
+        assertEquals(0f, slides.incomingAlpha());
+    }
+
+    @Test
+    void restartDuringAFadeDropsTheOldSlide() {
+        SlideSequencer slides = new SlideSequencer(new Deck());
+        slides.start(0);
+        slides.update(DURATION);
+        slides.start(DURATION + 10);
+        assertNull(slides.outgoing());
+        assertEquals(0f, slides.outgoingAlpha());
+    }
+
+    @Test
+    void everySlideIsShownOnceInOrder() {
+        Deck deck = new Deck();
+        SlideSequencer slides = new SlideSequencer(deck);
+        slides.start(0);
+        long cycle = DURATION + FADE_OUT + FADE_IN;
+        for (int shown = 1; shown <= 3; shown++) {
+            slides.update(cycle * shown - FADE_OUT - FADE_IN);
+            slides.update(cycle * shown);
+            assertSame(deck.dealt.get(shown), slides.current(), "slide " + shown);
+        }
+    }
+
+    @Test
+    void zeroFadeSwapsAtOnce() {
+        Deck deck = new Deck();
+        deck.fadeOut = 0;
+        deck.fadeIn = 0;
+        SlideSequencer slides = new SlideSequencer(deck);
+        slides.start(0);
+        slides.update(DURATION);
+        slides.update(DURATION + 2);
+        assertNull(slides.outgoing());
+        assertEquals(0f, slides.progress(DURATION + 2));
+    }
+
+    @Test
+    void progressHandlesTinyDurations() {
+        Deck deck = new Deck();
+        deck.duration = 0;
+        SlideSequencer zero = new SlideSequencer(deck);
+        zero.start(0);
+        assertEquals(0f, zero.progress(5));
+
+        Deck quick = new Deck();
+        quick.duration = 1;
+        SlideSequencer one = new SlideSequencer(quick);
+        one.start(0);
+        assertEquals(1f, one.progress(1));
     }
 
     @Test

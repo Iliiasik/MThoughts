@@ -55,6 +55,12 @@ class StatsCountUpTest {
     }
 
     @Test
+    void countingSlowsDownTowardTheEnd() {
+        long half = StatsPanelRenderer.countDuration(1000) / 2;
+        assertEquals(750, StatsPanelRenderer.counted(new int[]{1000}, half)[0], "three quarters at half time");
+    }
+
+    @Test
     void largeValuesDoNotOverflow() {
         int shown = StatsPanelRenderer.counted(new int[]{Integer.MAX_VALUE}, StatsPanelRenderer.COUNT_MAX_MS - 10)[0];
         assertTrue(shown > 0, "large value overflowed: " + shown);

@@ -30,6 +30,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 
 public final class ComfortTooltip {
     private static final String KEY = "midnightthoughts.comfort.";
@@ -102,7 +103,7 @@ public final class ComfortTooltip {
     public static void receive(ComfortInfoPacket packet) {
         if (failed || !packet.pos().equals(target)) return;
         try {
-            shown = layout(packet);
+            shown = layout(packet, key -> Component.translatable(key).getString());
             info = packet;
             receivedAt = Util.getMillis();
         } catch (RuntimeException exception) {
@@ -132,19 +133,19 @@ public final class ComfortTooltip {
         return ComfortCalculator.bedOrigin(minecraft.level.getBlockState(hit.getBlockPos()), hit.getBlockPos());
     }
 
-    private static Layout layout(ComfortInfoPacket packet) {
+    static Layout layout(ComfortInfoPacket packet, Function<String, String> translate) {
         int level = Mth.clamp(packet.total(), 0, WellRestedEffect.MAX_LEVEL);
-        String title = Component.translatable(KEY + "title").getString();
+        String title = translate.apply(KEY + "title");
         List<Row> rows = new ArrayList<>();
-        for (int i = 0; i < packet.weights().size() && i < ComfortCalculator.CATEGORY_NAMES.length; i++) {
+        for (int i = 0; i < packet.weights().size() && i < ComfortInfoPacket.CATEGORIES.length; i++) {
             int weight = packet.weights().get(i);
             boolean found = packet.has(i);
             if (weight == 0 || weight < 0 && !found) continue;
-            String name = Component.translatable(KEY + ComfortCalculator.CATEGORY_NAMES[i]).getString();
+            String name = translate.apply(KEY + ComfortInfoPacket.CATEGORIES[i]);
             rows.add(new Row((weight > 0 ? "+" : "") + weight + "  " + name, found));
         }
         String status = packet.sleepBlocked() ? "blocked" : packet.nightmare() ? "nightmare" : "calm";
-        return new Layout(title, level, rows, Component.translatable(KEY + status).getString());
+        return new Layout(title, level, rows, translate.apply(KEY + status));
     }
 
     public static void render(GuiGraphics graphics) {
@@ -260,7 +261,7 @@ public final class ComfortTooltip {
         return (rgb & 0xFCFCFC) >> 2;
     }
 
-    private static Placement place(int screenWidth, int screenHeight, int width, int height) {
+    static Placement place(int screenWidth, int screenHeight, int width, int height) {
         int centerX = screenWidth / 2;
         int centerY = screenHeight / 2;
         int middleY = Math.max(INSET, Math.min(screenHeight - INSET - height, centerY - height / 2));
@@ -269,16 +270,12 @@ public final class ComfortTooltip {
         if (above >= INSET && width <= screenWidth - INSET * 2) return new Placement(centerX - width / 2, above);
         int right = centerX + CROSSHAIR_GAP;
         if (fitsTall && right + width <= screenWidth - INSET) return new Placement(right, middleY);
-        int left = centerX - CROSSHAIR_GAP - width;
-        if (fitsTall && left >= INSET) return new Placement(left, middleY);
-        int below = centerY + CROSSHAIR_GAP;
-        if (below + height <= screenHeight - INSET) return new Placement(centerX - width / 2, below);
         return new Placement(Math.max(INSET, screenWidth - INSET - width), INSET);
     }
 
-    private record Placement(int x, int y) {}
+    record Placement(int x, int y) {}
 
-    private record Row(String text, boolean found) {}
+    record Row(String text, boolean found) {}
 
-    private record Layout(String title, int level, List<Row> rows, String status) {}
+    record Layout(String title, int level, List<Row> rows, String status) {}
 }

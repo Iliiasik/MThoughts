@@ -4,6 +4,7 @@ import mt.config.MidnightThoughtsConfig;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SummaryLayoutTest {
@@ -274,6 +275,52 @@ class SummaryLayoutTest {
                 int right = space[0] - (layout.frameX + layout.frameWidth());
                 assertTrue(Math.abs(layout.frameX - right) <= 1, "frame is off center" + at);
             }
+        }
+    }
+
+    @Test
+    void autoPicksTheLargestScaleThatFits() {
+        int[][] spaces = {{320, 240}, {1920, 1080}, {3840, 2160}, {300, 900}, {530, 1400}, {560, 1400}, {1200, 700}};
+        int tall = SummaryConstants.FRAME_TEXTURE_HEIGHT + SummaryLayout.BUTTON_GAP + SummaryLayout.CONTROL_ROW;
+        for (int[] space : spaces) {
+            SummaryLayout layout = at(space[0], space[1]);
+            String at = " at " + space[0] + "x" + space[1];
+            int next = layout.scale + 1;
+            boolean nextFits = SummaryConstants.FRAME_TEXTURE_WIDTH * next <= space[0] - SummaryLayout.SCREEN_MARGIN
+                    && tall * next <= space[1];
+            assertFalse(nextFits, "a bigger scale would still fit" + at);
+            if (layout.scale > 1) {
+                assertTrue(layout.frameWidth() <= space[0] - SummaryLayout.SCREEN_MARGIN, "too wide" + at);
+                assertTrue(layout.s(tall) <= space[1], "too tall" + at);
+            }
+        }
+        assertEquals(1, at(300, 900).scale, "a narrow screen limits the scale by width");
+        assertEquals(2, at(560, 1400).scale);
+        assertEquals(1, at(530, 1400).scale, "the side margin counts");
+        assertEquals(2, at(540, 436).scale, "an exact fit is a fit");
+    }
+
+    @Test
+    void frameIsCenteredVertically() {
+        for (int[] space : GUI_SPACES) {
+            SummaryLayout layout = at(space[0], space[1]);
+            int top = layout.frameY;
+            int bottom = space[1] - (layout.controlRowY() + layout.buttonSize());
+            assertTrue(Math.abs(top - bottom) <= 1, "summary is off center at " + space[0] + "x" + space[1]);
+        }
+    }
+
+    @Test
+    void infoSitsInsideTheFrameAndButtonsBelowIt() {
+        for (int[] space : GUI_SPACES) {
+            SummaryLayout layout = at(space[0], space[1]);
+            String at = " at " + space[0] + "x" + space[1];
+            int inset = layout.s(SummaryLayout.INFO_INSET);
+            assertEquals(layout.frameX + inset, layout.infoX(), "info x" + at);
+            assertEquals(layout.frameY + inset, layout.infoY(), "info y" + at);
+            assertTrue(layout.infoX() + layout.s(SummaryConstants.INFO_TEXTURE_WIDTH) <= layout.frameX + layout.frameWidth(),
+                    "info leaves the frame" + at);
+            assertTrue(layout.controlRowY() >= layout.frameY + layout.frameHeight(), "buttons overlap the frame" + at);
         }
     }
 

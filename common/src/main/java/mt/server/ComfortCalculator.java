@@ -43,10 +43,6 @@ public class ComfortCalculator {
             NEGATIVE_MACABRE_TAG, NEGATIVE_HOSTILE_TAG, NEGATIVE_DARK_TAG
     };
 
-    public static final String[] CATEGORY_NAMES = {
-            "lighting", "carpet", "furniture", "decoration", "structure", "macabre", "hostile", "dark"
-    };
-
     private static final int INSPECT_INTERVAL = 5;
     private static final double INSPECT_RANGE_SQR = 64.0;
 

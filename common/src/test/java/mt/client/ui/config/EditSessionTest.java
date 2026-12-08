@@ -9,7 +9,9 @@ import mt.network.packet.SaveConfigResultPacket;
 import mt.server.AchievementDefinition;
 import org.junit.jupiter.api.Test;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -17,6 +19,7 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class EditSessionTest {
@@ -133,6 +136,7 @@ class EditSessionTest {
         FakePort port = new FakePort();
         EditSession session = local(port);
         session.draft().touch();
+        assertFalse(session.hasUnsavedChanges(), "a touch without a change is nothing to lose");
 
         assertEquals(EditSession.Outcome.DONE, session.save());
         assertEquals(0, port.slidesWritten);
@@ -321,6 +325,7 @@ class EditSessionTest {
         assertTrue(port.uploads.isEmpty(), "personal settings never go to the server");
         assertEquals(1, port.applied.size());
         assertEquals(3, port.applied.get(0).getUi().summaryScale);
+        assertFalse(session.hasUnsavedChanges());
     }
 
     @Test
@@ -365,5 +370,120 @@ class EditSessionTest {
         assertTrue(port.uploads.isEmpty());
         assertFalse(session.saving());
         assertTrue(session.hasUnsavedChanges());
+    }
+
+    @Test
+    void localDraftIsEditableRightAway() {
+        EditSession session = local(new FakePort());
+        assertEquals(EditSession.Mode.LOCAL, session.mode());
+        assertTrue(session.canEdit());
+        assertTrue(remote(new FakePort(), true).canEdit());
+    }
+
+    @Test
+    void snapshotBringsTheServerContent() {
+        EditorData server = data();
+        server.slides.computeIfAbsent("en_us", key -> new LinkedHashMap<>())
+                .put("facts", new ArrayList<>(List.of(UserSlide.of("From the server."))));
+        AchievementDefinition achievement = new AchievementDefinition();
+        achievement.id = "night_owl";
+        server.achievements.add(achievement);
+        EditSession session = new EditSession(new FakePort(), EditorDraft.of(data()), true);
+
+        assertTrue(session.onSnapshot(new ConfigSnapshotPacket(3, true, server.toJson())));
+        assertEquals(1, session.draft().slides("en_us", "facts").size());
+        assertEquals(1, session.draft().achievements.size());
+        assertFalse(session.hasUnsavedChanges());
+    }
+
+    @Test
+    void snapshotWithoutContentStartsEmpty() {
+        EditorData server = data();
+        server.slides = null;
+        server.achievements = null;
+        EditSession session = new EditSession(new FakePort(), EditorDraft.of(data()), true);
+
+        assertTrue(session.onSnapshot(new ConfigSnapshotPacket(3, true, server.toJson())));
+        assertTrue(session.draft().slides("en_us", "facts").isEmpty());
+        assertTrue(session.draft().achievements.isEmpty());
+    }
+
+    @Test
+    void snapshotMeasuresPersonalSettingsAgainstTheLocalConfig() {
+        FakePort port = new FakePort();
+        port.local.getUi().summaryScale = 4;
+        EditorData mine = data();
+        mine.config.getUi().summaryScale = 4;
+        EditSession session = new EditSession(port, EditorDraft.of(mine), true);
+        session.onSnapshot(new ConfigSnapshotPacket(1, true, data().toJson()));
+
+        assertEquals(4, session.draft().config.getUi().summaryScale);
+        assertFalse(session.hasUnsavedChanges(), "the server's copy of personal settings is not an edit");
+    }
+
+    @Test
+    void revisionsOnlyMatterOnAServer() {
+        FakePort port = new FakePort();
+        assertFalse(local(port).onRevision(7, false));
+        assertEquals(0, port.requests);
+
+        FakePort readerPort = new FakePort();
+        assertFalse(remote(readerPort, false).onRevision(2, false));
+        assertEquals(2, readerPort.requests, "readers follow the server silently");
+    }
+
+    @Test
+    void localConfigChangeIsAppliedWithoutABackup() {
+        FakePort port = new FakePort();
+        EditSession session = local(port);
+        toggleServerOption(session);
+
+        assertEquals(EditSession.Outcome.DONE, session.save());
+        assertEquals(1, port.applied.size());
+        assertEquals(0, port.backups);
+    }
+
+    @Test
+    void serverOnlyEditLeavesTheLocalConfigAlone() {
+        FakePort port = new FakePort();
+        EditSession session = remote(port, true);
+        toggleServerOption(session);
+        assertEquals(EditSession.Outcome.SENT, session.save());
+        assertTrue(port.applied.isEmpty());
+
+        FakePort hostPort = new FakePort();
+        hostPort.host = true;
+        EditSession hosted = remote(hostPort, true);
+        toggleServerOption(hosted);
+        assertEquals(EditSession.Outcome.SENT, hosted.save());
+        assertTrue(hostPort.applied.isEmpty(), "the server writes the host's config");
+    }
+
+    @Test
+    void bigSavesAreSplitIntoOrderedChunks() throws IOException {
+        FakePort port = new FakePort();
+        EditSession session = remote(port, true);
+        String text = "y".repeat(1000);
+        List<UserSlide> slides = session.draft().slides("en_us", "facts");
+        int count = EditorUploadPacket.CHUNK_BYTES * 5 / 2 / text.length();
+        for (int i = 0; i < count; i++) slides.add(UserSlide.of(text + i));
+        session.draft().touch();
+
+        assertEquals(EditSession.Outcome.SENT, session.save());
+        int total = port.uploads.size();
+        assertTrue(total > 1);
+        ByteArrayOutputStream joined = new ByteArrayOutputStream();
+        for (int i = 0; i < total; i++) {
+            EditorUploadPacket packet = port.uploads.get(i);
+            assertEquals(i, packet.index());
+            assertEquals(total, packet.total());
+            assertEquals(port.uploads.get(0).upload(), packet.upload());
+            if (i < total - 1) assertEquals(EditorUploadPacket.CHUNK_BYTES, packet.data().length);
+            joined.write(packet.data());
+        }
+        assertEquals((joined.size() + EditorUploadPacket.CHUNK_BYTES - 1) / EditorUploadPacket.CHUNK_BYTES, total);
+        EditorData sent = EditorData.fromJson(joined.toString(StandardCharsets.UTF_8));
+        assertNotNull(sent);
+        assertEquals(count, sent.slides.get("en_us").get("facts").size());
     }
 }

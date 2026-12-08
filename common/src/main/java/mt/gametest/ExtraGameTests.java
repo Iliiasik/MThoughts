@@ -211,6 +211,9 @@ final class ExtraGameTests {
                         ctx.equal(1, nights.size(), "night completed events");
                         ctx.equal(2, nights.get(0).extra(), "mobs killed in the night result");
                         ctx.equal("calm", nights.get(0).text(), "nightmare flag in the night result");
+                        ctx.check(WellRestedEffect.getLevel(player.get()) > 0, "the night gave no Well Rested level");
+                        ctx.equal(WellRestedEffect.getLevel(player.get()), nights.get(0).value(), "Well Rested level in the night result");
+                        ctx.equal(WellRestedEffect.isMvp(player.get()), nights.get(0).flag(), "MVP flag in the night result");
                     });
         }));
 
@@ -257,6 +260,10 @@ final class ExtraGameTests {
                 ctx.equal(List.of(5, true, 21 * 1200), List.of(applied.get(1).value(), applied.get(1).flag(), applied.get(1).extra()),
                         "MVP applied event");
                 ctx.equal(1, ApiEventLog.of("expired", player.uuid()).size(), "expired events");
+                ctx.config().getWellRested().enabled = false;
+                WellRestedEffect.tick(player.get());
+                ctx.check(!WellRestedEffect.hasEffect(player.get()), "the effect outlived switching Well Rested off");
+                ctx.equal(2, ApiEventLog.of("expired", player.uuid()).size(), "expired events after the effect ran out");
             });
         }));
 

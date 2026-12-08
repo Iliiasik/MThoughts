@@ -122,9 +122,9 @@ final class ConfigEditorGameTests {
         return new byte[][]{Arrays.copyOfRange(bytes, 0, size), Arrays.copyOfRange(bytes, size, bytes.length)};
     }
 
-    private static void send(MockPlayer player, int upload, byte[][] parts) {
+    private static void send(MockPlayer player, byte[][] parts) {
         for (int i = 0; i < parts.length; i++) {
-            ConfigEditing.receive(player.get(), new EditorUploadPacket(upload, i, parts.length, ConfigEditing.revision(), false, parts[i]));
+            ConfigEditing.receive(player.get(), new EditorUploadPacket(32, i, parts.length, ConfigEditing.revision(), false, parts[i]));
         }
     }
 
@@ -184,6 +184,19 @@ final class ConfigEditorGameTests {
                         "result of the save");
                 ctx.equal(radius, ctx.config().getComfort().scanRadius, "scan radius in use");
                 ctx.equal(radius, savedRadius(), "scan radius in the file");
+            });
+        }));
+
+        cases.add(new GameTestCase(ID, "player_upload_refused", "An upload from a player without operator rights is refused at once", 100, ctx -> {
+            MockPlayer player = ctx.join("Visitor");
+            ctx.then(() -> {
+                int radius = ctx.config().getComfort().scanRadius;
+                byte[][] parts = parts(withRadius(ctx, radius == 3 ? 6 : 3));
+                ConfigEditing.receive(player.get(), new EditorUploadPacket(9, 0, parts.length, ConfigEditing.revision(), false, parts[0]));
+                List<SaveConfigResultPacket> results = ctx.sent(player, SaveConfigResultPacket.class);
+                ctx.equal(1, results.size(), "answers to the first part");
+                ctx.equal(SaveConfigResultPacket.Status.DENIED, results.get(0).status(), "result of the upload");
+                ctx.equal(radius, ctx.config().getComfort().scanRadius, "scan radius in use");
             });
         }));
 
@@ -414,7 +427,17 @@ final class ConfigEditorGameTests {
                 int results = ctx.sent(admin, SaveConfigResultPacket.class).size();
                 ConfigEditing.receive(admin.get(), new EditorUploadPacket(11, 1, parts.length, ConfigEditing.revision(), false, parts[1]));
                 ctx.equal(results, ctx.sent(admin, SaveConfigResultPacket.class).size(), "answers to a part without a start");
-                send(admin, 12, parts);
+                byte[] whole = bigSave(ctx, radius).toJson().getBytes(StandardCharsets.UTF_8);
+                int third = whole.length / 3;
+                byte[][] thirds = {Arrays.copyOfRange(whole, 0, third), Arrays.copyOfRange(whole, third, 2 * third),
+                        Arrays.copyOfRange(whole, 2 * third, whole.length)};
+                int revision = ConfigEditing.revision();
+                ConfigEditing.receive(admin.get(), new EditorUploadPacket(12, 0, 3, revision, false, thirds[0]));
+                ConfigEditing.receive(admin.get(), new EditorUploadPacket(12, 2, 3, revision, false, thirds[2]));
+                ConfigEditing.receive(admin.get(), new EditorUploadPacket(99, 1, 3, revision, false, new byte[]{'x'}));
+                ctx.equal(results, ctx.sent(admin, SaveConfigResultPacket.class).size(), "answers to a skipped or foreign part");
+                ConfigEditing.receive(admin.get(), new EditorUploadPacket(12, 1, 3, revision, false, thirds[1]));
+                ConfigEditing.receive(admin.get(), new EditorUploadPacket(12, 2, 3, revision, false, thirds[2]));
                 ctx.equal(SaveConfigResultPacket.Status.SAVED, ctx.lastSent(admin, SaveConfigResultPacket.class).status(), "result of the proper upload");
                 ctx.equal(radius, ctx.config().getComfort().scanRadius, "scan radius in use");
             }));
@@ -438,7 +461,7 @@ final class ConfigEditorGameTests {
                 int second = first == 3 ? 4 : 2;
                 byte[][] abandoned = parts(bigSave(ctx, first));
                 ConfigEditing.receive(admin.get(), new EditorUploadPacket(31, 0, abandoned.length, ConfigEditing.revision(), false, abandoned[0]));
-                send(admin, 32, parts(bigSave(ctx, second)));
+                send(admin, parts(bigSave(ctx, second)));
                 ctx.equal(SaveConfigResultPacket.Status.SAVED, ctx.lastSent(admin, SaveConfigResultPacket.class).status(), "result of the new upload");
                 ctx.equal(second, ctx.config().getComfort().scanRadius, "scan radius from the new upload");
             }));
@@ -450,10 +473,14 @@ final class ConfigEditorGameTests {
             ctx.then(() -> withOperator(ctx, admin, () -> {
                 ctx.equal(SaveConfigResultPacket.Status.SAVED, save(admin, ConfigEditing.revision(), false, lore("Seen in the snapshot")),
                         "result of the save");
+                ctx.equal(SaveConfigResultPacket.Status.SAVED, save(admin, ConfigEditing.revision(), false, achievement("seen_in_snapshot")),
+                        "result of the achievement save");
                 ConfigEditing.sendSnapshot(viewer.get());
                 ConfigSnapshotPacket snapshot = ctx.lastSent(viewer, ConfigSnapshotPacket.class);
                 EditorData data = ctx.notNull(EditorData.fromJson(snapshot.data()), "the snapshot");
                 ctx.equal(List.of(UserSlide.of("Seen in the snapshot")), data.slides.get("en_us").get("lore"), "lore in the snapshot");
+                ctx.check(data.achievements.stream().anyMatch(definition -> "seen_in_snapshot".equals(definition.id)),
+                        "the saved achievement is missing from the snapshot");
                 ctx.equal(ConfigEditing.revision(), snapshot.revision(), "revision in the snapshot");
             }));
         }));

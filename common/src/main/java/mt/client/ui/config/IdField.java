@@ -60,16 +60,20 @@ class IdField extends StyledEditBox {
         String value = getValue();
         if (value.equals(query)) return found;
         query = value;
+        found = matching(ids, this::name, value);
+        return found;
+    }
+
+    static List<String> matching(List<String> ids, Function<String, String> name, String value) {
         String search = value.toLowerCase(Locale.ROOT);
         List<String> matches = new ArrayList<>();
         for (String id : ids) {
             if (id.equals(search)) continue;
-            if (search.isEmpty() || id.contains(search) || name(id).toLowerCase(Locale.ROOT).contains(search)) {
+            if (search.isEmpty() || id.contains(search) || name.apply(id).toLowerCase(Locale.ROOT).contains(search)) {
                 matches.add(id);
             }
         }
-        found = matches;
-        return found;
+        return matches;
     }
 
     int scroll(int total, int visible) {
