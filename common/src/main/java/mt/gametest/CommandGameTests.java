@@ -49,7 +49,7 @@ final class CommandGameTests {
             ctx.then(() -> {
                 writeAchievements("{\"achievements\":[{\"id\":\"one\",\"name\":\"One\"},{\"id\":\"two\",\"name\":\"Two\"}]}");
                 TestContext.CommandResult result = ctx.op("midnightthoughts reload achievements");
-                ctx.check(result.mentions("(2)"), "the command did not report 2 achievements: " + result.output());
+                ctx.check(result.mentions("Reloaded 2 achievements"), "the command did not report 2 achievements: " + result.output());
                 ctx.equal(2, ctx.lastSent(player, SyncAchievementsPacket.class).achievements().size(), "achievements sent to the player");
             });
         }));

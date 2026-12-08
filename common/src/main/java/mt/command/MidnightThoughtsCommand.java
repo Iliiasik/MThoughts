@@ -20,6 +20,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.TextColor;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -28,6 +29,13 @@ import java.util.List;
 import java.util.Locale;
 
 public final class MidnightThoughtsCommand {
+
+    private static final TextColor BRAND = TextColor.fromRgb(0x4D8EFF);
+    private static final ChatFormatting TEXT = ChatFormatting.GRAY;
+    private static final ChatFormatting VALUE = ChatFormatting.WHITE;
+    private static final ChatFormatting NOTE = ChatFormatting.DARK_GRAY;
+    private static final TextColor SECTION = TextColor.fromRgb(0x9DBFFF);
+    private static final String INDENT = "  ";
 
     private MidnightThoughtsCommand() {}
 
@@ -64,32 +72,32 @@ public final class MidnightThoughtsCommand {
 
     private static int reloadConfig(CommandContext<CommandSourceStack> ctx) {
         doReloadConfig(ctx.getSource().getServer());
-        reply(ctx, "Config reloaded and synced.");
+        reply(ctx, text("Config reloaded and synced to all players."));
         return 1;
     }
 
     private static int recreateConfig(CommandContext<CommandSourceStack> ctx) {
         String backup = MidnightThoughtsConfig.recreate();
         if (backup == null) {
-            replyFailure(ctx, "Could not back up the current config, nothing was changed.");
+            fail(ctx, "Could not back up the current config, nothing was changed.");
             return 0;
         }
         MTServer.syncConfig(ctx.getSource().getServer());
-        reply(ctx, backup.isEmpty()
-                ? "Config recreated with defaults and synced."
-                : "Config recreated with defaults and synced. Previous file saved as " + backup + ".");
+        MutableComponent message = text("Config recreated with defaults and synced.");
+        if (!backup.isEmpty()) message.append(text(" Previous file saved as ")).append(value(backup)).append(text("."));
+        reply(ctx, message);
         return 1;
     }
 
     private static int reloadAchievements(CommandContext<CommandSourceStack> ctx) {
         int count = doReloadAchievements(ctx.getSource().getServer());
-        reply(ctx, "Achievements reloaded (" + count + ") and synced.");
+        reply(ctx, text("Reloaded ").append(value(count)).append(text(" achievements and synced them.")));
         return 1;
     }
 
     private static int reloadContent(CommandContext<CommandSourceStack> ctx) {
         doReloadContent(ctx.getSource().getServer());
-        reply(ctx, "User content reloaded and synced.");
+        reply(ctx, text("Reloaded custom slides and synced them."));
         return 1;
     }
 
@@ -98,7 +106,7 @@ public final class MidnightThoughtsCommand {
         doReloadConfig(server);
         int count = doReloadAchievements(server);
         doReloadContent(server);
-        reply(ctx, "Reloaded config, achievements (" + count + ") and content.");
+        reply(ctx, text("Reloaded config, ").append(value(count)).append(text(" achievements and custom slides.")));
         return 1;
     }
 
@@ -112,67 +120,40 @@ public final class MidnightThoughtsCommand {
 
     private static int reportComfort(CommandSourceStack src, ServerPlayer player) {
         ComfortCalculator.ComfortDebug d = ComfortCalculator.debug(player);
-
-        src.sendSuccess(() -> Component.literal("── Comfort Report: " + player.getName().getString() + " ──")
-                .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD), false);
+        line(src, header("Comfort Report: ", player));
 
         if (!d.enabled()) {
-            src.sendSuccess(() -> Component.literal("Comfort system is disabled in config.").withStyle(ChatFormatting.RED), false);
+            line(src, warning("Comfort is disabled in the config."));
             return 1;
         }
 
-        src.sendSuccess(() -> Component.literal("Scan radius: ").withStyle(ChatFormatting.GRAY)
-                .append(Component.literal(String.valueOf(d.scanRadius())).withStyle(ChatFormatting.WHITE)), false);
+        line(src, field("Scan radius", value(d.scanRadius())));
+        line(src, section("Cozy"));
+        for (int i = 0; i <= 4; i++) line(src, categoryLine(d, i));
+        line(src, section("Unsettling"));
+        for (int i = 5; i <= 7; i++) line(src, categoryLine(d, i));
 
-        src.sendSuccess(() -> Component.literal("Cozy surroundings").withStyle(ChatFormatting.AQUA), false);
-        for (int i = 0; i <= 4; i++) {
-            Component line = categoryLine(d, i);
-            src.sendSuccess(() -> line, false);
-        }
-
-        src.sendSuccess(() -> Component.literal("Unsettling surroundings").withStyle(ChatFormatting.LIGHT_PURPLE), false);
-        for (int i = 5; i <= 7; i++) {
-            Component line = categoryLine(d, i);
-            src.sendSuccess(() -> line, false);
-        }
-
-        ChatFormatting totalColor = d.total() > 0 ? ChatFormatting.GREEN : (d.total() < 0 ? ChatFormatting.RED : ChatFormatting.YELLOW);
-        String totalStr = (d.total() > 0 ? "+" : "") + d.total();
-        src.sendSuccess(() -> Component.literal("Total comfort: ").withStyle(ChatFormatting.GRAY)
-                .append(Component.literal(totalStr).withStyle(totalColor, ChatFormatting.BOLD)), false);
-
-        src.sendSuccess(() -> statusLine("Nightmares", d.nightmare(), d.nightmareEnabled(), d.nightmareThreshold()), false);
-        src.sendSuccess(() -> statusLine("Sleep blocked", d.sleepBlocked(), d.sleepBlockEnabled(), d.sleepBlockThreshold()), false);
+        line(src, field("Total comfort", signed(d.total()).withStyle(ChatFormatting.BOLD)));
+        line(src, statusLine("Nightmares", d.nightmare(), d.nightmareEnabled(), d.nightmareThreshold()));
+        line(src, statusLine("Sleep blocked", d.sleepBlocked(), d.sleepBlockEnabled(), d.sleepBlockThreshold()));
         return 1;
     }
 
-    private static Component categoryLine(ComfortCalculator.ComfortDebug d, int i) {
+    private static MutableComponent categoryLine(ComfortCalculator.ComfortDebug d, int i) {
         boolean found = d.found()[i];
-        int weight = d.weights()[i];
-        MutableComponent icon = found
-                ? Component.literal("● ").withStyle(ChatFormatting.GREEN)
-                : Component.literal("○ ").withStyle(ChatFormatting.DARK_GRAY);
+        MutableComponent icon = Component.literal(found ? "● " : "○ ")
+                .withStyle(found ? ChatFormatting.GREEN : NOTE);
         MutableComponent label = Component.literal(displayName(ComfortCalculator.CATEGORY_NAMES[i]))
-                .withStyle(found ? ChatFormatting.WHITE : ChatFormatting.GRAY);
-        MutableComponent value;
-        if (found) {
-            ChatFormatting c = weight > 0 ? ChatFormatting.GREEN : (weight < 0 ? ChatFormatting.RED : ChatFormatting.GRAY);
-            value = Component.literal("  " + (weight > 0 ? "+" : "") + weight).withStyle(c);
-        } else {
-            value = Component.literal("  -").withStyle(ChatFormatting.DARK_GRAY);
-        }
-        return Component.literal("  ").append(icon).append(label).append(value);
+                .withStyle(found ? VALUE : TEXT);
+        MutableComponent weight = found ? signed(d.weights()[i]) : note("-");
+        return Component.literal(INDENT + INDENT).append(icon).append(label).append(" ").append(weight);
     }
 
-    private static Component statusLine(String label, boolean active, boolean enabled, int threshold) {
-        MutableComponent name = Component.literal(label + ": ").withStyle(ChatFormatting.GRAY);
-        MutableComponent value = active
-                ? Component.literal("YES").withStyle(ChatFormatting.RED, ChatFormatting.BOLD)
+    private static MutableComponent statusLine(String label, boolean active, boolean enabled, int threshold) {
+        MutableComponent state = active
+                ? Component.literal("yes").withStyle(ChatFormatting.RED, ChatFormatting.BOLD)
                 : Component.literal("no").withStyle(ChatFormatting.GREEN);
-        MutableComponent meta = enabled
-                ? Component.literal(" (triggers at ≤ " + threshold + ")").withStyle(ChatFormatting.DARK_GRAY)
-                : Component.literal(" (disabled)").withStyle(ChatFormatting.DARK_GRAY);
-        return name.append(value).append(meta);
+        return field(label, state).append(note(enabled ? " (triggers at ≤ " + threshold + ")" : " (disabled)"));
     }
 
     private static String displayName(String id) {
@@ -191,7 +172,7 @@ public final class MidnightThoughtsCommand {
 
     private static int wellRestedGrant(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         if (!MidnightThoughtsConfig.getInstance().getWellRested().enabled) {
-            replyFailure(ctx, "Well-rested is disabled in the server config.");
+            fail(ctx, "Well Rested is disabled in the server config.");
             return 0;
         }
 
@@ -200,9 +181,9 @@ public final class MidnightThoughtsCommand {
         for (ServerPlayer player : targets) {
             WellRestedEffect.applyToPlayer(player, level);
         }
-        int n = targets.size();
-        reply(ctx, "Granted well-rested level " + level + " to " + n + " player(s).");
-        return n;
+        reply(ctx, text("Granted Well Rested ").append(value("level " + level)).append(text(" to "))
+                .append(players(targets)).append(text(".")));
+        return targets.size();
     }
 
     private static int wellRestedClear(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
@@ -210,9 +191,8 @@ public final class MidnightThoughtsCommand {
         for (ServerPlayer player : targets) {
             WellRestedEffect.clear(player);
         }
-        int n = targets.size();
-        reply(ctx, "Cleared well-rested from " + n + " player(s).");
-        return n;
+        reply(ctx, text("Cleared Well Rested from ").append(players(targets)).append(text(".")));
+        return targets.size();
     }
 
     private static int wellRestedInfo(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
@@ -224,16 +204,15 @@ public final class MidnightThoughtsCommand {
     }
 
     private static int reportWellRested(CommandSourceStack src, ServerPlayer player) {
-        src.sendSuccess(() -> Component.literal("── Well Rested: " + player.getName().getString() + " ──")
-                .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD), false);
+        line(src, header("Well Rested: ", player));
 
         if (!MidnightThoughtsConfig.getInstance().getWellRested().enabled) {
-            src.sendSuccess(() -> Component.literal("Well-rested is disabled in config.").withStyle(ChatFormatting.RED), false);
+            line(src, warning("Well Rested is disabled in the config."));
             return 1;
         }
 
         if (!WellRestedEffect.hasEffect(player)) {
-            src.sendSuccess(() -> Component.literal("No active effect.").withStyle(ChatFormatting.GRAY), false);
+            line(src, Component.literal(INDENT).append(note("No active effect.")));
             return 1;
         }
 
@@ -242,21 +221,15 @@ public final class MidnightThoughtsCommand {
         int phase = WellRestedEffect.getCurrentPhase(player);
         boolean mvp = WellRestedEffect.isMvp(player);
 
-        src.sendSuccess(() -> infoLine("Level", mvp ? "MVP" : String.valueOf(WellRestedEffect.getLevel(player))), false);
-        src.sendSuccess(() -> infoLine("Phase", (phase + 1) + " / 3"), false);
-        src.sendSuccess(() -> infoLine("Time left", formatTicks(ticksRemaining) + " (" + ticksRemaining + " ticks)"), false);
-        src.sendSuccess(() -> infoLine("Duration", formatTicks(totalTicks) + " (" + totalTicks + " ticks)"), false);
+        line(src, field("Level", value(mvp ? "MVP" : String.valueOf(WellRestedEffect.getLevel(player)))));
+        line(src, field("Phase", value((phase + 1) + " / 3")));
+        line(src, field("Time left", value(formatTicks(ticksRemaining))).append(note(" (" + ticksRemaining + " ticks)")));
+        line(src, field("Duration", value(formatTicks(totalTicks))).append(note(" (" + totalTicks + " ticks)")));
 
         if (ticksRemaining > totalTicks) {
-            src.sendSuccess(() -> Component.literal("Remaining exceeds duration, it will be trimmed next tick.")
-                    .withStyle(ChatFormatting.YELLOW), false);
+            line(src, warning("Time left exceeds the duration, it will be trimmed next tick."));
         }
         return 1;
-    }
-
-    private static MutableComponent infoLine(String label, String value) {
-        return Component.literal(label + ": ").withStyle(ChatFormatting.GRAY)
-                .append(Component.literal(value).withStyle(ChatFormatting.WHITE));
     }
 
     private static String formatTicks(int ticks) {
@@ -283,11 +256,57 @@ public final class MidnightThoughtsCommand {
         MTNetwork.sendToAll(server, UserContentInitializer.buildPacket());
     }
 
-    private static void replyFailure(CommandContext<CommandSourceStack> ctx, String message) {
-        ctx.getSource().sendFailure(Component.literal("[Midnight Thoughts] " + message));
+    private static MutableComponent prefix() {
+        return Component.literal("[Midnight Thoughts] ").withStyle(style -> style.withColor(BRAND));
     }
 
-    private static void reply(CommandContext<CommandSourceStack> ctx, String message) {
-        ctx.getSource().sendSuccess(() -> Component.literal("[Midnight Thoughts] " + message), true);
+    private static MutableComponent text(String text) {
+        return Component.literal(text).withStyle(TEXT);
+    }
+
+    private static MutableComponent value(Object value) {
+        return Component.literal(String.valueOf(value)).withStyle(VALUE);
+    }
+
+    private static MutableComponent note(String text) {
+        return Component.literal(text).withStyle(NOTE);
+    }
+
+    private static MutableComponent signed(int number) {
+        ChatFormatting color = number > 0 ? ChatFormatting.GREEN : number < 0 ? ChatFormatting.RED : ChatFormatting.YELLOW;
+        return Component.literal((number > 0 ? "+" : "") + number).withStyle(color);
+    }
+
+    private static MutableComponent header(String title, ServerPlayer player) {
+        return prefix().append(text(title)).append(value(player.getName().getString()));
+    }
+
+    private static MutableComponent section(String title) {
+        return Component.literal(INDENT + title).withStyle(style -> style.withColor(SECTION));
+    }
+
+    private static MutableComponent field(String label, MutableComponent content) {
+        return Component.literal(INDENT).append(text(label + ": ")).append(content);
+    }
+
+    private static MutableComponent warning(String message) {
+        return Component.literal(INDENT + message).withStyle(ChatFormatting.YELLOW);
+    }
+
+    private static MutableComponent players(Collection<ServerPlayer> targets) {
+        if (targets.size() == 1) return value(targets.iterator().next().getName().getString());
+        return value(targets.size()).append(text(" players"));
+    }
+
+    private static void line(CommandSourceStack src, Component line) {
+        src.sendSuccess(() -> line, false);
+    }
+
+    private static void reply(CommandContext<CommandSourceStack> ctx, MutableComponent message) {
+        ctx.getSource().sendSuccess(() -> prefix().append(message), true);
+    }
+
+    private static void fail(CommandContext<CommandSourceStack> ctx, String message) {
+        ctx.getSource().sendFailure(prefix().append(Component.literal(message).withStyle(ChatFormatting.RED)));
     }
 }
