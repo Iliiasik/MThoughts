@@ -3,6 +3,7 @@ package mt.client.ui;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SleepingPlayersHudTest {
@@ -92,5 +93,31 @@ class SleepingPlayersHudTest {
         }
 
         assertTrue(alpha > 0.3f && alpha < 0.7f, "unexpected midpoint opacity: " + alpha);
+    }
+
+    @Test
+    void theHudShowsOnlyWhileSomeoneSleeps() {
+        try {
+            SleepingPlayersHud.updateSleepingCount(2, 5);
+            assertTrue(SleepingPlayersHud.wantsToShow());
+            SleepingPlayersHud.updateSleepingCount(0, 5);
+            assertFalse(SleepingPlayersHud.wantsToShow(), "nobody sleeps");
+            SleepingPlayersHud.updateSleepingCount(1, 0);
+            assertFalse(SleepingPlayersHud.wantsToShow(), "no players counted yet");
+            SleepingPlayersHud.updateSleepingCount(1, 1);
+            assertTrue(SleepingPlayersHud.wantsToShow(), "a lone player in bed");
+            SleepingPlayersHud.reset();
+            assertFalse(SleepingPlayersHud.wantsToShow(), "leaving the world clears the counts");
+        } finally {
+            SleepingPlayersHud.reset();
+        }
+    }
+
+    @Test
+    void fadingStopsAtFullAndAtNothing() {
+        assertEquals(0.6f, SleepingPlayersHud.advance(0.5f, true, 0.1f), 1e-6f);
+        assertEquals(1.0f, SleepingPlayersHud.advance(0.95f, true, 0.1f));
+        assertEquals(0.4f, SleepingPlayersHud.advance(0.5f, false, 0.1f), 1e-6f);
+        assertEquals(0.0f, SleepingPlayersHud.advance(0.05f, false, 0.1f));
     }
 }

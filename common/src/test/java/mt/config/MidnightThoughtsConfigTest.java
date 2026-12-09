@@ -629,6 +629,109 @@ class MidnightThoughtsConfigTest {
                 config.isSereneSeasonsIntegration(), config.isEclipticSeasonsIntegration(), config.isShowSlideProgress());
     }
 
+    private static final Object[][] RANGES = {
+            {"sleepOverlay.minSlideDisplayTimeMs", 500, 120000}, {"sleepOverlay.maxSlideDisplayTimeMs", 500, 120000},
+            {"sleepOverlay.fadeInDurationMs", 0, 1000}, {"sleepOverlay.fadeOutDurationMs", 0, 1000},
+            {"sleepOverlay.overlayFadeInMs", 0, 1000}, {"sleepOverlay.overlayFadeOutMs", 0, 1000},
+            {"sleepOverlay.overlayOpacity", 0.0, 1.0}, {"sleepOverlay.textOpacity", 0.0, 1.0},
+            {"sleepOverlay.imageOpacity", 0.0, 1.0}, {"sleepOverlay.specialSlideChance", 0.0, 1.0},
+            {"sleepOverlay.textScale", 0.5, 1.5}, {"sleepOverlay.imageScale", 0.5, 1.5},
+            {"experience.experiencePerPoint", 0.0, 10.0}, {"experience.maxExperiencePerSleep", 0, 1000000},
+            {"mvp.minScoreRequired", 0, 1000000}, {"mvp.pointsPerDistance100", 0, 100000},
+            {"mvp.pointsPerBlock", 0, 100000}, {"mvp.pointsPerMob", 0, 100000}, {"mvp.pointsPerJump10", 0, 100000},
+            {"mvp.penaltyPerDeath", 0, 100000}, {"mvp.mvpWellRestedDurationMinutes", 1, 1440},
+            {"comfort.scanRadius", 0, 8}, {"comfort.nightmareThreshold", -100, 100}, {"comfort.sleepBlockThreshold", -100, 100},
+            {"comfort.weights.lighting", -100, 100}, {"comfort.weights.carpet", -100, 100},
+            {"comfort.weights.furniture", -100, 100}, {"comfort.weights.decoration", -100, 100},
+            {"comfort.weights.structure", -100, 100}, {"comfort.weights.macabre", -100, 100},
+            {"comfort.weights.hostile", -100, 100}, {"comfort.weights.dark", -100, 100},
+            {"wellRested.levels.level1.durationMinutes", 1, 1440}, {"wellRested.levels.level1.regenBonus", 0.0, 1.0},
+            {"ui.summaryScale", 0, 4}
+    };
+
+    private static JsonObject parent(JsonObject root, String path) {
+        String[] parts = path.split("\\.");
+        JsonObject node = root;
+        for (int i = 0; i < parts.length - 1; i++) node = node.getAsJsonObject(parts[i]);
+        return node;
+    }
+
+    private static String leaf(String path) {
+        return path.substring(path.lastIndexOf('.') + 1);
+    }
+
+    private static double shifted(Object bound, int direction) {
+        return ((Number) bound).doubleValue() + direction;
+    }
+
+    private void assertEveryValue(int direction, int boundIndex) throws IOException {
+        JsonObject root = GSON.fromJson(MidnightThoughtsConfig.defaults().toJson(), JsonObject.class);
+        for (Object[] range : RANGES) {
+            String path = (String) range[0];
+            double value = shifted(range[boundIndex], direction);
+            if (range[1] instanceof Integer) parent(root, path).addProperty(leaf(path), (long) value);
+            else parent(root, path).addProperty(leaf(path), value);
+        }
+        writeConfig(GSON.toJson(root));
+        JsonObject loaded = GSON.fromJson(MidnightThoughtsConfig.load().toJson(), JsonObject.class);
+        for (Object[] range : RANGES) {
+            String path = (String) range[0];
+            double expected = ((Number) range[boundIndex]).doubleValue();
+            assertEquals(expected, parent(loaded, path).get(leaf(path)).getAsDouble(), 1e-6, path);
+        }
+    }
+
+    @Test
+    void everyNumberBelowItsRangeIsRaisedToTheMinimum() throws IOException {
+        assertEveryValue(-1, 1);
+    }
+
+    @Test
+    void everyNumberAboveItsRangeIsLoweredToTheMaximum() throws IOException {
+        assertEveryValue(1, 2);
+    }
+
+    @Test
+    void everyNumberExactlyOnTheEdgeIsKept() throws IOException {
+        assertEveryValue(0, 1);
+        assertEveryValue(0, 2);
+    }
+
+    @Test
+    void reloadAppliesEverySection() throws IOException {
+        MidnightThoughtsConfig config = MidnightThoughtsConfig.getInstance();
+        JsonObject root = GSON.fromJson(MidnightThoughtsConfig.defaults().toJson(), JsonObject.class);
+        root.getAsJsonObject("sleepOverlay").addProperty("fadeInDurationMs", 777);
+        root.getAsJsonObject("wellRested").addProperty("enabled", false);
+        root.getAsJsonObject("mvp").addProperty("minScoreRequired", 77);
+        root.getAsJsonObject("experience").addProperty("maxExperiencePerSleep", 7);
+        root.getAsJsonObject("comfort").addProperty("scanRadius", 7);
+        root.getAsJsonObject("server").addProperty("suppressVanillaSleepMessages", false);
+        root.getAsJsonObject("ui").addProperty("theme", "magic");
+        root.getAsJsonObject("integrations").addProperty("sereneSeasons", false);
+        writeConfig(GSON.toJson(root));
+
+        MidnightThoughtsConfig.reload();
+        assertEquals(List.of(777, false, 77, 7, 7, false, "magic", false), List.of(
+                config.getSleepOverlay().fadeInDurationMs, config.getWellRested().enabled, config.getMvp().minScoreRequired,
+                config.getExperience().maxExperiencePerSleep, config.getComfort().scanRadius,
+                config.getServer().suppressVanillaSleepMessages, config.getUi().theme, config.getIntegrations().sereneSeasons),
+                "the instance everyone holds must see every section of the new file");
+        MidnightThoughtsConfig.recreate();
+    }
+
+    @Test
+    void personalSettingsAreCopiedTogether() {
+        MidnightThoughtsConfig.UISettings from = new MidnightThoughtsConfig.UISettings();
+        from.summaryScale = 3;
+        from.showComfortTooltip = false;
+        MidnightThoughtsConfig.UISettings to = new MidnightThoughtsConfig.UISettings();
+        assertFalse(to.samePersonal(from));
+        to.copyPersonal(from);
+        assertTrue(to.samePersonal(from));
+        assertEquals(List.of(3, false), List.of(to.summaryScale, to.showComfortTooltip));
+    }
+
     @Test
     void anEmptyAttributeListIsLeftAlone() throws IOException {
         writeConfig("""

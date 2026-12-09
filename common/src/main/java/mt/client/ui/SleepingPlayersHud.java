@@ -35,6 +35,14 @@ public class SleepingPlayersHud {
         lastRenderTime = 0L;
     }
 
+    static boolean wantsToShow() {
+        return sleepingCount > 0 && totalPlayers > 0;
+    }
+
+    static float advance(float alpha, boolean show, float step) {
+        return show ? Math.min(1.0f, alpha + step) : Math.max(0.0f, alpha - step);
+    }
+
     static float fadeStep(long now, long previous) {
         if (previous <= 0L) return 1.0f / FADE_DURATION_MS * 16.0f;
         float delta = Mth.clamp(now - previous, 0.0f, MAX_FRAME_DELTA_MS);
@@ -50,17 +58,9 @@ public class SleepingPlayersHud {
             return;
         }
 
-        boolean shouldShow = sleepingCount > 0 && totalPlayers > 0;
-
         long now = Util.getMillis();
-        float step = fadeStep(now, lastRenderTime);
+        displayAlpha = advance(displayAlpha, wantsToShow(), fadeStep(now, lastRenderTime));
         lastRenderTime = now;
-
-        if (shouldShow) {
-            displayAlpha = Math.min(1.0f, displayAlpha + step);
-        } else {
-            displayAlpha = Math.max(0.0f, displayAlpha - step);
-        }
 
         if (displayAlpha <= 0.01f) {
             return;

@@ -40,4 +40,28 @@ class WeightedPickTest {
         assertEquals(UserSlide.DEFAULT_RARITY, UserSlide.clampRarity(Float.NaN));
         assertEquals(UserSlide.MAX_RARITY, UserSlide.clampRarity(1.0e9f));
     }
+
+    @Test
+    void withoutAnyWeightEveryItemStillComesUp() {
+        List<String> items = List.of("a", "b", "c");
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        for (int draw = 0; draw < 300; draw++) seen.add(WeightedPick.pick(items, item -> item.equals("b") ? -1.0 : 0.0));
+        assertEquals(java.util.Set.copyOf(items), seen, "zero and negative weights mean an even pick");
+    }
+
+    @Test
+    void weightsWorkWhateverTheirTotal() {
+        int heavy = 0;
+        for (int i = 0; i < 4000; i++) {
+            if ("heavy".equals(WeightedPick.pick(List.of("light", "heavy"), item -> item.equals("heavy") ? 3.0 : 1.0))) heavy++;
+        }
+        assertTrue(heavy > 2700 && heavy < 3300, "the item with three quarters of the weight came up " + heavy + " times out of 4000");
+    }
+
+    @Test
+    void aSingleWeightedItemIsAlwaysPicked() {
+        for (int draw = 0; draw < 100; draw++) {
+            assertEquals("last", WeightedPick.pick(List.of("first", "middle", "last"), item -> item.equals("last") ? 0.5 : 0.0));
+        }
+    }
 }
