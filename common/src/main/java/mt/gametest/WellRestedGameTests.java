@@ -303,6 +303,7 @@ final class WellRestedGameTests {
                 ctx.check(WellRestedEffect.isMvp(mvp[0].get()), "the MVP flag is missing");
                 ctx.equal(5, WellRestedEffect.getLevel(mvp[0].get()), "MVP level");
                 ctx.equal(21 * 1200, WellRestedEffect.getTotalDurationTicksForPlayer(mvp[0].get()), "MVP duration");
+                ctx.equal(21 * 1200, WellRestedEffect.getTicksRemaining(mvp[0].get()), "MVP time left at the start");
                 mvp[0].leave();
                 other[0] = ctx.join("Bystander");
             }).idle(1).then(() -> {

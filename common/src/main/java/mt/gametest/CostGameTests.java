@@ -5,7 +5,9 @@ import mt.gametest.TestContext.Bed;
 import mt.network.packet.DailySummaryPacket;
 import mt.network.packet.PlayerSleepStatePacket;
 import mt.network.packet.SleepingPlayersPacket;
+import mt.network.packet.SyncAchievementsPacket;
 import mt.network.packet.SyncConfigPacket;
+import mt.network.packet.UserContentPacket;
 import mt.server.ComfortCalculator;
 import mt.server.DailyStatsManager;
 import mt.server.StatsStorage;
@@ -56,7 +58,7 @@ final class CostGameTests {
                 "the summary for fifty sleepers is built in time and every sleeper gets exactly one",
                 "a cached comfort value is reused instead of scanning the room again",
                 "the sleeping players HUD and the sleep state are sent only when they change",
-                "a reload sends every player exactly one new config",
+                "joining sends the config, achievements and custom slides once, a reload sends every player exactly one new config",
                 "nothing is written to disk while players are simply online")));
 
         cases.add(new GameTestCase(ID, "fifty_players", "Fifty players at radius 8 are scanned and summarised in time", 400, ctx -> {
@@ -120,6 +122,15 @@ final class CostGameTests {
                 ctx.equal(before[0], ctx.sent(awake, SleepingPlayersPacket.class).size(), "HUD packets while nothing changed");
                 ctx.equal(before[1], ctx.sent(sleeper, PlayerSleepStatePacket.class).size(), "sleep state packets to the sleeper");
                 ctx.equal(before[2], ctx.sent(awake, PlayerSleepStatePacket.class).size(), "sleep state packets to the awake player");
+            });
+        }));
+
+        cases.add(new GameTestCase(ID, "join_sends_everything_once", "Joining sends the config, achievements and custom slides exactly once", 100, ctx -> {
+            MockPlayer player = ctx.join("Newcomer");
+            ctx.then(() -> {
+                ctx.equal(1, ctx.sent(player, SyncConfigPacket.class).size(), "configs sent on joining");
+                ctx.equal(1, ctx.sent(player, SyncAchievementsPacket.class).size(), "achievement lists sent on joining");
+                ctx.equal(1, ctx.sent(player, UserContentPacket.class).size(), "custom slide packs sent on joining");
             });
         }));
 

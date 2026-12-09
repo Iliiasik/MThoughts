@@ -89,6 +89,21 @@ final class ExtraGameTests {
                     });
         }));
 
+        cases.add(new GameTestCase(id, "every_way_of_moving", "Distance counts every way of moving, not only walking", 600, ctx -> {
+            Bed bed = SleepGameTests.litBed(ctx, 10);
+            MockPlayer player = ctx.joinAt("Traveller", bed);
+            player.get().awardStat(Stats.WALK_ONE_CM, 100);
+            player.get().awardStat(Stats.SPRINT_ONE_CM, 200);
+            player.get().awardStat(Stats.SWIM_ONE_CM, 300);
+            player.get().awardStat(Stats.BOAT_ONE_CM, 400);
+            player.get().awardStat(Stats.AVIATE_ONE_CM, 500);
+            ctx.night();
+            ctx.idle(2).then(() -> ctx.sleepOrFail(player, bed))
+                    .sleepThroughTheNight("the night to pass", player)
+                    .then(() -> ctx.equal(1500, ctx.summaryLine(ctx.lastSummary(player), player).distanceWalked(),
+                            "walking, sprinting, swimming, boating and flying together"));
+        }));
+
         cases.add(new GameTestCase(id, "quiet_day_is_zero", "A day without activity shows zeros", 1200, ctx -> {
             Bed bed = SleepGameTests.litBed(ctx, 10);
             MockPlayer player = ctx.joinAt("Idle", bed);
