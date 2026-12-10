@@ -107,6 +107,17 @@ class CustomSlideDeliveryTest {
     }
 
     @Test
+    void withoutTheServerTheClientReadsItsOwnFilesByTheSameRules() throws IOException {
+        writeCustomEntries("en_us", "lore", List.of("§bColored", "x".repeat(UserContentInitializer.MAX_ENTRY_LENGTH + 1), " ",
+                "y".repeat(UserContentInitializer.MAX_ENTRY_LENGTH)));
+
+        List<String> local = texts(new UserContentLoader(), "en_us", "lore");
+
+        assertEquals(List.of("Colored", "y".repeat(UserContentInitializer.MAX_ENTRY_LENGTH)), local);
+        assertEquals(texts(connectedClient(), "en_us", "lore"), local, "the client and the server read the same file differently");
+    }
+
+    @Test
     void everyLanguageReceivesItsOwnCustomSlides() throws IOException {
         writeFullLibrary();
 

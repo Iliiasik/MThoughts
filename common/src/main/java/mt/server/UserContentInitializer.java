@@ -157,7 +157,7 @@ public class UserContentInitializer {
         return content;
     }
 
-    private static List<UserSlide> readEntries(String language, String category) {
+    public static List<UserSlide> readEntries(String language, String category) {
         Path file = MidnightThoughtsConfig.getDreamsDir().resolve(language).resolve(category + ".json");
         if (!Files.exists(file)) return List.of();
         try {

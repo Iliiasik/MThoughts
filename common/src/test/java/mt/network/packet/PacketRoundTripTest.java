@@ -401,6 +401,14 @@ class PacketRoundTripTest {
     }
 
     @Test
+    void aFullUploadPartFitsTheVanillaLimitForClientPackets() {
+        FriendlyByteBuf buf = buffer();
+        new EditorUploadPacket(Integer.MAX_VALUE, EditorUploadPacket.MAX_CHUNKS - 1, EditorUploadPacket.MAX_CHUNKS,
+                Integer.MAX_VALUE, true, new byte[EditorUploadPacket.CHUNK_BYTES]).write(buf);
+        assertTrue(buf.readableBytes() + 1 <= 32767, buf.readableBytes() + " bytes do not fit one client packet");
+    }
+
+    @Test
     void uploadPartsKeepEveryByte() {
         byte[] data = new byte[EditorUploadPacket.CHUNK_BYTES];
         for (int i = 0; i < data.length; i++) data[i] = (byte) (i * 31);
