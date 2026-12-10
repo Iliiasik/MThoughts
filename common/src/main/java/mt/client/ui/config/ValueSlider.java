@@ -31,6 +31,7 @@ class ValueSlider extends AbstractSliderButton {
     private final Runnable changed;
     private final int valueWidth;
     private int current;
+    private boolean held;
     private final ConfigStyle.Fit fit = new ConfigStyle.Fit();
 
     ValueSlider(int trackWidth, int height, Component name, int min, int max, int current,
@@ -100,12 +101,18 @@ class ValueSlider extends AbstractSliderButton {
 
     @Override
     public void onClick(double mouseX, double mouseY) {
+        held = true;
         if (mouseX >= trackX()) moveTo(mouseX);
     }
 
     @Override
     protected void onDrag(double mouseX, double mouseY, double dragX, double dragY) {
+        held = true;
         moveTo(mouseX);
+    }
+
+    void release() {
+        held = false;
     }
 
     @Override
@@ -134,7 +141,7 @@ class ValueSlider extends AbstractSliderButton {
         ConfigStyle.panel(graphics, ConfigStyle.SLIDE_AREA, trackX, getY(), trackWidth, getHeight(), shown);
         int handleX = trackX + HANDLE_INSET + (int) Math.round(fraction(current, min, max) * travel());
         RenderHelper.blitNineSlice(graphics,
-                ConfigStyle.highlighted(this) && active ? ConfigStyle.SLIDER_HOVER : ConfigStyle.SLIDER,
+                (ConfigStyle.highlighted(this) || held) && active ? ConfigStyle.SLIDER_HOVER : ConfigStyle.SLIDER,
                 handleX, getY() + HANDLE_INSET, ConfigStyle.SLIDER_WIDTH, getHeight() - HANDLE_INSET * 2,
                 ConfigStyle.SLIDER_WIDTH, ConfigStyle.SLIDER_WIDTH, 1, 1, shown);
     }

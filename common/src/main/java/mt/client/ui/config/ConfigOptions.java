@@ -30,22 +30,26 @@ final class ConfigOptions {
     private static final int EXPERIENCE_SLIDER_MAX = 100;
     private static final int EXPERIENCE_LIMIT_SLIDER_MAX = 1000;
     private static final int FADE_STEP_MS = 50;
+    private static final String SHOW_KEY = OPTION_PREFIX + "show_overlay";
 
     private static final String SECTION_PREFIX = "screen.midnightthoughts.config.section.";
 
     private final ScrollPage page;
     private final boolean editable;
     private final Runnable changed;
+    private final Runnable showOverlay;
     private BooleanSupplier enabled = () -> true;
 
-    private ConfigOptions(ScrollPage page, boolean editable, Runnable changed) {
+    private ConfigOptions(ScrollPage page, boolean editable, Runnable changed, Runnable showOverlay) {
         this.page = page;
         this.editable = editable;
         this.changed = changed;
+        this.showOverlay = showOverlay;
     }
 
-    static void fill(ScrollPage page, ConfigTab tab, MidnightThoughtsConfig draft, boolean editable, Runnable changed) {
-        ConfigOptions options = new ConfigOptions(page, editable, changed);
+    static void fill(ScrollPage page, ConfigTab tab, MidnightThoughtsConfig draft, boolean editable, Runnable changed,
+                     Runnable showOverlay) {
+        ConfigOptions options = new ConfigOptions(page, editable, changed, showOverlay);
         switch (tab) {
             case OVERLAY -> options.overlay(draft.getSleepOverlay());
             case INTERFACE -> options.ui(draft.getUi());
@@ -74,6 +78,12 @@ final class ConfigOptions {
             percent("overlay_opacity", 0, 100, o.overlayOpacity, value -> o.overlayOpacity = value);
             fade("overlay_fade_in", o.overlayFadeInMs, value -> o.overlayFadeInMs = value);
             fade("overlay_fade_out", o.overlayFadeOutMs, value -> o.overlayFadeOutMs = value);
+            if (showOverlay != null) {
+                StyledButton show = new StyledButton(0, 0, PageKit.CONTROL_WIDTH, ConfigStyle.FIELD_HEIGHT,
+                        Component.translatable(SHOW_KEY), b -> showOverlay.run());
+                PageKit.option(page.block(PageKit.OPTION_HEIGHT, enabled), page.contentWidth(), name("overlay_fade_preview"),
+                        Component.translatable(OPTION_PREFIX + "overlay_fade_preview" + TOOLTIP_SUFFIX), true, show);
+            }
             section("slides");
             flag("show_slide_progress", o.showSlideProgress, value -> o.showSlideProgress = value);
             flag("user_content_replaces", o.userContentReplaces, value -> o.userContentReplaces = value);

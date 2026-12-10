@@ -28,9 +28,14 @@ final class SlideSequencer {
     private int duration;
     private float incomingAlpha;
     private float outgoingAlpha;
+    private boolean held;
 
     SlideSequencer(Source source) {
         this.source = source;
+    }
+
+    void hold(boolean held) {
+        this.held = held;
     }
 
     void start(long now) {
@@ -51,7 +56,7 @@ final class SlideSequencer {
     }
 
     void update(long now) {
-        if (state == State.VISIBLE && now - visibleStart >= duration) {
+        if (state == State.VISIBLE && !held && now - visibleStart >= duration) {
             outgoing = current;
             current = upcoming != null ? upcoming : source.next();
             upcoming = source.next();

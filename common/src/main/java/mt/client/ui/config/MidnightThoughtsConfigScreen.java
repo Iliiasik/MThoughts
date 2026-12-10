@@ -437,7 +437,11 @@ public class MidnightThoughtsConfigScreen extends Screen {
         boolean preview = tab == ConfigTab.OVERLAY && width >= OverlayPreview.MIN_SCREEN_WIDTH;
         int right = preview ? area.left() + area.width() / 2 : area.right();
         ScrollPage page = new ScrollPage(area.left(), area.top(), right + ScrollPage.GUTTER, area.bottom());
-        ConfigOptions.fill(page, tab, session.draft().config, editable(tab), this::changed);
+        Runnable show = preview ? () -> {
+            this.preview.show();
+            nightmarePreview.show();
+        } : null;
+        ConfigOptions.fill(page, tab, session.draft().config, editable(tab), this::changed, show);
         if (preview) addPreview(view, right + PREVIEW_GAP, area);
         return page;
     }

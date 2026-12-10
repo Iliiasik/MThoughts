@@ -105,7 +105,13 @@ final class ScrollPage extends AbstractContainerEventHandler implements Pane {
 
     @Override
     public void release(int button) {
-        if (button == 0) dragging = false;
+        if (button != 0) return;
+        dragging = false;
+        for (Block block : blocks) {
+            for (Item item : block.items) {
+                if (item.widget instanceof ValueSlider slider) slider.release();
+            }
+        }
     }
 
     @Override

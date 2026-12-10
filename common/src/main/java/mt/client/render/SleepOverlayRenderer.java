@@ -60,6 +60,7 @@ public class SleepOverlayRenderer {
     private static final float PROGRESS_TRACK_ALPHA = 0.18f;
     private static final float GROUP_TOP_PERCENT = 0.30f;
     private static final int MAX_TEXT_LINES = 6;
+    private static final int CENTERED_LINES = 2;
     private static final int SHORT_TEXT_LINES = 2;
 
     private final SleepStateManager sleepStateManager;
@@ -215,17 +216,15 @@ public class SleepOverlayRenderer {
         fadePresence(now);
         if (!presence.showing()) return;
         overlayAlpha = RenderUtils.easeInOut(presence.presence());
-        renderOverlay(context, screenWidth, screenHeight);
-        context.flush();
+        drawBackdrop(context, screenWidth, screenHeight, config.getOverlayOpacity() * overlayAlpha, isNightmareOverlay);
+        slides.hold(!sleepStateManager.phase().sleeping());
         slides.update(now);
         renderContent(context, screenWidth, screenHeight, now);
         context.flush();
     }
 
-    private void renderOverlay(GuiGraphics context, int w, int h) {
-        int rgb = isNightmareOverlay ? 0x1A0000 : 0x000000;
-        float strength = config.getOverlayOpacity() * overlayAlpha;
-
+    public static void drawBackdrop(GuiGraphics context, int w, int h, float strength, boolean nightmare) {
+        int rgb = nightmare ? 0x1A0000 : 0x000000;
         int baseA = RenderUtils.alphaByte(strength * 0.6f);
         int edgeA = RenderUtils.alphaByte(strength);
         int bandH = Math.round(h * 0.42f);
@@ -261,17 +260,24 @@ public class SleepOverlayRenderer {
                 : 0.0f;
         float textBlockShift = VIRTUAL_TEXT_BLOCK * (1.0f - config.getOverlayTextScale());
         int groupShift = Math.round((imageBlockShift + textBlockShift) * baseScale / 2.0f);
-        int imageTop = Math.round(h * GROUP_TOP_PERCENT) + groupShift;
-
         boolean showProgress = config.isShowSlideProgress();
         float progressScale = showImage ? imageScale : baseScale;
         int progressHeight = Math.max(1, Math.round(VIRTUAL_PROGRESS_HEIGHT * progressScale));
+        int aboveText = showImage
+                ? imageSize + gap
+                : showProgress ? progressHeight + Math.round(VIRTUAL_PROGRESS_GAP * baseScale) : 0;
+        int imageTop;
+        if (showImage) {
+            imageTop = Math.round(h * GROUP_TOP_PERCENT) + groupShift;
+        } else {
+            float barHeight = PROGRESS_TEXTURE_HEIGHT * progressTexel(progressScale) / RenderUtils.guiScale();
+            imageTop = centeredTop(h, RenderUtils.pixelScale(VIRTUAL_TEXT_SCALE * textScale), aboveText,
+                    showProgress ? (progressHeight - barHeight) / 2.0f : 0.0f, lineHeight, font.lineHeight);
+        }
         int progressTop = showImage
                 ? imageTop + imageSize + Math.max(0, (gap - progressHeight) / 2)
                 : imageTop;
-        int textTop = imageTop + (showImage
-                ? imageSize + gap
-                : showProgress ? progressHeight + Math.round(VIRTUAL_PROGRESS_GAP * baseScale) : 0);
+        int textTop = imageTop + aboveText;
         List<OverlayRect> contentZones = contentZones(centerX, imageTop, imageSize, showImage,
                 textTop, textAreaWidth, lineHeight, textScale, baseScale,
                 showProgress ? progressTop : -1, progressHeight, progressScale);
@@ -314,6 +320,11 @@ public class SleepOverlayRenderer {
         }
     }
 
+    public static int centeredTop(int h, float textPixelScale, int aboveText, float topInset, int lineHeight, int glyphHeight) {
+        float text = ((CENTERED_LINES - 1) * lineHeight + glyphHeight) * textPixelScale;
+        return Math.round((h - topInset - aboveText - text) / 2.0f);
+    }
+
     private static List<OverlayRect> contentZones(int centerX, int imageTop, int imageSize, boolean showImage,
                                                   int textTop, int textAreaWidth, int lineHeight,
                                                   float textScale, float baseScale,
@@ -328,8 +339,8 @@ public class SleepOverlayRenderer {
             zones.add(new OverlayRect(centerX - halfProgress, progressTop,
                     centerX + halfProgress, progressTop + progressHeight));
         }
-        float nominalTextScale = VIRTUAL_TEXT_SCALE * textScale;
-        int textBlockHeight = Math.round(MAX_TEXT_LINES * lineHeight * nominalTextScale);
+        float drawnTextScale = RenderUtils.pixelScale(VIRTUAL_TEXT_SCALE * textScale);
+        int textBlockHeight = Math.round(MAX_TEXT_LINES * lineHeight * drawnTextScale);
         int bottom = textTop + textBlockHeight + Math.round(18 * baseScale);
         zones.add(new OverlayRect(centerX - textAreaWidth / 2, textTop, centerX + textAreaWidth / 2, bottom));
         return zones;
@@ -354,6 +365,10 @@ public class SleepOverlayRenderer {
 
     private static int snappedTexel(float pixelsPerTexel) {
         return Math.max(1, Math.round(pixelsPerTexel));
+    }
+
+    private static int progressTexel(float uiScale) {
+        return snappedTexel(VIRTUAL_PROGRESS_WIDTH * uiScale * RenderUtils.guiScale() / PROGRESS_TEXTURE_WIDTH);
     }
 
     private static TextLayout layoutText(String text, Font font, int textAreaWidth, float uiScale) {
@@ -413,7 +428,7 @@ public class SleepOverlayRenderer {
     private void drawProgress(GuiGraphics context, int centerX, int y, int height, float uiScale,
                               float frac, float fillAlpha) {
         float guiScale = RenderUtils.guiScale();
-        int texel = snappedTexel(VIRTUAL_PROGRESS_WIDTH * uiScale * guiScale / PROGRESS_TEXTURE_WIDTH);
+        int texel = progressTexel(uiScale);
         int barWidth = PROGRESS_TEXTURE_WIDTH * texel;
         int barHeight = PROGRESS_TEXTURE_HEIGHT * texel;
         int x = Math.round(centerX * guiScale) - barWidth / 2;

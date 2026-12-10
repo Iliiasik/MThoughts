@@ -76,6 +76,7 @@ public class SpaceField {
     private int layoutHeight = -1;
     private long origin = Util.getMillis();
     private boolean dirty = true;
+    private List<OverlayRect> layoutContent = List.of();
 
     private static ResourceLocation texture(String name) {
         return MTConstants.id("textures/gui/shared/overlay/space/" + name + ".png");
@@ -97,13 +98,17 @@ public class SpaceField {
     }
 
     public void layout(int width, int height, float baseScale, List<OverlayRect> content) {
+        int contentMargin = Math.round(CONTENT_MARGIN_VIRTUAL * baseScale);
+        if (!content.equals(layoutContent)) {
+            layoutContent = List.copyOf(content);
+            if (coversContent(content, contentMargin)) dirty = true;
+        }
         if (!dirty && width == layoutWidth && height == layoutHeight) return;
         layoutWidth = width;
         layoutHeight = height;
         dirty = false;
         placed = 0;
 
-        int contentMargin = Math.round(CONTENT_MARGIN_VIRTUAL * baseScale);
         int edgeMargin = Math.round(EDGE_MARGIN_VIRTUAL * baseScale);
 
         place(LARGE_COUNT, LARGE_TEXTURES, LARGE_VIRTUAL_SIZE, LARGE_PEAK_ALPHA,
@@ -155,6 +160,13 @@ public class SpaceField {
     private static boolean hitsContent(List<OverlayRect> content, int cx, int cy, int radius) {
         for (OverlayRect rect : content) {
             if (rect.intersects(cx, cy, radius)) return true;
+        }
+        return false;
+    }
+
+    private boolean coversContent(List<OverlayRect> content, int contentMargin) {
+        for (int i = 0; i < placed; i++) {
+            if (hitsContent(content, x[i] + size[i] / 2, y[i] + size[i] / 2, keepOut[i] + contentMargin)) return true;
         }
         return false;
     }

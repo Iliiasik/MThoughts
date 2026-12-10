@@ -219,4 +219,32 @@ class SlideSequencerTest {
         assertSame(deck.dealt.get(2), slides.current());
         assertEquals(0f, slides.progress(100));
     }
+
+    @Test
+    void gettingUpKeepsTheSlideOnScreen() {
+        Deck deck = new Deck();
+        SlideSequencer slides = new SlideSequencer(deck);
+        slides.start(0);
+        slides.hold(true);
+        slides.update(DURATION * 3L);
+        assertSame(deck.dealt.get(0), slides.current(), "no new slide starts after getting up");
+        assertNull(slides.outgoing());
+
+        slides.hold(false);
+        slides.update(DURATION * 3L);
+        assertSame(deck.dealt.get(1), slides.current(), "lying back down moves on to the next slide");
+    }
+
+    @Test
+    void aChangeThatAlreadyStartedFinishesAfterGettingUp() {
+        Deck deck = new Deck();
+        SlideSequencer slides = new SlideSequencer(deck);
+        slides.start(0);
+        slides.update(DURATION);
+        slides.hold(true);
+        slides.update(DURATION + FADE_OUT + FADE_IN);
+        assertNull(slides.outgoing());
+        assertSame(deck.dealt.get(1), slides.current());
+        assertEquals(1f, slides.incomingAlpha());
+    }
 }
