@@ -253,7 +253,7 @@
   "option.midnightthoughts.overlay_opacity.tooltip": "Wie stark die Welt hinter dem Overlay abgedunkelt wird.",
   "option.midnightthoughts.text_opacity.tooltip": "Wie kräftig der Folientext wirkt.",
   "option.midnightthoughts.image_opacity.tooltip": "Wie kräftig Mond oder Totenkopf über dem Text wirken.",
-  "option.midnightthoughts.text_scale.tooltip": "Skaliert den Folientext. Lange Texte werden trotzdem passend verkleinert.",
+  "option.midnightthoughts.text_scale.tooltip": "Skaliert den Folientext. Lange Texte werden trotzdem passend verkleinert. Die Größe ändert sich in Stufen, damit die Buchstaben scharf bleiben, daher können nahe Werte gleich aussehen.",
   "option.midnightthoughts.image_scale.tooltip": "Skaliert Mond oder Totenkopf zusammen mit der Fortschrittsleiste. Der Text darunter wandert mit. Die Größe ändert sich in Stufen, damit die Pixel scharf bleiben, daher können nahe Werte gleich aussehen.",
   "option.midnightthoughts.special_slide_chance.tooltip": "Wie oft statt einer normalen Folie eine seltene erscheint.",
   "option.midnightthoughts.theme.tooltip": "Das Aussehen der Tagesübersicht und der Anzeige schlafender Spieler. Auf einem Server gilt das Design des Servers.",

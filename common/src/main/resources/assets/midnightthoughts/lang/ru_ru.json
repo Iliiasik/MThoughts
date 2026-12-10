@@ -253,7 +253,7 @@
   "option.midnightthoughts.overlay_opacity.tooltip": "Насколько сильно затемняется мир за оверлеем.",
   "option.midnightthoughts.text_opacity.tooltip": "Насколько плотным выглядит текст слайда.",
   "option.midnightthoughts.image_opacity.tooltip": "Насколько плотными выглядят луна или череп над текстом.",
-  "option.midnightthoughts.text_scale.tooltip": "Масштаб текста слайда. Длинные тексты всё равно ужимаются, чтобы поместиться.",
+  "option.midnightthoughts.text_scale.tooltip": "Масштаб текста слайда. Длинные тексты всё равно ужимаются, чтобы поместиться. Размер меняется ступенями, чтобы буквы оставались чёткими, поэтому близкие значения могут выглядеть одинаково.",
   "option.midnightthoughts.image_scale.tooltip": "Масштаб луны или черепа вместе с полосой прогресса. Текст под ними сдвигается вместе с ними. Размер меняется ступенями, чтобы пиксели оставались чёткими, поэтому близкие значения могут выглядеть одинаково.",
   "option.midnightthoughts.special_slide_chance.tooltip": "Как часто вместо обычного слайда выпадает редкий.",
   "option.midnightthoughts.theme.tooltip": "Внешний вид сводки и списка спящих. На сервере используется тема сервера.",

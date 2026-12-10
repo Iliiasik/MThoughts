@@ -253,7 +253,7 @@
   "option.midnightthoughts.overlay_opacity.tooltip": "Quanto viene oscurato il mondo dietro la sovrapposizione.",
   "option.midnightthoughts.text_opacity.tooltip": "Quanto appare pieno il testo della diapositiva.",
   "option.midnightthoughts.image_opacity.tooltip": "Quanto appaiono pieni la luna o il teschio sopra il testo.",
-  "option.midnightthoughts.text_scale.tooltip": "Ridimensiona il testo. I testi lunghi vengono comunque rimpiccioliti.",
+  "option.midnightthoughts.text_scale.tooltip": "Ridimensiona il testo. I testi lunghi vengono comunque rimpiccioliti. La dimensione cambia a scatti per mantenere le lettere nitide, quindi valori vicini possono sembrare uguali.",
   "option.midnightthoughts.image_scale.tooltip": "Ridimensiona la luna o il teschio insieme alla barra di avanzamento. Il testo sotto si sposta con essi. La dimensione cambia a scatti per mantenere i pixel nitidi, quindi valori vicini possono sembrare uguali.",
   "option.midnightthoughts.special_slide_chance.tooltip": "Quanto spesso esce una diapositiva rara invece di una normale.",
   "option.midnightthoughts.theme.tooltip": "L'aspetto del riepilogo e dell'HUD dei dormienti. Su un server viene usato il tema del server.",

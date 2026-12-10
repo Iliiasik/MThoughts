@@ -253,7 +253,7 @@
   "option.midnightthoughts.overlay_opacity.tooltip": "Наскільки сильно затемнюється світ за оверлеєм.",
   "option.midnightthoughts.text_opacity.tooltip": "Наскільки щільним виглядає текст слайда.",
   "option.midnightthoughts.image_opacity.tooltip": "Наскільки щільними виглядають місяць або череп над текстом.",
-  "option.midnightthoughts.text_scale.tooltip": "Масштаб тексту слайда. Довгі тексти все одно стискаються, щоб помістилися.",
+  "option.midnightthoughts.text_scale.tooltip": "Масштаб тексту слайда. Довгі тексти все одно стискаються, щоб помістилися. Розмір змінюється сходинками, щоб літери лишалися чіткими, тому близькі значення можуть виглядати однаково.",
   "option.midnightthoughts.image_scale.tooltip": "Масштаб місяця або черепа разом зі смугою прогресу. Текст під ними зсувається разом із ними. Розмір змінюється сходинками, щоб пікселі лишалися чіткими, тому близькі значення можуть виглядати однаково.",
   "option.midnightthoughts.special_slide_chance.tooltip": "Як часто замість звичайного слайда випадає рідкісний.",
   "option.midnightthoughts.theme.tooltip": "Вигляд підсумку та списку сплячих. На сервері використовується тема сервера.",

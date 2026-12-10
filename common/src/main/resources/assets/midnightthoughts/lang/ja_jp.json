@@ -253,7 +253,7 @@
   "option.midnightthoughts.overlay_opacity.tooltip": "オーバーレイの背後の世界をどれだけ暗くするかです。",
   "option.midnightthoughts.text_opacity.tooltip": "スライドの文字の濃さです。",
   "option.midnightthoughts.image_opacity.tooltip": "文章の上の月や頭蓋骨の濃さです。",
-  "option.midnightthoughts.text_scale.tooltip": "スライドの文字を拡大縮小します。長い文章は収まるよう自動で縮みます。",
+  "option.midnightthoughts.text_scale.tooltip": "スライドの文字を拡大縮小します。長い文章は収まるよう自動で縮みます。文字をくっきり保つため大きさは段階的に変わるので、近い値では同じ大きさに見えることがあります。",
   "option.midnightthoughts.image_scale.tooltip": "月や頭蓋骨を進捗バーと一緒に拡大縮小します。下の文章も一緒に動きます。ピクセルをくっきり保つため大きさは段階的に変わるので、近い値では同じ大きさに見えることがあります。",
   "option.midnightthoughts.special_slide_chance.tooltip": "通常のスライドの代わりにレアスライドが出る頻度です。",
   "option.midnightthoughts.theme.tooltip": "サマリーと就寝中プレイヤーHUDの見た目です。サーバーではサーバーのテーマが使われます。",

@@ -253,7 +253,7 @@
   "option.midnightthoughts.overlay_opacity.tooltip": "Katmanın arkasındaki dünyanın ne kadar karartılacağı.",
   "option.midnightthoughts.text_opacity.tooltip": "Slayt metninin ne kadar belirgin göründüğü.",
   "option.midnightthoughts.image_opacity.tooltip": "Metnin üstündeki ayın ya da kafatasının ne kadar belirgin göründüğü.",
-  "option.midnightthoughts.text_scale.tooltip": "Slayt metnini ölçekler. Uzun metinler yine de sığacak şekilde küçültülür.",
+  "option.midnightthoughts.text_scale.tooltip": "Slayt metnini ölçekler. Uzun metinler yine de sığacak şekilde küçültülür. Harfler keskin kalsın diye boyut adım adım değişir, bu yüzden yakın değerler aynı görünebilir.",
   "option.midnightthoughts.image_scale.tooltip": "Ayı ya da kafatasını ilerleme çubuğuyla birlikte ölçekler. Altındaki metin de birlikte kayar. Pikseller keskin kalsın diye boyut adım adım değişir, bu yüzden yakın değerler aynı görünebilir.",
   "option.midnightthoughts.special_slide_chance.tooltip": "Sıradan bir slayt yerine ne sıklıkla nadir bir slayt çıkar.",
   "option.midnightthoughts.theme.tooltip": "Özetin ve uyuyan oyuncular HUD'unun görünümü. Sunucuda sunucunun teması kullanılır.",

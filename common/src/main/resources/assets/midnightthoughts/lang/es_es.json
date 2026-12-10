@@ -253,7 +253,7 @@
   "option.midnightthoughts.overlay_opacity.tooltip": "Cuánto se oscurece el mundo detrás de la superposición.",
   "option.midnightthoughts.text_opacity.tooltip": "Cuán sólido se ve el texto de la diapositiva.",
   "option.midnightthoughts.image_opacity.tooltip": "Cuán sólida se ve la luna o la calavera sobre el texto.",
-  "option.midnightthoughts.text_scale.tooltip": "Escala el texto de la diapositiva. Los textos largos se reducen igualmente.",
+  "option.midnightthoughts.text_scale.tooltip": "Escala el texto de la diapositiva. Los textos largos se reducen igualmente. El tamaño cambia por pasos para que las letras se vean nítidas, así que valores cercanos pueden verse iguales.",
   "option.midnightthoughts.image_scale.tooltip": "Escala la luna o la calavera junto con la barra de progreso. El texto de abajo se mueve con ellas. El tamaño cambia por pasos para que los píxeles se vean nítidos, así que valores cercanos pueden verse iguales.",
   "option.midnightthoughts.special_slide_chance.tooltip": "Con qué frecuencia sale una diapositiva rara en vez de una normal.",
   "option.midnightthoughts.theme.tooltip": "El aspecto del resumen y del HUD de jugadores dormidos. En un servidor se usa el tema del servidor.",

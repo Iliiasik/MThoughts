@@ -253,7 +253,7 @@
   "option.midnightthoughts.overlay_opacity.tooltip": "Jak mocno przyciemniany jest świat za nakładką.",
   "option.midnightthoughts.text_opacity.tooltip": "Jak wyraźny jest tekst slajdu.",
   "option.midnightthoughts.image_opacity.tooltip": "Jak wyraźny jest księżyc lub czaszka nad tekstem.",
-  "option.midnightthoughts.text_scale.tooltip": "Skaluje tekst slajdu. Długie teksty i tak są zmniejszane.",
+  "option.midnightthoughts.text_scale.tooltip": "Skaluje tekst slajdu. Długie teksty i tak są zmniejszane. Rozmiar zmienia się skokowo, aby litery pozostały ostre, więc bliskie wartości mogą wyglądać tak samo.",
   "option.midnightthoughts.image_scale.tooltip": "Skaluje księżyc lub czaszkę razem z paskiem postępu. Tekst pod nimi przesuwa się razem z nimi. Rozmiar zmienia się skokowo, aby piksele pozostały ostre, więc bliskie wartości mogą wyglądać tak samo.",
   "option.midnightthoughts.special_slide_chance.tooltip": "Jak często zamiast zwykłego slajdu pojawia się rzadki.",
   "option.midnightthoughts.theme.tooltip": "Wygląd podsumowania i listy śpiących graczy. Na serwerze obowiązuje motyw serwera.",

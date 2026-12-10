@@ -253,7 +253,7 @@
   "option.midnightthoughts.overlay_opacity.tooltip": "How strongly the world behind the overlay is dimmed.",
   "option.midnightthoughts.text_opacity.tooltip": "How solid the slide text looks.",
   "option.midnightthoughts.image_opacity.tooltip": "How solid the moon or the skull looks above the text.",
-  "option.midnightthoughts.text_scale.tooltip": "Scales the slide text. The mod still shrinks long texts to fit.",
+  "option.midnightthoughts.text_scale.tooltip": "Scales the slide text. The mod still shrinks long texts to fit. The size changes in steps to keep the letters sharp, so nearby values can look the same.",
   "option.midnightthoughts.image_scale.tooltip": "Scales the moon or the skull together with the progress bar. The text below moves with it. The size changes in steps to keep the pixels sharp, so nearby values can look the same.",
   "option.midnightthoughts.special_slide_chance.tooltip": "How often a rare slide is drawn instead of an ordinary one.",
   "option.midnightthoughts.theme.tooltip": "The look of the daily summary and the sleeping players HUD. On a server, the server's theme is used.",

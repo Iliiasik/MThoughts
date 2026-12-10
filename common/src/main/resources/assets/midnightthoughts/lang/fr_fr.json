@@ -253,7 +253,7 @@
   "option.midnightthoughts.overlay_opacity.tooltip": "À quel point le monde derrière la surimpression est assombri.",
   "option.midnightthoughts.text_opacity.tooltip": "L'intensité du texte de la diapositive.",
   "option.midnightthoughts.image_opacity.tooltip": "L'intensité de la lune ou du crâne au-dessus du texte.",
-  "option.midnightthoughts.text_scale.tooltip": "Met à l'échelle le texte. Les textes longs sont tout de même réduits.",
+  "option.midnightthoughts.text_scale.tooltip": "Met à l'échelle le texte. Les textes longs sont tout de même réduits. La taille change par paliers pour garder des lettres nettes, des valeurs proches peuvent donc donner le même résultat.",
   "option.midnightthoughts.image_scale.tooltip": "Met à l'échelle la lune ou le crâne avec la barre de progression. Le texte en dessous suit. La taille change par paliers pour garder des pixels nets, des valeurs proches peuvent donc donner le même résultat.",
   "option.midnightthoughts.special_slide_chance.tooltip": "La fréquence d'une diapositive rare plutôt qu'ordinaire.",
   "option.midnightthoughts.theme.tooltip": "L'apparence du bilan et de la liste des dormeurs. Sur un serveur, c'est le thème du serveur qui s'applique.",

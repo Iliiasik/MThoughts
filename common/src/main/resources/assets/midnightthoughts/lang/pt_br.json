@@ -253,7 +253,7 @@
   "option.midnightthoughts.overlay_opacity.tooltip": "O quanto o mundo atrás da sobreposição é escurecido.",
   "option.midnightthoughts.text_opacity.tooltip": "O quanto o texto do slide parece sólido.",
   "option.midnightthoughts.image_opacity.tooltip": "O quanto a lua ou a caveira parecem sólidas acima do texto.",
-  "option.midnightthoughts.text_scale.tooltip": "Escala o texto do slide. Textos longos ainda são reduzidos para caber.",
+  "option.midnightthoughts.text_scale.tooltip": "Escala o texto do slide. Textos longos ainda são reduzidos para caber. O tamanho muda em etapas para manter as letras nítidas, então valores próximos podem parecer iguais.",
   "option.midnightthoughts.image_scale.tooltip": "Escala a lua ou a caveira junto com a barra de progresso. O texto abaixo acompanha o movimento. O tamanho muda em etapas para manter os pixels nítidos, então valores próximos podem parecer iguais.",
   "option.midnightthoughts.special_slide_chance.tooltip": "Com que frequência um slide raro aparece no lugar de um comum.",
   "option.midnightthoughts.theme.tooltip": "A aparência do resumo e do HUD de jogadores dormindo. Em um servidor, vale o tema do servidor.",
