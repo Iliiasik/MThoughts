@@ -324,6 +324,15 @@ class UserContentInitializerTest {
     }
 
     @Test
+    void slidesFromFilesFollowTheEditorLimitOf300Characters() throws IOException {
+        writeEntries("en_us", "facts", List.of("a".repeat(300), "b".repeat(301), "§c" + "c".repeat(300)));
+
+        List<String> texts = UserContentInitializer.readAll().get("en_us").get("facts").stream().map(UserSlide::text).toList();
+
+        assertEquals(List.of("a".repeat(300), "c".repeat(300)), texts);
+    }
+
+    @Test
     void savingCreatesMissingFolders() throws IOException {
         assertFalse(Files.exists(dreamsDir().resolve("de_de")));
         UserContentInitializer.writeAll(Map.of("de_de", Map.of("lore", List.of(UserSlide.of("Ein Gedanke.")))));

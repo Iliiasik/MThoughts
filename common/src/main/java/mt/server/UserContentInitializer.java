@@ -94,7 +94,6 @@ public class UserContentInitializer {
                 Path file = MidnightThoughtsConfig.getDreamsDir().resolve(language).resolve(category + ".json");
                 String json = WRITER.toJson(root);
                 if (sameContent(file, json)) continue;
-                Files.createDirectories(file.getParent());
                 AtomicFiles.writeString(file, json);
             }
         }

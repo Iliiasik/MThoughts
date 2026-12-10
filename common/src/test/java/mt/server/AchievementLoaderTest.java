@@ -14,6 +14,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class AchievementLoaderTest {
 
@@ -73,6 +74,17 @@ class AchievementLoaderTest {
     }
 
     @Test
+    void theLimitsAreTheOnesTheEditorUses() throws IOException {
+        List<AchievementDefinition> loaded = load(String.join(",",
+                entry("x".repeat(64), text("n".repeat(48)), text("t".repeat(160))),
+                entry("y".repeat(65), text("Name"), null),
+                entry("name_49", text("n".repeat(49)), null),
+                entry("tooltip_161", text("Name"), text("t".repeat(161)))));
+
+        assertEquals(List.of("x".repeat(64)), ids(loaded));
+    }
+
+    @Test
     void oneLanguageOverTheLimitSkipsTheAchievement() throws IOException {
         List<AchievementDefinition> loaded = load(String.join(",",
                 entry("russian_too_long", "{\"en_us\":\"Name\",\"ru_ru\":\"" + "я".repeat(AchievementDefinition.MAX_NAME + 1) + "\"}", null),
@@ -126,11 +138,31 @@ class AchievementLoaderTest {
         List<AchievementDefinition> loaded = load(String.join(",",
                 withConditions("upside_down", "\"jumpsMin\":10,\"jumpsMax\":5"),
                 withConditions("negative", "\"deathsEq\":-1"),
-                withConditions("too_big", "\"damageDealtMin\":" + (AchievementDefinition.MAX_VALUE + 1L)),
-                withConditions("edges", "\"mobsKilledMin\":0,\"mobsKilledMax\":" + AchievementDefinition.MAX_VALUE),
-                withConditions("equal_bounds", "\"blocksDestroyedMin\":7,\"blocksDestroyedMax\":7")));
+                withConditions("too_big", "\"damageDealtMin\":1000000001"),
+                withConditions("edges", "\"mobsKilledMin\":0,\"mobsKilledMax\":1000000000"),
+                withConditions("equal_bounds", "\"blocksDestroyedMin\":7,\"blocksDestroyedMax\":7"),
+                withConditions("only_max", "\"jumpsMax\":5"),
+                withConditions("only_min", "\"jumpsMin\":5")));
 
-        assertEquals(List.of("edges", "equal_bounds"), ids(loaded));
+        assertEquals(List.of("edges", "equal_bounds", "only_max", "only_min"), ids(loaded));
+    }
+
+    @Test
+    void aMissingFileIsCreatedEmpty() throws IOException {
+        Path file = MidnightThoughtsConfig.getConfigDir().resolve("achievements.json");
+        Files.deleteIfExists(file);
+
+        assertEquals(List.of(), AchievementLoader.reload());
+        assertTrue(Files.exists(file), "the empty achievements file was not created");
+    }
+
+    @Test
+    void aFileWithoutAListGivesNoAchievements() throws IOException {
+        Path file = MidnightThoughtsConfig.getConfigDir().resolve("achievements.json");
+        Files.createDirectories(file.getParent());
+        Files.writeString(file, "{}", StandardCharsets.UTF_8);
+
+        assertEquals(List.of(), AchievementLoader.reload());
     }
 
     private static String withConditions(String id, String conditions) {
