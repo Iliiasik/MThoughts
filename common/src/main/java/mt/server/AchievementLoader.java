@@ -74,11 +74,11 @@ public class AchievementLoader {
     }
 
     private static String reason(AchievementDefinition achievement, Set<String> ids) {
-        String problem = achievement.problem();
-        if ("id".equals(problem)) return "the id may only use a-z, 0-9 and _";
+        AchievementDefinition.Problem problem = achievement.problem();
+        if (problem == AchievementDefinition.Problem.ID) return "the id may only use a-z, 0-9 and _";
         if (ids.contains(achievement.id)) return "the id is already used by another achievement";
-        if ("name".equals(problem)) return "the name is empty";
-        if ("range".equals(problem)) {
+        if (problem == AchievementDefinition.Problem.NAME) return "the name is empty";
+        if (problem == AchievementDefinition.Problem.RANGE) {
             return "a condition is below 0, above " + AchievementDefinition.MAX_VALUE + " or has a minimum above its maximum";
         }
         if (achievement.id.length() > AchievementDefinition.MAX_ID) {

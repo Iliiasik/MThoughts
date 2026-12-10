@@ -40,12 +40,12 @@ final class AchievementsEditor {
     }
 
     private static String problem(AchievementDefinition def, List<AchievementDefinition> all) {
-        String own = def.problem();
-        if ("id".equals(own)) return "error.id";
+        AchievementDefinition.Problem own = def.problem();
+        if (own == AchievementDefinition.Problem.ID) return "error.id";
         for (AchievementDefinition other : all) {
             if (other != def && def.id.equals(other.id)) return "error.duplicate";
         }
-        return own == null ? null : "error." + own;
+        return own == null ? null : "error." + own.key();
     }
 
     private static void write(AchievementDefinition.Conditions c, int stat, Integer eq, Integer min, Integer max) {

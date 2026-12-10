@@ -424,8 +424,12 @@ public final class MidnightThoughtsConfig {
         }
     }
 
+    public static float attributeBonusScale(String operation) {
+        return OPERATION_ADD_VALUE.equals(operation) ? 1f : 100f;
+    }
+
     public static float attributeBonusLimit(String operation) {
-        return OPERATION_ADD_VALUE.equals(operation) ? ATTRIBUTE_BONUS_MAX : ATTRIBUTE_BONUS_MAX / 100f;
+        return ATTRIBUTE_BONUS_MAX / attributeBonusScale(operation);
     }
 
     public static AttributeBonus attributeBonus(String id, String operation, float phase1, float phase2, float phase3) {

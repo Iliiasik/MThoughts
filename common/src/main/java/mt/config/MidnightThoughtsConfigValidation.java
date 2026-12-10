@@ -71,8 +71,10 @@ public final class MidnightThoughtsConfigValidation {
     }
 
     private static void validateSleepOverlay(MidnightThoughtsConfig.SleepOverlaySettings o) {
-        o.minSlideDisplayTimeMs = clampInt(o.minSlideDisplayTimeMs, MidnightThoughtsConfig.SLIDE_TIME_MIN_MS, MidnightThoughtsConfig.SLIDE_TIME_MAX_MS, "sleepOverlay.minSlideDisplayTimeMs");
-        o.maxSlideDisplayTimeMs = clampInt(o.maxSlideDisplayTimeMs, MidnightThoughtsConfig.SLIDE_TIME_MIN_MS, MidnightThoughtsConfig.SLIDE_TIME_MAX_MS, "sleepOverlay.maxSlideDisplayTimeMs");
+        o.minSlideDisplayTimeMs = clampInt(o.minSlideDisplayTimeMs, MidnightThoughtsConfig.SLIDE_TIME_MIN_MS,
+                MidnightThoughtsConfig.SLIDE_TIME_MAX_MS, "sleepOverlay.minSlideDisplayTimeMs");
+        o.maxSlideDisplayTimeMs = clampInt(o.maxSlideDisplayTimeMs, MidnightThoughtsConfig.SLIDE_TIME_MIN_MS,
+                MidnightThoughtsConfig.SLIDE_TIME_MAX_MS, "sleepOverlay.maxSlideDisplayTimeMs");
         if (o.maxSlideDisplayTimeMs < o.minSlideDisplayTimeMs) {
             LOGGER.warn("Config value sleepOverlay.maxSlideDisplayTimeMs was below the minimum, raised to {}", o.minSlideDisplayTimeMs);
             o.maxSlideDisplayTimeMs = o.minSlideDisplayTimeMs;
@@ -85,8 +87,10 @@ public final class MidnightThoughtsConfigValidation {
         o.textOpacity = clampFloat(o.textOpacity, 0f, 1f, 1.0f, "sleepOverlay.textOpacity");
         o.imageOpacity = clampFloat(o.imageOpacity, 0f, 1f, 0.6f, "sleepOverlay.imageOpacity");
         o.specialSlideChance = clampFloat(o.specialSlideChance, 0f, 1f, 0.05f, "sleepOverlay.specialSlideChance");
-        o.textScale = clampFloat(o.textScale, MidnightThoughtsConfig.OVERLAY_SCALE_MIN, MidnightThoughtsConfig.OVERLAY_SCALE_MAX, 1.0f, "sleepOverlay.textScale");
-        o.imageScale = clampFloat(o.imageScale, MidnightThoughtsConfig.OVERLAY_SCALE_MIN, MidnightThoughtsConfig.OVERLAY_SCALE_MAX, 1.0f, "sleepOverlay.imageScale");
+        o.textScale = clampFloat(o.textScale, MidnightThoughtsConfig.OVERLAY_SCALE_MIN,
+                MidnightThoughtsConfig.OVERLAY_SCALE_MAX, 1.0f, "sleepOverlay.textScale");
+        o.imageScale = clampFloat(o.imageScale, MidnightThoughtsConfig.OVERLAY_SCALE_MIN,
+                MidnightThoughtsConfig.OVERLAY_SCALE_MAX, 1.0f, "sleepOverlay.imageScale");
     }
 
     private static void validateWellRested(MidnightThoughtsConfig.WellRestedSettings wellRested) {
@@ -173,7 +177,8 @@ public final class MidnightThoughtsConfigValidation {
         mvp.pointsPerMob = clampInt(mvp.pointsPerMob, 0, MidnightThoughtsConfig.MVP_MOB_POINTS_MAX, "mvp.pointsPerMob");
         mvp.pointsPerJump10 = clampInt(mvp.pointsPerJump10, 0, MidnightThoughtsConfig.MVP_POINTS_MAX, "mvp.pointsPerJump10");
         mvp.penaltyPerDeath = clampInt(mvp.penaltyPerDeath, 0, MidnightThoughtsConfig.MVP_DEATH_PENALTY_MAX, "mvp.penaltyPerDeath");
-        mvp.mvpWellRestedDurationMinutes = clampInt(mvp.mvpWellRestedDurationMinutes, 1, MidnightThoughtsConfig.WELL_RESTED_DURATION_MAX, "mvp.mvpWellRestedDurationMinutes");
+        mvp.mvpWellRestedDurationMinutes = clampInt(mvp.mvpWellRestedDurationMinutes, 1,
+                MidnightThoughtsConfig.WELL_RESTED_DURATION_MAX, "mvp.mvpWellRestedDurationMinutes");
     }
 
     private static void validateComfort(MidnightThoughtsConfig.ComfortSettings comfort) {

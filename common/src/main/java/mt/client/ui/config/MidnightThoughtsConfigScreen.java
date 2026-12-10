@@ -148,7 +148,7 @@ public class MidnightThoughtsConfigScreen extends Screen {
 
     public void onSnapshot(ConfigSnapshotPacket packet) {
         if (session.onSnapshot(packet)) rebuild();
-        else if (packet.data().isEmpty()) notice(KEY + ".content_too_large");
+        else if (packet.tooLarge()) notice(KEY + ".content_too_large");
     }
 
     public void onRevision(int latest) {

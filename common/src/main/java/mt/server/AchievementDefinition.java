@@ -3,6 +3,7 @@ package mt.server;
 import mt.common.LocalizedText;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.regex.Pattern;
 
 public class AchievementDefinition {
@@ -17,15 +18,23 @@ public class AchievementDefinition {
     public LocalizedText tooltip;
     public Conditions conditions;
 
-    public String problem() {
-        if (id == null || !ID_FORMAT.matcher(id).matches()) return "id";
-        if (name == null || name.isBlank()) return "name";
+    public enum Problem {
+        ID, NAME, RANGE;
+
+        public String key() {
+            return name().toLowerCase(Locale.ROOT);
+        }
+    }
+
+    public Problem problem() {
+        if (id == null || !ID_FORMAT.matcher(id).matches()) return Problem.ID;
+        if (name == null || name.isBlank()) return Problem.NAME;
         if (conditions == null) return null;
         for (Integer[] range : conditions.ranges()) {
             for (Integer value : range) {
-                if (value != null && (value < 0 || value > MAX_VALUE)) return "range";
+                if (value != null && (value < 0 || value > MAX_VALUE)) return Problem.RANGE;
             }
-            if (range[1] != null && range[2] != null && range[1] > range[2]) return "range";
+            if (range[1] != null && range[2] != null && range[1] > range[2]) return Problem.RANGE;
         }
         return null;
     }

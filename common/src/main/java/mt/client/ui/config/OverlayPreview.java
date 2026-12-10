@@ -138,9 +138,12 @@ final class OverlayPreview {
                         font.lineHeight + VIRTUAL_LINE_SPACING, font.lineHeight);
         int textTop = imageTop + aboveText;
         int textWidth = Math.round(VIRTUAL_TEXT_WIDTH * textScale);
-        List<OverlayRect> zones = List.of(
-                new OverlayRect(centerX - imageSize / 2, imageTop, centerX + imageSize / 2, imageTop + imageSize),
-                new OverlayRect(centerX - textWidth / 2, textTop, centerX + textWidth / 2, h - Math.round(h * 0.15f)));
+        int progressTop = o.enableImage
+                ? imageTop + imageSize + Math.max(0, (gap - progressHeight) / 2)
+                : imageTop;
+        List<OverlayRect> zones = SleepOverlayRenderer.contentZones(centerX, imageTop, imageSize, o.enableImage, textTop,
+                textWidth, font.lineHeight + VIRTUAL_LINE_SPACING, textScale, base,
+                o.showSlideProgress ? progressTop : -1, progressHeight, progressScale);
 
         if (nightmare) {
             if (o.enableStarDust) nightmares.render(graphics, w, h, presence);
@@ -162,9 +165,6 @@ final class OverlayPreview {
         drawText(graphics, font, sample(time.slide), centerX + drift, textTop, textWidth, textScale,
                 o.textOpacity * textAlpha);
         if (o.showSlideProgress) {
-            int progressTop = o.enableImage
-                    ? imageTop + imageSize + Math.max(0, (gap - progressHeight) / 2)
-                    : imageTop;
             drawProgress(graphics, centerX, progressTop, progressHeight, progressScale, time.progress, textAlpha, presence);
         }
         graphics.pose().popPose();

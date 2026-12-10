@@ -30,6 +30,8 @@ final class ConfigOptions {
     private static final int FADE_STEP_MS = 50;
     private static final int SLIDE_TIME_MIN = MidnightThoughtsConfig.SLIDE_TIME_MIN_MS / 1000;
     private static final int SLIDE_TIME_MAX = MidnightThoughtsConfig.SLIDE_TIME_MAX_MS / 1000;
+    private static final int SCALE_MIN = Math.round(MidnightThoughtsConfig.OVERLAY_SCALE_MIN * 100f);
+    private static final int SCALE_MAX = Math.round(MidnightThoughtsConfig.OVERLAY_SCALE_MAX * 100f);
     private static final int THRESHOLD = MidnightThoughtsConfig.COMFORT_THRESHOLD_LIMIT;
     private static final int WEIGHT = MidnightThoughtsConfig.COMFORT_WEIGHT_LIMIT;
     private static final String SHOW_KEY = OPTION_PREFIX + "show_overlay";
@@ -72,7 +74,7 @@ final class ConfigOptions {
             flag("enable_image", o.enableImage, value -> o.enableImage = value);
             under(() -> o.enableImage, () -> {
                 percent("image_opacity", 0, 100, o.imageOpacity, value -> o.imageOpacity = value);
-                percent("image_scale", Math.round(MidnightThoughtsConfig.OVERLAY_SCALE_MIN * 100f), Math.round(MidnightThoughtsConfig.OVERLAY_SCALE_MAX * 100f), o.imageScale, value -> o.imageScale = value);
+                percent("image_scale", SCALE_MIN, SCALE_MAX, o.imageScale, value -> o.imageScale = value);
             });
             section("background");
             flag("enable_star_dust", o.enableStarDust, value -> o.enableStarDust = value);
@@ -97,7 +99,7 @@ final class ConfigOptions {
             fade("fade_out", o.fadeOutDurationMs, value -> o.fadeOutDurationMs = value);
             section("text");
             percent("text_opacity", 0, 100, o.textOpacity, value -> o.textOpacity = value);
-            percent("text_scale", Math.round(MidnightThoughtsConfig.OVERLAY_SCALE_MIN * 100f), Math.round(MidnightThoughtsConfig.OVERLAY_SCALE_MAX * 100f), o.textScale, value -> o.textScale = value);
+            percent("text_scale", SCALE_MIN, SCALE_MAX, o.textScale, value -> o.textScale = value);
             section("hud");
             flag("hide_chat_when_sleeping", o.hideChatWhenSleeping, value -> o.hideChatWhenSleeping = value);
             flag("hide_hud_messages", o.hideHudMessagesWhenSleeping, value -> o.hideHudMessagesWhenSleeping = value);
@@ -132,14 +134,20 @@ final class ConfigOptions {
         section("mvp");
         flag("mvp_enabled", mvp.enabled, value -> mvp.enabled = value);
         under(() -> mvp.enabled, () -> {
-            number("mvp_min_score", null, 0, MidnightThoughtsConfig.MVP_MIN_SCORE_MAX, mvp.minScoreRequired, value -> mvp.minScoreRequired = value);
-            number("mvp_points_distance", null, 0, MidnightThoughtsConfig.MVP_POINTS_MAX, mvp.pointsPerDistance100, value -> mvp.pointsPerDistance100 = value);
-            number("mvp_points_block", null, 0, MidnightThoughtsConfig.MVP_POINTS_MAX, mvp.pointsPerBlock, value -> mvp.pointsPerBlock = value);
-            number("mvp_points_mob", null, 0, MidnightThoughtsConfig.MVP_MOB_POINTS_MAX, mvp.pointsPerMob, value -> mvp.pointsPerMob = value);
-            number("mvp_points_jump", null, 0, MidnightThoughtsConfig.MVP_POINTS_MAX, mvp.pointsPerJump10, value -> mvp.pointsPerJump10 = value);
-            number("mvp_death_penalty", null, 0, MidnightThoughtsConfig.MVP_DEATH_PENALTY_MAX, mvp.penaltyPerDeath, value -> mvp.penaltyPerDeath = value);
-            number("mvp_well_rested_duration", MINUTES_KEY, 1, MidnightThoughtsConfig.WELL_RESTED_DURATION_MAX, mvp.mvpWellRestedDurationMinutes,
-                    value -> mvp.mvpWellRestedDurationMinutes = value);
+            number("mvp_min_score", null, 0, MidnightThoughtsConfig.MVP_MIN_SCORE_MAX, mvp.minScoreRequired,
+                    value -> mvp.minScoreRequired = value);
+            number("mvp_points_distance", null, 0, MidnightThoughtsConfig.MVP_POINTS_MAX, mvp.pointsPerDistance100,
+                    value -> mvp.pointsPerDistance100 = value);
+            number("mvp_points_block", null, 0, MidnightThoughtsConfig.MVP_POINTS_MAX, mvp.pointsPerBlock,
+                    value -> mvp.pointsPerBlock = value);
+            number("mvp_points_mob", null, 0, MidnightThoughtsConfig.MVP_MOB_POINTS_MAX, mvp.pointsPerMob,
+                    value -> mvp.pointsPerMob = value);
+            number("mvp_points_jump", null, 0, MidnightThoughtsConfig.MVP_POINTS_MAX, mvp.pointsPerJump10,
+                    value -> mvp.pointsPerJump10 = value);
+            number("mvp_death_penalty", null, 0, MidnightThoughtsConfig.MVP_DEATH_PENALTY_MAX, mvp.penaltyPerDeath,
+                    value -> mvp.penaltyPerDeath = value);
+            number("mvp_well_rested_duration", MINUTES_KEY, 1, MidnightThoughtsConfig.WELL_RESTED_DURATION_MAX,
+                    mvp.mvpWellRestedDurationMinutes, value -> mvp.mvpWellRestedDurationMinutes = value);
         });
         section("experience");
         flag("experience_enabled", experience.enabled, value -> experience.enabled = value);
@@ -161,7 +169,8 @@ final class ConfigOptions {
         MidnightThoughtsConfig.ComfortWeights w = comfort.weights;
         flag("comfort_enabled", comfort.enabled, value -> comfort.enabled = value);
         under(() -> comfort.enabled, () -> {
-            number("comfort_scan_radius", BLOCKS_KEY, 0, MidnightThoughtsConfig.COMFORT_RADIUS_MAX, comfort.scanRadius, value -> comfort.scanRadius = value);
+            number("comfort_scan_radius", BLOCKS_KEY, 0, MidnightThoughtsConfig.COMFORT_RADIUS_MAX, comfort.scanRadius,
+                    value -> comfort.scanRadius = value);
             section("nightmares");
             flag("nightmare_enabled", comfort.nightmareEnabled, value -> comfort.nightmareEnabled = value);
             under(() -> comfort.nightmareEnabled, () -> number("nightmare_threshold", null, -THRESHOLD, THRESHOLD,

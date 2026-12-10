@@ -33,7 +33,7 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 
 public class NetworkHandler {
-    private static final String PROTOCOL_VERSION = "9";
+    private static final String PROTOCOL_VERSION = "10";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             MTConstants.id("main"), () -> PROTOCOL_VERSION, PROTOCOL_VERSION::equals, PROTOCOL_VERSION::equals);
 
@@ -49,7 +49,7 @@ public class NetworkHandler {
                     ctx.get().setPacketHandled(true);
                 });
         toServer(RequestConfigSnapshotPacket.class, buf -> new RequestConfigSnapshotPacket(),
-                (player, packet) -> ConfigEditing.sendSnapshot(player));
+                (player, packet) -> ConfigEditing.requestSnapshot(player));
         toServer(EditorUploadPacket.class, EditorUploadPacket::read, ConfigEditing::receive);
         toServer(RequestComfortPacket.class, RequestComfortPacket::read, MTServer::inspectComfort);
 

@@ -19,7 +19,7 @@ public class NetworkHandler {
         ServerPlayNetworking.registerGlobalReceiver(RequestMoonPhasePacket.ID,
                 (server, player, handler, buf, responseSender) -> server.execute(() -> MTServer.sendMoonPhase(player)));
         ServerPlayNetworking.registerGlobalReceiver(RequestConfigSnapshotPacket.ID,
-                (server, player, handler, buf, responseSender) -> server.execute(() -> ConfigEditing.sendSnapshot(player)));
+                (server, player, handler, buf, responseSender) -> server.execute(() -> ConfigEditing.requestSnapshot(player)));
         ServerPlayNetworking.registerGlobalReceiver(EditorUploadPacket.ID, (server, player, handler, buf, responseSender) -> {
             EditorUploadPacket packet = EditorUploadPacket.read(buf);
             server.execute(() -> ConfigEditing.receive(player, packet));

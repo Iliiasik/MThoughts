@@ -3,6 +3,7 @@ package mt.common;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import mt.server.AchievementDefinition;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -194,5 +195,16 @@ class LanguageAssetsTest {
         }
         assertTrue(violations.isEmpty(),
                 "translations far longer than english risk overflowing the textures: " + violations);
+    }
+
+    @Test
+    void everyAchievementProblemHasAMessageInEveryLanguage() throws IOException {
+        for (String language : SupportedLanguages.codes()) {
+            JsonObject keys = lang(language);
+            for (AchievementDefinition.Problem problem : AchievementDefinition.Problem.values()) {
+                String key = "screen.midnightthoughts.config.editor.error." + problem.key();
+                assertTrue(keys.has(key), key + " is missing in lang/" + language + ".json");
+            }
+        }
     }
 }

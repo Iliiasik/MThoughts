@@ -365,6 +365,15 @@ class MidnightThoughtsConfigTest {
     }
 
     @Test
+    void onlyFlatBonusesAreShownAsTheyAreStored() {
+        assertEquals(1f, MidnightThoughtsConfig.attributeBonusScale(MidnightThoughtsConfig.OPERATION_ADD_VALUE));
+        assertEquals(100f, MidnightThoughtsConfig.attributeBonusScale(MidnightThoughtsConfig.OPERATION_MULTIPLIED_BASE));
+        assertEquals(100f, MidnightThoughtsConfig.attributeBonusScale(MidnightThoughtsConfig.OPERATION_MULTIPLIED_TOTAL));
+        assertEquals(10000f, MidnightThoughtsConfig.attributeBonusLimit(MidnightThoughtsConfig.OPERATION_ADD_VALUE));
+        assertEquals(100f, MidnightThoughtsConfig.attributeBonusLimit(MidnightThoughtsConfig.OPERATION_MULTIPLIED_TOTAL));
+    }
+
+    @Test
     void oldOperationNamesAreRenamedAndPercentBonusesKeepTheEditorRange() throws IOException {
         writeConfig("""
                 {

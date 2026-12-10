@@ -25,6 +25,8 @@ public final class ConfigEditing {
 
     private static final Logger LOGGER = LoggerFactory.getLogger("MidnightThoughts");
     private static final Map<UUID, Upload> UPLOADS = new HashMap<>();
+    private static final int SNAPSHOT_GAP_TICKS = 20;
+    private static final SnapshotThrottle SNAPSHOTS = new SnapshotThrottle(SNAPSHOT_GAP_TICKS);
 
     private static int revision;
 
@@ -53,16 +55,29 @@ public final class ConfigEditing {
 
     public static void sendSnapshot(ServerPlayer player) {
         String data = snapshot().toJson();
-        if (!ConfigSnapshotPacket.fits(data)) {
-            LOGGER.warn("The Midnight Thoughts slides and achievements are too large to edit in game, "
-                    + "trim the files in config/midnightthoughts");
-            data = "";
+        if (ConfigSnapshotPacket.fits(data)) {
+            MTNetwork.sendToPlayer(player, new ConfigSnapshotPacket(revision, canEdit(player), data));
+            return;
         }
-        MTNetwork.sendToPlayer(player, new ConfigSnapshotPacket(revision, canEdit(player), data));
+        LOGGER.warn("The Midnight Thoughts slides and achievements are too large to edit in game, "
+                + "trim the files in config/midnightthoughts");
+        MTNetwork.sendToPlayer(player, ConfigSnapshotPacket.tooLarge(revision, canEdit(player)));
+    }
+
+    public static void requestSnapshot(ServerPlayer player) {
+        if (SNAPSHOTS.request(player.getUUID(), player.server.getTickCount())) sendSnapshot(player);
+    }
+
+    public static void tick(MinecraftServer server) {
+        for (UUID id : SNAPSHOTS.due(server.getTickCount())) {
+            ServerPlayer player = server.getPlayerList().getPlayer(id);
+            if (player != null) sendSnapshot(player);
+        }
     }
 
     public static void forget(UUID player) {
         UPLOADS.remove(player);
+        SNAPSHOTS.forget(player);
     }
 
     public static void receive(ServerPlayer player, EditorUploadPacket packet) {

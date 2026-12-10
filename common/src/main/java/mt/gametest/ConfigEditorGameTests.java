@@ -151,6 +151,7 @@ final class ConfigEditorGameTests {
                 "a player without operator rights is refused and nothing changes",
                 "a save made from an old copy is refused as a conflict, a forced save goes through",
                 "the snapshot tells each player whether they may edit, content too large for one packet is not sent",
+                "snapshot requests are answered at most once a second, the last one is never lost, a returning player never waits",
                 "slides and achievements saved from the editor are written and sent to every player, slides lose color codes",
                 "a large save sent in parts is put together and applied",
                 "every saved change and every reload tells all players the new revision, a refused save tells nobody",
@@ -238,7 +239,9 @@ final class ConfigEditorGameTests {
                 Arrays.fill(entries, "я".repeat(UserContentInitializer.MAX_ENTRY_LENGTH));
                 ContentGameTests.writeEntries("ru_ru", "facts", entries);
                 ConfigEditing.sendSnapshot(admin.get());
-                ctx.equal("", ctx.lastSent(admin, ConfigSnapshotPacket.class).data(), "data in the snapshot");
+                ConfigSnapshotPacket refused = ctx.lastSent(admin, ConfigSnapshotPacket.class);
+                ctx.check(refused.tooLarge(), "the snapshot is not marked as too large");
+                ctx.equal("", refused.data(), "data in the snapshot");
 
                 ContentGameTests.writeEntries("ru_ru", "facts", "Короткий сон");
                 ConfigEditing.sendSnapshot(admin.get());
@@ -247,6 +250,30 @@ final class ConfigEditorGameTests {
                 ctx.equal(List.of(UserSlide.of("Короткий сон")), trimmed.slides.get("ru_ru").get("facts"),
                         "facts in the snapshot after trimming");
             }));
+        }));
+
+        cases.add(new GameTestCase(ID, "snapshot_spam", "Snapshot requests are answered at most once a second", 100, ctx -> {
+            MockPlayer spammer = ctx.join("Spammer");
+            ctx.then(() -> {
+                for (int i = 0; i < 10; i++) ConfigEditing.requestSnapshot(spammer.get());
+                ctx.equal(1, ctx.sent(spammer, ConfigSnapshotPacket.class).size(), "snapshots sent at once");
+            }).idle(15).then(() -> ctx.equal(1, ctx.sent(spammer, ConfigSnapshotPacket.class).size(),
+                    "snapshots sent before a second passed")
+            ).idle(10).then(() -> ctx.equal(2, ctx.sent(spammer, ConfigSnapshotPacket.class).size(),
+                    "snapshots sent a second later")
+            ).idle(25).then(() -> ctx.equal(2, ctx.sent(spammer, ConfigSnapshotPacket.class).size(),
+                    "snapshots sent after the requests stopped"));
+        }));
+
+        cases.add(new GameTestCase(ID, "snapshot_after_rejoin", "A player who comes back is not made to wait for a snapshot", 100, ctx -> {
+            MockPlayer first = ctx.join("Returner");
+            ctx.then(() -> {
+                ConfigEditing.requestSnapshot(first.get());
+                MockPlayer back = ctx.rejoin(first, ctx.at(10, 1, 4));
+                ConfigEditing.requestSnapshot(back.get());
+                ctx.equal(2, ctx.sent(back, ConfigSnapshotPacket.class).size(),
+                        "snapshots sent at once before leaving and after coming back");
+            });
         }));
 
         cases.add(new GameTestCase(ID, "content_saves", "Slides and achievements from the editor are saved and sent", 100, ctx -> {

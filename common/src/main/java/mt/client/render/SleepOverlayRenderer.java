@@ -325,7 +325,7 @@ public class SleepOverlayRenderer {
         return Math.round((h - topInset - aboveText - text) / 2.0f);
     }
 
-    private static List<OverlayRect> contentZones(int centerX, int imageTop, int imageSize, boolean showImage,
+    public static List<OverlayRect> contentZones(int centerX, int imageTop, int imageSize, boolean showImage,
                                                   int textTop, int textAreaWidth, int lineHeight,
                                                   float textScale, float baseScale,
                                                   int progressTop, int progressHeight, float progressScale) {

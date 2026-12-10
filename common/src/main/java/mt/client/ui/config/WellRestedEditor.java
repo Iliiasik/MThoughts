@@ -70,10 +70,6 @@ final class WellRestedEditor {
         return Component.translatable(KEY + key);
     }
 
-    private static boolean percent(String operation) {
-        return !MidnightThoughtsConfig.OPERATION_ADD_VALUE.equals(operation);
-    }
-
     void build(ConfigView view, ConfigView.Area area, ConfigView.Host host) {
         boolean editable = host.canEdit();
         MidnightThoughtsConfig.WellRestedSettings settings = host.draft().config.getWellRested();
@@ -131,7 +127,8 @@ final class WellRestedEditor {
                 text("well_rested.copy.description"), true, sources.toArray(AbstractWidget[]::new));
 
         NumberField duration = NumberField.ofInt(FIELD_WIDTH, text("well_rested.duration"),
-                current.durationMinutes, 1, MidnightThoughtsConfig.WELL_RESTED_DURATION_MAX, null, value -> current.durationMinutes = value, host);
+                current.durationMinutes, 1, MidnightThoughtsConfig.WELL_RESTED_DURATION_MAX, null,
+                value -> current.durationMinutes = value, host);
         duration.setEditable(editable);
         PageKit.option(page.block(PageKit.OPTION_HEIGHT, on), width, text("well_rested.duration"),
                 text("well_rested.duration.description"), true, duration);
@@ -199,10 +196,11 @@ final class WellRestedEditor {
             id.setFlat();
             CycleSelector<String> operation = new CycleSelector<>(TYPE_WIDTH, ConfigStyle.FIELD_HEIGHT,
                     text("well_rested.type"), MidnightThoughtsConfig.OPERATIONS,
-                    MidnightThoughtsConfig.OPERATIONS.contains(bonus.operation) ? bonus.operation : MidnightThoughtsConfig.OPERATIONS.get(0),
+                    MidnightThoughtsConfig.OPERATIONS.contains(bonus.operation)
+                            ? bonus.operation : MidnightThoughtsConfig.OPERATION_ADD_VALUE,
                     value -> Component.translatable(KEY + "operation." + value), value -> {
-                        float before = percent(bonus.operation) ? PERCENT : 1f;
-                        float after = percent(value) ? PERCENT : 1f;
+                        float before = MidnightThoughtsConfig.attributeBonusScale(bonus.operation);
+                        float after = MidnightThoughtsConfig.attributeBonusScale(value);
                         bonus.phase1 = bonus.phase1 * before / after;
                         bonus.phase2 = bonus.phase2 * before / after;
                         bonus.phase3 = bonus.phase3 * before / after;
@@ -213,7 +211,7 @@ final class WellRestedEditor {
                     });
             operation.active = editable;
             operation.setFlat();
-            float scale = percent(bonus.operation) ? PERCENT : 1f;
+            float scale = MidnightThoughtsConfig.attributeBonusScale(bonus.operation);
             y = PageKit.columns(page, y, table, id, operation,
                     phase(bonus.phase1, scale, editable, value -> bonus.phase1 = value, host),
                     phase(bonus.phase2, scale, editable, value -> bonus.phase2 = value, host),
@@ -256,7 +254,8 @@ final class WellRestedEditor {
     private static NumberField phase(float value, float scale, boolean editable, ConfigView.FloatSetter setter,
                                      ConfigView.Host host) {
         NumberField field = NumberField.ofFloat(PHASE_WIDTH, text("well_rested.phases"),
-                value * scale, -MidnightThoughtsConfig.ATTRIBUTE_BONUS_MAX, MidnightThoughtsConfig.ATTRIBUTE_BONUS_MAX, shown -> setter.set(shown / scale), host);
+                value * scale, -MidnightThoughtsConfig.ATTRIBUTE_BONUS_MAX, MidnightThoughtsConfig.ATTRIBUTE_BONUS_MAX,
+                shown -> setter.set(shown / scale), host);
         field.setEditable(editable);
         field.setFlat();
         return field;

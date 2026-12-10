@@ -363,6 +363,13 @@ class PacketRoundTripTest {
         assertEquals(new ConfigSnapshotPacket(41, true, "{\"config\":{}}"), ConfigSnapshotPacket.read(buf));
         assertFullyConsumed(buf);
 
+        buf = buffer();
+        ConfigSnapshotPacket.tooLarge(42, false).write(buf);
+        ConfigSnapshotPacket refused = ConfigSnapshotPacket.read(buf);
+        assertFullyConsumed(buf);
+        assertEquals(new ConfigSnapshotPacket(42, false, true, ""), refused);
+        assertFalse(new ConfigSnapshotPacket(1, true, "{}").tooLarge());
+
         for (SaveConfigResultPacket.Status status : SaveConfigResultPacket.Status.values()) {
             buf = buffer();
             new SaveConfigResultPacket(status, 7).write(buf);

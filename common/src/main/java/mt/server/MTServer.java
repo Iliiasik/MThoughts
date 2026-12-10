@@ -32,6 +32,7 @@ public final class MTServer {
 
     public static void tick(MinecraftServer server) {
         DailyStatsManager.tick(server);
+        ConfigEditing.tick(server);
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             WellRestedEffect.tick(player);
             PlayerSleepStateSync.sync(player);
