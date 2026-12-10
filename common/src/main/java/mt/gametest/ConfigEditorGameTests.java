@@ -150,7 +150,7 @@ final class ConfigEditorGameTests {
                 "an operator saves from the editor: the file is written, the config applied and sent to every player, everyone learns the new revision",
                 "a player without operator rights is refused and nothing changes",
                 "a save made from an old copy is refused as a conflict, a forced save goes through",
-                "the snapshot tells each player whether they may edit",
+                "the snapshot tells each player whether they may edit, content too large for one packet is not sent",
                 "slides and achievements saved from the editor are written and sent to every player, slides lose color codes",
                 "a large save sent in parts is put together and applied",
                 "every saved change and every reload tells all players the new revision, a refused save tells nobody",
@@ -231,6 +231,24 @@ final class ConfigEditorGameTests {
             }));
         }));
 
+        cases.add(new GameTestCase(ID, "snapshot_too_large", "Content too large for one packet is not sent to the editor", 100, ctx -> {
+            MockPlayer admin = ctx.join("Admin");
+            ctx.then(() -> withOperator(ctx, admin, () -> {
+                String[] entries = new String[ConfigSnapshotPacket.MAX_DATA_LENGTH / UserContentInitializer.MAX_ENTRY_LENGTH];
+                Arrays.fill(entries, "я".repeat(UserContentInitializer.MAX_ENTRY_LENGTH));
+                ContentGameTests.writeEntries("ru_ru", "facts", entries);
+                ConfigEditing.sendSnapshot(admin.get());
+                ctx.equal("", ctx.lastSent(admin, ConfigSnapshotPacket.class).data(), "data in the snapshot");
+
+                ContentGameTests.writeEntries("ru_ru", "facts", "Короткий сон");
+                ConfigEditing.sendSnapshot(admin.get());
+                EditorData trimmed = ctx.notNull(EditorData.fromJson(ctx.lastSent(admin, ConfigSnapshotPacket.class).data()),
+                        "the snapshot after trimming");
+                ctx.equal(List.of(UserSlide.of("Короткий сон")), trimmed.slides.get("ru_ru").get("facts"),
+                        "facts in the snapshot after trimming");
+            }));
+        }));
+
         cases.add(new GameTestCase(ID, "content_saves", "Slides and achievements from the editor are saved and sent", 100, ctx -> {
             MockPlayer admin = ctx.join("Admin");
             MockPlayer viewer = ctx.join("Viewer");
@@ -263,8 +281,9 @@ final class ConfigEditorGameTests {
             ctx.then(() -> withOperator(ctx, admin, () -> {
                 int radius = ctx.config().getComfort().scanRadius == 3 ? 6 : 3;
                 EditorData data = withRadius(ctx, radius);
-                data.slides = Map.of("en_us", Map.of("facts", List.of(UserSlide.of("x".repeat(UserContentInitializer.MAX_ENTRY_LENGTH)),
-                        UserSlide.of("y".repeat(UserContentInitializer.MAX_ENTRY_LENGTH)))));
+                List<UserSlide> facts = new ArrayList<>();
+                for (int i = 0; i < 20; i++) facts.add(UserSlide.of(i + "x".repeat(UserContentInitializer.MAX_ENTRY_LENGTH - 2)));
+                data.slides = Map.of("en_us", Map.of("facts", facts));
                 byte[] bytes = data.toJson().getBytes(StandardCharsets.UTF_8);
                 int size = 4000;
                 int total = (bytes.length + size - 1) / size;
@@ -277,7 +296,7 @@ final class ConfigEditorGameTests {
                 ctx.equal(SaveConfigResultPacket.Status.SAVED, ctx.lastSent(admin, SaveConfigResultPacket.class).status(),
                         "result of the save");
                 ctx.equal(radius, ctx.config().getComfort().scanRadius, "scan radius in use");
-                ctx.equal(2, UserContentInitializer.readAll().get("en_us").get("facts").size(), "facts in the files");
+                ctx.equal(20, UserContentInitializer.readAll().get("en_us").get("facts").size(), "facts in the files");
             }));
         }));
 

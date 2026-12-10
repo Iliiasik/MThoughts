@@ -52,7 +52,13 @@ public final class ConfigEditing {
     }
 
     public static void sendSnapshot(ServerPlayer player) {
-        MTNetwork.sendToPlayer(player, new ConfigSnapshotPacket(revision, canEdit(player), snapshot().toJson()));
+        String data = snapshot().toJson();
+        if (!ConfigSnapshotPacket.fits(data)) {
+            LOGGER.warn("The Midnight Thoughts slides and achievements are too large to edit in game, "
+                    + "trim the files in config/midnightthoughts");
+            data = "";
+        }
+        MTNetwork.sendToPlayer(player, new ConfigSnapshotPacket(revision, canEdit(player), data));
     }
 
     public static void forget(UUID player) {

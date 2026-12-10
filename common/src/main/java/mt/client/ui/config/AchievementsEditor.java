@@ -12,22 +12,17 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.IntConsumer;
-import java.util.regex.Pattern;
 
 final class AchievementsEditor {
     private static final String KEY = "screen.midnightthoughts.config.editor.";
     private static final String STAT_KEY = "midnightthoughts.summary.table.";
-    private static final Pattern ID = Pattern.compile("[a-z0-9_]+");
     private static final String[] STATS = {"deaths", "mobs", "blocks", "distance", "jumps", "damage"};
-    private static final int MAX_VALUE = 1_000_000_000;
     private static final int SELECTOR_WIDTH = 150;
     private static final int BUTTON_WIDTH = 60;
     private static final int FIELD_WIDTH = 180;
     private static final int STAT_WIDTH = 120;
     private static final int MODE_PADDING = 12;
     private static final int VALUE_WIDTH = 64;
-    private static final int MAX_NAME = 48;
-    private static final int MAX_TOOLTIP = 160;
 
     private String language = LocalizedText.ALL;
     private int selected = -1;
@@ -45,28 +40,12 @@ final class AchievementsEditor {
     }
 
     private static String problem(AchievementDefinition def, List<AchievementDefinition> all) {
-        if (def.id == null || !ID.matcher(def.id).matches()) return "error.id";
+        String own = def.problem();
+        if ("id".equals(own)) return "error.id";
         for (AchievementDefinition other : all) {
             if (other != def && def.id.equals(other.id)) return "error.duplicate";
         }
-        if (def.name == null || def.name.isBlank()) return "error.name";
-        if (def.conditions == null) return null;
-        for (int i = 0; i < STATS.length; i++) {
-            Integer[] values = read(def.conditions, i);
-            if (values[1] != null && values[2] != null && values[1] > values[2]) return "error.range";
-        }
-        return null;
-    }
-
-    private static Integer[] read(AchievementDefinition.Conditions c, int stat) {
-        return switch (stat) {
-            case 0 -> new Integer[]{c.deathsEq, c.deathsMin, c.deathsMax};
-            case 1 -> new Integer[]{c.mobsKilledEq, c.mobsKilledMin, c.mobsKilledMax};
-            case 2 -> new Integer[]{c.blocksDestroyedEq, c.blocksDestroyedMin, c.blocksDestroyedMax};
-            case 3 -> new Integer[]{c.distanceWalkedEq, c.distanceWalkedMin, c.distanceWalkedMax};
-            case 4 -> new Integer[]{c.jumpsEq, c.jumpsMin, c.jumpsMax};
-            default -> new Integer[]{c.damageDealtEq, c.damageDealtMin, c.damageDealtMax};
-        };
+        return own == null ? null : "error." + own;
     }
 
     private static void write(AchievementDefinition.Conditions c, int stat, Integer eq, Integer min, Integer max) {
@@ -175,8 +154,8 @@ final class AchievementsEditor {
                 ? def.conditions : new AchievementDefinition.Conditions();
 
         StyledEditBox id = new StyledEditBox(FIELD_WIDTH, text("id"));
-        id.setMaxLength(64);
-        id.setFilter(value -> value.isEmpty() || ID.matcher(value).matches());
+        id.setMaxLength(AchievementDefinition.MAX_ID);
+        id.setFilter(value -> value.isEmpty() || AchievementDefinition.ID_FORMAT.matcher(value).matches());
         id.setValue(def.id == null ? "" : def.id);
         id.setEditable(editable);
         id.setResponder(value -> {
@@ -239,7 +218,7 @@ final class AchievementsEditor {
                                     Consumer<LocalizedText> setter, ConfigView.Host host) {
         LocalizedText[] value = {current == null ? LocalizedText.of(Map.of()) : current};
         StyledEditBox box = new StyledEditBox(FIELD_WIDTH, text(key));
-        box.setMaxLength("name".equals(key) ? MAX_NAME : MAX_TOOLTIP);
+        box.setMaxLength("name".equals(key) ? AchievementDefinition.MAX_NAME : AchievementDefinition.MAX_TOOLTIP);
         box.setValue(value[0].values().getOrDefault(language, ""));
         String fallback = value[0].get(language);
         if (!fallback.isEmpty()) box.setHint(Component.literal(fallback));
@@ -254,7 +233,7 @@ final class AchievementsEditor {
 
     private static int condition(ScrollPage.Block page, int y, PageKit.Table table, AchievementDefinition.Conditions c, int stat,
                                  boolean editable, ConfigView.Host host) {
-        Integer[] values = read(c, stat);
+        Integer[] values = c.ranges().get(stat);
         Mode mode = mode(values);
         Component label = Component.translatable(STAT_KEY + STATS[stat]);
         CycleSelector<Mode> selector = new CycleSelector<>(table.widths()[1], ConfigStyle.FIELD_HEIGHT, label,
@@ -313,7 +292,7 @@ final class AchievementsEditor {
 
     private static NumberField number(Component label, int value, boolean editable,
                                       IntConsumer setter, ConfigView.Host host) {
-        NumberField field = NumberField.ofInt(VALUE_WIDTH, label, value, 0, MAX_VALUE, null, setter, host);
+        NumberField field = NumberField.ofInt(VALUE_WIDTH, label, value, 0, AchievementDefinition.MAX_VALUE, null, setter, host);
         field.setEditable(editable);
         field.setFlat();
         return field;

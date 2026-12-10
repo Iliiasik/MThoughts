@@ -32,7 +32,7 @@ public class UserContentInitializer {
     private static final List<String> ALL_LANGUAGES = SupportedLanguages.codes();
     private static final String EMPTY_CONTENT = "{\n  \"entries\": []\n}\n";
 
-    public static final int MAX_ENTRY_LENGTH = 4096;
+    public static final int MAX_ENTRY_LENGTH = 300;
     public static final int MAX_PAYLOAD_BYTES = 512 * 1024;
 
     private static final Gson WRITER = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();

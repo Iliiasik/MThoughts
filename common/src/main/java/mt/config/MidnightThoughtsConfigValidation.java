@@ -7,15 +7,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
 
 public final class MidnightThoughtsConfigValidation {
     private static final Logger LOGGER = LoggerFactory.getLogger("MidnightThoughts");
 
-    private static final Set<String> VALID_OPERATIONS = Set.of(
-            "add_value", "addition",
-            "add_multiplied_base", "multiply_base",
-            "add_multiplied_total", "multiply_total");
+    private static final Map<String, String> OPERATION_ALIASES = Map.of(
+            "addition", MidnightThoughtsConfig.OPERATION_ADD_VALUE,
+            "multiply_base", MidnightThoughtsConfig.OPERATION_MULTIPLIED_BASE,
+            "multiply_total", MidnightThoughtsConfig.OPERATION_MULTIPLIED_TOTAL);
 
     private static final String CLAMPED_TO_MINIMUM = "Config value {} was {}, clamped to minimum {}";
     private static final String CLAMPED_TO_MAXIMUM = "Config value {} was {}, clamped to maximum {}";
@@ -72,8 +71,8 @@ public final class MidnightThoughtsConfigValidation {
     }
 
     private static void validateSleepOverlay(MidnightThoughtsConfig.SleepOverlaySettings o) {
-        o.minSlideDisplayTimeMs = clampInt(o.minSlideDisplayTimeMs, 500, 120000, "sleepOverlay.minSlideDisplayTimeMs");
-        o.maxSlideDisplayTimeMs = clampInt(o.maxSlideDisplayTimeMs, 500, 120000, "sleepOverlay.maxSlideDisplayTimeMs");
+        o.minSlideDisplayTimeMs = clampInt(o.minSlideDisplayTimeMs, MidnightThoughtsConfig.SLIDE_TIME_MIN_MS, MidnightThoughtsConfig.SLIDE_TIME_MAX_MS, "sleepOverlay.minSlideDisplayTimeMs");
+        o.maxSlideDisplayTimeMs = clampInt(o.maxSlideDisplayTimeMs, MidnightThoughtsConfig.SLIDE_TIME_MIN_MS, MidnightThoughtsConfig.SLIDE_TIME_MAX_MS, "sleepOverlay.maxSlideDisplayTimeMs");
         if (o.maxSlideDisplayTimeMs < o.minSlideDisplayTimeMs) {
             LOGGER.warn("Config value sleepOverlay.maxSlideDisplayTimeMs was below the minimum, raised to {}", o.minSlideDisplayTimeMs);
             o.maxSlideDisplayTimeMs = o.minSlideDisplayTimeMs;
@@ -86,8 +85,8 @@ public final class MidnightThoughtsConfigValidation {
         o.textOpacity = clampFloat(o.textOpacity, 0f, 1f, 1.0f, "sleepOverlay.textOpacity");
         o.imageOpacity = clampFloat(o.imageOpacity, 0f, 1f, 0.6f, "sleepOverlay.imageOpacity");
         o.specialSlideChance = clampFloat(o.specialSlideChance, 0f, 1f, 0.05f, "sleepOverlay.specialSlideChance");
-        o.textScale = clampFloat(o.textScale, 0.5f, 1.5f, 1.0f, "sleepOverlay.textScale");
-        o.imageScale = clampFloat(o.imageScale, 0.5f, 1.5f, 1.0f, "sleepOverlay.imageScale");
+        o.textScale = clampFloat(o.textScale, MidnightThoughtsConfig.OVERLAY_SCALE_MIN, MidnightThoughtsConfig.OVERLAY_SCALE_MAX, 1.0f, "sleepOverlay.textScale");
+        o.imageScale = clampFloat(o.imageScale, MidnightThoughtsConfig.OVERLAY_SCALE_MIN, MidnightThoughtsConfig.OVERLAY_SCALE_MAX, 1.0f, "sleepOverlay.imageScale");
     }
 
     private static void validateWellRested(MidnightThoughtsConfig.WellRestedSettings wellRested) {
@@ -116,7 +115,7 @@ public final class MidnightThoughtsConfigValidation {
 
     private static void validateLevel(MidnightThoughtsConfig.WellRestedLevel l, String key) {
         String p = "wellRested.levels." + key + ".";
-        l.durationMinutes = clampInt(l.durationMinutes, 1, 1440, p + "durationMinutes");
+        l.durationMinutes = clampInt(l.durationMinutes, 1, MidnightThoughtsConfig.WELL_RESTED_DURATION_MAX, p + "durationMinutes");
         l.regenBonus = clampFloat(l.regenBonus, 0f, 1f, 0f, p + "regenBonus");
         l.attributes = validateAttributeBonuses(l.attributes, p);
         l.effects = validateEffectBonuses(l.effects, p);
@@ -132,16 +131,18 @@ public final class MidnightThoughtsConfigValidation {
                 continue;
             }
             String operation = bonus.operation == null ? "" : bonus.operation.trim().toLowerCase(Locale.ROOT);
-            if (!VALID_OPERATIONS.contains(operation)) {
+            operation = OPERATION_ALIASES.getOrDefault(operation, operation);
+            if (!MidnightThoughtsConfig.OPERATIONS.contains(operation)) {
                 LOGGER.warn("Config value {}attributes[{}].operation was '{}', reset to 'add_value'",
                         p, bonus.id, bonus.operation);
-                operation = "add_value";
+                operation = MidnightThoughtsConfig.OPERATION_ADD_VALUE;
             }
             bonus.operation = operation;
             String field = p + "attributes[" + bonus.id + "].";
-            bonus.phase1 = clampFloat(bonus.phase1, -10000f, 10000f, 0f, field + "phase1");
-            bonus.phase2 = clampFloat(bonus.phase2, -10000f, 10000f, 0f, field + "phase2");
-            bonus.phase3 = clampFloat(bonus.phase3, -10000f, 10000f, 0f, field + "phase3");
+            float limit = MidnightThoughtsConfig.attributeBonusLimit(operation);
+            bonus.phase1 = clampFloat(bonus.phase1, -limit, limit, 0f, field + "phase1");
+            bonus.phase2 = clampFloat(bonus.phase2, -limit, limit, 0f, field + "phase2");
+            bonus.phase3 = clampFloat(bonus.phase3, -limit, limit, 0f, field + "phase3");
             result.add(bonus);
         }
         return result;
@@ -157,37 +158,39 @@ public final class MidnightThoughtsConfigValidation {
                 continue;
             }
             String field = p + "effects[" + bonus.id + "].";
-            bonus.phase1 = clampInt(bonus.phase1, -1, 255, field + "phase1");
-            bonus.phase2 = clampInt(bonus.phase2, -1, 255, field + "phase2");
-            bonus.phase3 = clampInt(bonus.phase3, -1, 255, field + "phase3");
+            bonus.phase1 = clampInt(bonus.phase1, -1, MidnightThoughtsConfig.EFFECT_AMPLIFIER_MAX, field + "phase1");
+            bonus.phase2 = clampInt(bonus.phase2, -1, MidnightThoughtsConfig.EFFECT_AMPLIFIER_MAX, field + "phase2");
+            bonus.phase3 = clampInt(bonus.phase3, -1, MidnightThoughtsConfig.EFFECT_AMPLIFIER_MAX, field + "phase3");
             result.add(bonus);
         }
         return result;
     }
 
     private static void validateMvp(MidnightThoughtsConfig.MvpSettings mvp) {
-        mvp.minScoreRequired = clampInt(mvp.minScoreRequired, 0, 1000000, "mvp.minScoreRequired");
-        mvp.pointsPerDistance100 = clampInt(mvp.pointsPerDistance100, 0, 100000, "mvp.pointsPerDistance100");
-        mvp.pointsPerBlock = clampInt(mvp.pointsPerBlock, 0, 100000, "mvp.pointsPerBlock");
-        mvp.pointsPerMob = clampInt(mvp.pointsPerMob, 0, 100000, "mvp.pointsPerMob");
-        mvp.pointsPerJump10 = clampInt(mvp.pointsPerJump10, 0, 100000, "mvp.pointsPerJump10");
-        mvp.penaltyPerDeath = clampInt(mvp.penaltyPerDeath, 0, 100000, "mvp.penaltyPerDeath");
-        mvp.mvpWellRestedDurationMinutes = clampInt(mvp.mvpWellRestedDurationMinutes, 1, 1440, "mvp.mvpWellRestedDurationMinutes");
+        mvp.minScoreRequired = clampInt(mvp.minScoreRequired, 0, MidnightThoughtsConfig.MVP_MIN_SCORE_MAX, "mvp.minScoreRequired");
+        mvp.pointsPerDistance100 = clampInt(mvp.pointsPerDistance100, 0, MidnightThoughtsConfig.MVP_POINTS_MAX, "mvp.pointsPerDistance100");
+        mvp.pointsPerBlock = clampInt(mvp.pointsPerBlock, 0, MidnightThoughtsConfig.MVP_POINTS_MAX, "mvp.pointsPerBlock");
+        mvp.pointsPerMob = clampInt(mvp.pointsPerMob, 0, MidnightThoughtsConfig.MVP_MOB_POINTS_MAX, "mvp.pointsPerMob");
+        mvp.pointsPerJump10 = clampInt(mvp.pointsPerJump10, 0, MidnightThoughtsConfig.MVP_POINTS_MAX, "mvp.pointsPerJump10");
+        mvp.penaltyPerDeath = clampInt(mvp.penaltyPerDeath, 0, MidnightThoughtsConfig.MVP_DEATH_PENALTY_MAX, "mvp.penaltyPerDeath");
+        mvp.mvpWellRestedDurationMinutes = clampInt(mvp.mvpWellRestedDurationMinutes, 1, MidnightThoughtsConfig.WELL_RESTED_DURATION_MAX, "mvp.mvpWellRestedDurationMinutes");
     }
 
     private static void validateComfort(MidnightThoughtsConfig.ComfortSettings comfort) {
-        comfort.scanRadius = clampInt(comfort.scanRadius, 0, 8, "comfort.scanRadius");
-        comfort.nightmareThreshold = clampInt(comfort.nightmareThreshold, -100, 100, "comfort.nightmareThreshold");
-        comfort.sleepBlockThreshold = clampInt(comfort.sleepBlockThreshold, -100, 100, "comfort.sleepBlockThreshold");
+        comfort.scanRadius = clampInt(comfort.scanRadius, 0, MidnightThoughtsConfig.COMFORT_RADIUS_MAX, "comfort.scanRadius");
+        int threshold = MidnightThoughtsConfig.COMFORT_THRESHOLD_LIMIT;
+        comfort.nightmareThreshold = clampInt(comfort.nightmareThreshold, -threshold, threshold, "comfort.nightmareThreshold");
+        comfort.sleepBlockThreshold = clampInt(comfort.sleepBlockThreshold, -threshold, threshold, "comfort.sleepBlockThreshold");
+        int limit = MidnightThoughtsConfig.COMFORT_WEIGHT_LIMIT;
         MidnightThoughtsConfig.ComfortWeights w = comfort.weights;
-        w.lighting = clampInt(w.lighting, -100, 100, "comfort.weights.lighting");
-        w.carpet = clampInt(w.carpet, -100, 100, "comfort.weights.carpet");
-        w.furniture = clampInt(w.furniture, -100, 100, "comfort.weights.furniture");
-        w.decoration = clampInt(w.decoration, -100, 100, "comfort.weights.decoration");
-        w.structure = clampInt(w.structure, -100, 100, "comfort.weights.structure");
-        w.macabre = clampInt(w.macabre, -100, 100, "comfort.weights.macabre");
-        w.hostile = clampInt(w.hostile, -100, 100, "comfort.weights.hostile");
-        w.dark = clampInt(w.dark, -100, 100, "comfort.weights.dark");
+        w.lighting = clampInt(w.lighting, -limit, limit, "comfort.weights.lighting");
+        w.carpet = clampInt(w.carpet, -limit, limit, "comfort.weights.carpet");
+        w.furniture = clampInt(w.furniture, -limit, limit, "comfort.weights.furniture");
+        w.decoration = clampInt(w.decoration, -limit, limit, "comfort.weights.decoration");
+        w.structure = clampInt(w.structure, -limit, limit, "comfort.weights.structure");
+        w.macabre = clampInt(w.macabre, -limit, limit, "comfort.weights.macabre");
+        w.hostile = clampInt(w.hostile, -limit, limit, "comfort.weights.hostile");
+        w.dark = clampInt(w.dark, -limit, limit, "comfort.weights.dark");
     }
 
     private static void validateUi(MidnightThoughtsConfig.UISettings ui) {

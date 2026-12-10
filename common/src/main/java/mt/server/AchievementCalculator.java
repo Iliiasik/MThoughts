@@ -107,7 +107,7 @@ public class AchievementCalculator {
         long rate = Math.round(experience.experiencePerPoint * (double) RATE_PRECISION);
         long limit = experience.maxExperiencePerSleep > 0
                 ? experience.maxExperiencePerSleep
-                : MidnightThoughtsConfig.EXPERIENCE_LIMIT_MAX;
+                : MidnightThoughtsConfig.EXPERIENCE_UNLIMITED;
         long amount = score(player) * rate / RATE_PRECISION;
         return (int) Math.max(0L, Math.min(amount, limit));
     }

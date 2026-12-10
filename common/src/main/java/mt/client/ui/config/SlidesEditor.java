@@ -21,7 +21,6 @@ final class SlidesEditor {
     private static final int BUTTON_WIDTH = 60;
     private static final int TEXT_HEIGHT = 64;
     private static final int BLOCK_GAP = 8;
-    private static final int SLIDE_LIMIT = 300;
     private static final int WEIGHT_MIN = 1;
     private static final int WEIGHT_STEPS = 100;
     private static final String SPECIAL = "special";
@@ -110,7 +109,7 @@ final class SlidesEditor {
         ScrollPage.Block editor = page.block(TEXT_HEIGHT + ConfigStyle.FIELD_HEIGHT + BLOCK_GAP * 2);
         StyledTextArea textArea = new StyledTextArea(width, TEXT_HEIGHT, text("slide.placeholder"), text("text"));
         String current = selected >= 0 ? ChatFormatting.stripFormatting(entries.get(selected).text()) : draft;
-        int limit = Math.max(SLIDE_LIMIT, current == null ? 0 : current.length());
+        int limit = UserContentInitializer.MAX_ENTRY_LENGTH;
         textArea.setCharacterLimit(limit);
         textArea.setValue(current == null ? "" : current);
         textArea.setEditable(editable);

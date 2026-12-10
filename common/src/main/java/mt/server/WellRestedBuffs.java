@@ -146,8 +146,8 @@ public final class WellRestedBuffs {
 
     private static AttributeModifier.Operation operationOf(String operation) {
         return switch (operation) {
-            case "add_multiplied_base", "multiply_base" -> AttributeModifier.Operation.MULTIPLY_BASE;
-            case "add_multiplied_total", "multiply_total" -> AttributeModifier.Operation.MULTIPLY_TOTAL;
+            case MidnightThoughtsConfig.OPERATION_MULTIPLIED_BASE -> AttributeModifier.Operation.MULTIPLY_BASE;
+            case MidnightThoughtsConfig.OPERATION_MULTIPLIED_TOTAL -> AttributeModifier.Operation.MULTIPLY_TOTAL;
             default -> AttributeModifier.Operation.ADDITION;
         };
     }

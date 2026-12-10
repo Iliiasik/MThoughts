@@ -338,9 +338,11 @@ class UserContentInitializerTest {
         assertEquals(List.of(UserSlide.of("new thought")), UserContentInitializer.buildPacket().content().get("en_us:facts"));
     }
 
-    private void writeBudget(int lastLength) throws IOException {
+    private static final int FILLER = UserContentInitializer.MAX_ENTRY_LENGTH / 2;
+
+    private void writeBudget(int count, int lastLength) throws IOException {
         List<String> texts = new ArrayList<>();
-        for (int i = 0; i < 524; i++) texts.add("z".repeat(996));
+        for (int i = 0; i < count; i++) texts.add("z".repeat(FILLER));
         texts.add("w".repeat(lastLength));
         writeEntries("en_us", "facts", texts);
         UserContentInitializer.invalidateCache();
@@ -349,10 +351,12 @@ class UserContentInitializerTest {
     @Test
     void theBudgetCountsTheCategoryKeyAndAllowsAnExactFit() throws IOException {
         int budget = UserContentInitializer.MAX_PAYLOAD_BYTES - "en_us:facts".length();
-        int last = budget - 524 * (996 + Float.BYTES) - Float.BYTES;
-        writeBudget(last);
-        assertEquals(525, UserContentInitializer.buildPacket().content().get("en_us:facts").size(), "an exact fit keeps every entry");
-        writeBudget(last + 1);
-        assertEquals(524, UserContentInitializer.buildPacket().content().get("en_us:facts").size(), "one byte over drops the last entry");
+        int entry = FILLER + Float.BYTES;
+        int count = (budget - Float.BYTES - 1) / entry;
+        int last = budget - count * entry - Float.BYTES;
+        writeBudget(count, last);
+        assertEquals(count + 1, UserContentInitializer.buildPacket().content().get("en_us:facts").size(), "an exact fit keeps every entry");
+        writeBudget(count, last + 1);
+        assertEquals(count, UserContentInitializer.buildPacket().content().get("en_us:facts").size(), "one byte over drops the last entry");
     }
 }

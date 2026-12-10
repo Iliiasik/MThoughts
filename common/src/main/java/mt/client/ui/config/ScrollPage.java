@@ -123,6 +123,13 @@ final class ScrollPage extends AbstractContainerEventHandler implements Pane {
     public void setScrollAmount(double amount) {
         layout();
         scroll = Mth.clamp(amount, 0, maxScroll());
+        int origin = top - (int) scroll;
+        for (Block block : blocks) {
+            for (Item item : block.items) {
+                item.widget.setX(left + item.x);
+                item.widget.setY(origin + block.offset + item.y);
+            }
+        }
     }
 
     @Override
@@ -145,8 +152,6 @@ final class ScrollPage extends AbstractContainerEventHandler implements Pane {
             }
             for (Item item : block.items) {
                 AbstractWidget widget = item.widget;
-                widget.setX(left + item.x);
-                widget.setY(blockTop + item.y);
                 if (widget.getY() + widget.getHeight() < top || widget.getY() > bottom) continue;
                 widget.setAlpha(shown);
                 widget.render(graphics, mx, my, partialTick);

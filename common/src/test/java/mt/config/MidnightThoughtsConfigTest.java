@@ -166,8 +166,8 @@ class MidnightThoughtsConfigTest {
 
         MidnightThoughtsConfig config = MidnightThoughtsConfig.load();
 
-        assertEquals(120000, config.getSleepOverlay().minSlideDisplayTimeMs);
-        assertEquals(120000, config.getSleepOverlay().maxSlideDisplayTimeMs);
+        assertEquals(60000, config.getSleepOverlay().minSlideDisplayTimeMs);
+        assertEquals(60000, config.getSleepOverlay().maxSlideDisplayTimeMs);
         assertEquals(1000, config.getSleepOverlay().fadeInDurationMs);
         assertEquals(0, config.getSleepOverlay().fadeOutDurationMs);
         assertEquals(1000, config.getSleepOverlay().overlayFadeInMs);
@@ -362,6 +362,39 @@ class MidnightThoughtsConfigTest {
         assertEquals(2.0f, luck.phase3);
         assertEquals(MidnightThoughtsConfig.OPERATION_ADD_VALUE, luck.operation,
                 "an unknown operation must fall back to add_value");
+    }
+
+    @Test
+    void oldOperationNamesAreRenamedAndPercentBonusesKeepTheEditorRange() throws IOException {
+        writeConfig("""
+                {
+                  "wellRested": {
+                    "levels": {
+                      "level1": {
+                        "attributes": [
+                          { "id": "minecraft:generic.luck", "operation": "addition", "phase1": 5.0 },
+                          { "id": "minecraft:generic.armor", "operation": "Multiply_Base",
+                            "phase1": 500.0, "phase2": -500.0, "phase3": 0.5 },
+                          { "id": "minecraft:generic.armor_toughness", "operation": "multiply_total", "phase1": 100.0 }
+                        ]
+                      }
+                    }
+                  }
+                }
+                """);
+
+        MidnightThoughtsConfig.WellRestedLevel level = MidnightThoughtsConfig.load().getWellRested().getLevel(1);
+        MidnightThoughtsConfig.AttributeBonus luck = findBonus(level, "minecraft:generic.luck");
+        MidnightThoughtsConfig.AttributeBonus armor = findBonus(level, "minecraft:generic.armor");
+        MidnightThoughtsConfig.AttributeBonus toughness = findBonus(level, "minecraft:generic.armor_toughness");
+
+        assertEquals(MidnightThoughtsConfig.OPERATION_ADD_VALUE, luck.operation);
+        assertEquals(MidnightThoughtsConfig.OPERATION_MULTIPLIED_BASE, armor.operation);
+        assertEquals(MidnightThoughtsConfig.OPERATION_MULTIPLIED_TOTAL, toughness.operation);
+        assertEquals(List.of(100f, -100f, 0.5f), List.of(armor.phase1, armor.phase2, armor.phase3),
+                "a percent bonus is limited to the editor's 10000%");
+        assertEquals(100f, toughness.phase1, "exactly 10000% is kept");
+        assertEquals(5f, luck.phase1);
     }
 
     private static MidnightThoughtsConfig.AttributeBonus findBonus(
@@ -630,21 +663,21 @@ class MidnightThoughtsConfigTest {
     }
 
     private static final Object[][] RANGES = {
-            {"sleepOverlay.minSlideDisplayTimeMs", 500, 120000}, {"sleepOverlay.maxSlideDisplayTimeMs", 500, 120000},
+            {"sleepOverlay.minSlideDisplayTimeMs", 1000, 60000}, {"sleepOverlay.maxSlideDisplayTimeMs", 1000, 60000},
             {"sleepOverlay.fadeInDurationMs", 0, 1000}, {"sleepOverlay.fadeOutDurationMs", 0, 1000},
             {"sleepOverlay.overlayFadeInMs", 0, 1000}, {"sleepOverlay.overlayFadeOutMs", 0, 1000},
             {"sleepOverlay.overlayOpacity", 0.0, 1.0}, {"sleepOverlay.textOpacity", 0.0, 1.0},
             {"sleepOverlay.imageOpacity", 0.0, 1.0}, {"sleepOverlay.specialSlideChance", 0.0, 1.0},
             {"sleepOverlay.textScale", 0.5, 1.5}, {"sleepOverlay.imageScale", 0.5, 1.5},
-            {"experience.experiencePerPoint", 0.0, 10.0}, {"experience.maxExperiencePerSleep", 0, 1000000},
-            {"mvp.minScoreRequired", 0, 1000000}, {"mvp.pointsPerDistance100", 0, 100000},
-            {"mvp.pointsPerBlock", 0, 100000}, {"mvp.pointsPerMob", 0, 100000}, {"mvp.pointsPerJump10", 0, 100000},
-            {"mvp.penaltyPerDeath", 0, 100000}, {"mvp.mvpWellRestedDurationMinutes", 1, 1440},
-            {"comfort.scanRadius", 0, 8}, {"comfort.nightmareThreshold", -100, 100}, {"comfort.sleepBlockThreshold", -100, 100},
-            {"comfort.weights.lighting", -100, 100}, {"comfort.weights.carpet", -100, 100},
-            {"comfort.weights.furniture", -100, 100}, {"comfort.weights.decoration", -100, 100},
-            {"comfort.weights.structure", -100, 100}, {"comfort.weights.macabre", -100, 100},
-            {"comfort.weights.hostile", -100, 100}, {"comfort.weights.dark", -100, 100},
+            {"experience.experiencePerPoint", 0.0, 1.0}, {"experience.maxExperiencePerSleep", 0, 1000},
+            {"mvp.minScoreRequired", 0, 500}, {"mvp.pointsPerDistance100", 0, 50},
+            {"mvp.pointsPerBlock", 0, 50}, {"mvp.pointsPerMob", 0, 100}, {"mvp.pointsPerJump10", 0, 50},
+            {"mvp.penaltyPerDeath", 0, 500}, {"mvp.mvpWellRestedDurationMinutes", 1, 1440},
+            {"comfort.scanRadius", 0, 8}, {"comfort.nightmareThreshold", -20, 20}, {"comfort.sleepBlockThreshold", -20, 20},
+            {"comfort.weights.lighting", -10, 10}, {"comfort.weights.carpet", -10, 10},
+            {"comfort.weights.furniture", -10, 10}, {"comfort.weights.decoration", -10, 10},
+            {"comfort.weights.structure", -10, 10}, {"comfort.weights.macabre", -10, 10},
+            {"comfort.weights.hostile", -10, 10}, {"comfort.weights.dark", -10, 10},
             {"wellRested.levels.level1.durationMinutes", 1, 1440}, {"wellRested.levels.level1.regenBonus", 0.0, 1.0},
             {"ui.summaryScale", 0, 4}
     };
@@ -775,10 +808,10 @@ class MidnightThoughtsConfigTest {
 
         MidnightThoughtsConfig config = MidnightThoughtsConfig.load();
 
-        assertEquals(-100, config.getComfort().nightmareThreshold);
-        assertEquals(100, config.getComfort().sleepBlockThreshold);
-        assertEquals(100, config.getComfort().weights.lighting);
-        assertEquals(-100, config.getComfort().weights.macabre);
+        assertEquals(-20, config.getComfort().nightmareThreshold);
+        assertEquals(20, config.getComfort().sleepBlockThreshold);
+        assertEquals(10, config.getComfort().weights.lighting);
+        assertEquals(-10, config.getComfort().weights.macabre);
     }
 
     @Test

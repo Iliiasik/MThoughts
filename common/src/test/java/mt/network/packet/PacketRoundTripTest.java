@@ -376,6 +376,24 @@ class PacketRoundTripTest {
     }
 
     @Test
+    void snapshotsThatFitAreSentWhole() {
+        String largest = "x".repeat(ConfigSnapshotPacket.MAX_DATA_LENGTH);
+        assertTrue(ConfigSnapshotPacket.fits(largest));
+
+        FriendlyByteBuf buf = buffer();
+        new ConfigSnapshotPacket(1, true, largest).write(buf);
+        assertEquals(largest, ConfigSnapshotPacket.read(buf).data());
+        assertFullyConsumed(buf);
+    }
+
+    @Test
+    void snapshotsAreMeasuredInBytesNotLetters() {
+        assertFalse(ConfigSnapshotPacket.fits("x".repeat(ConfigSnapshotPacket.MAX_DATA_LENGTH + 1)));
+        assertFalse(ConfigSnapshotPacket.fits("я".repeat(ConfigSnapshotPacket.MAX_DATA_LENGTH / 2 + 1)));
+        assertTrue(ConfigSnapshotPacket.fits("я".repeat(ConfigSnapshotPacket.MAX_DATA_LENGTH / 2)));
+    }
+
+    @Test
     void uploadPartsKeepEveryByte() {
         byte[] data = new byte[EditorUploadPacket.CHUNK_BYTES];
         for (int i = 0; i < data.length; i++) data[i] = (byte) (i * 31);

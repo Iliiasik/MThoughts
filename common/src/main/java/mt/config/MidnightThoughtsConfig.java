@@ -29,9 +29,24 @@ public final class MidnightThoughtsConfig {
     public static final int SUMMARY_SCALE_AUTO = 0;
     public static final int SUMMARY_SCALE_MAX = 4;
 
-    public static final float EXPERIENCE_PER_POINT_MAX = 10.0f;
-    public static final int EXPERIENCE_LIMIT_MAX = 1_000_000;
+    public static final float EXPERIENCE_PER_POINT_MAX = 1.0f;
+    public static final int EXPERIENCE_LIMIT_MAX = 1000;
+    public static final int EXPERIENCE_UNLIMITED = 1_000_000;
     public static final int FADE_MAX_MS = 1000;
+    public static final int SLIDE_TIME_MIN_MS = 1000;
+    public static final int SLIDE_TIME_MAX_MS = 60000;
+    public static final float OVERLAY_SCALE_MIN = 0.5f;
+    public static final float OVERLAY_SCALE_MAX = 1.5f;
+    public static final int MVP_MIN_SCORE_MAX = 500;
+    public static final int MVP_POINTS_MAX = 50;
+    public static final int MVP_MOB_POINTS_MAX = 100;
+    public static final int MVP_DEATH_PENALTY_MAX = 500;
+    public static final int WELL_RESTED_DURATION_MAX = 1440;
+    public static final float ATTRIBUTE_BONUS_MAX = 10000f;
+    public static final int EFFECT_AMPLIFIER_MAX = 255;
+    public static final int COMFORT_RADIUS_MAX = 8;
+    public static final int COMFORT_THRESHOLD_LIMIT = 20;
+    public static final int COMFORT_WEIGHT_LIMIT = 10;
 
     public static final String ATTRIBUTE_MOVEMENT_SPEED = "minecraft:generic.movement_speed";
     public static final String ATTRIBUTE_ATTACK_DAMAGE = "minecraft:generic.attack_damage";
@@ -40,6 +55,8 @@ public final class MidnightThoughtsConfig {
 
     public static final String OPERATION_ADD_VALUE = "add_value";
     public static final String OPERATION_MULTIPLIED_BASE = "add_multiplied_base";
+    public static final String OPERATION_MULTIPLIED_TOTAL = "add_multiplied_total";
+    public static final List<String> OPERATIONS = List.of(OPERATION_ADD_VALUE, OPERATION_MULTIPLIED_BASE, OPERATION_MULTIPLIED_TOTAL);
 
     private static final String BROKEN_CONFIG_FILE = "midnightthoughts.json.broken";
     private static final String BACKUP_CONFIG_FILE = "midnightthoughts.json.backup";
@@ -405,6 +422,10 @@ public final class MidnightThoughtsConfig {
         public WellRestedLevel getLevel(int level) {
             return levels.getOrDefault("level" + level, levels.get("level1"));
         }
+    }
+
+    public static float attributeBonusLimit(String operation) {
+        return OPERATION_ADD_VALUE.equals(operation) ? ATTRIBUTE_BONUS_MAX : ATTRIBUTE_BONUS_MAX / 100f;
     }
 
     public static AttributeBonus attributeBonus(String id, String operation, float phase1, float phase2, float phase3) {

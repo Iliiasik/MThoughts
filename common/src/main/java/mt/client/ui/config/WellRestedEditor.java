@@ -25,8 +25,6 @@ import java.util.function.IntConsumer;
 
 final class WellRestedEditor {
     private static final String KEY = "screen.midnightthoughts.config.editor.";
-    private static final List<String> OPERATIONS = List.of(MidnightThoughtsConfig.OPERATION_ADD_VALUE,
-            MidnightThoughtsConfig.OPERATION_MULTIPLIED_BASE, "add_multiplied_total");
     private static final List<Integer> LEVELS = List.of(1, 2, 3, 4, 5);
     private static final Set<String> HIDDEN = Set.of("forge:nametag_distance");
     private static final int LEVEL_WIDTH = 24;
@@ -36,9 +34,6 @@ final class WellRestedEditor {
     private static final int ADD_WIDTH = 140;
     private static final int FIELD_WIDTH = 48;
     private static final int LEVELS_HEIGHT = 40;
-    private static final int MAX_DURATION = 1440;
-    private static final float MAX_BONUS = 10000f;
-    private static final int MAX_LEVEL = 256;
     private static final float PERCENT = 100f;
     private static final Map<ResourceKey<?>, List<String>> IDS = new HashMap<>();
 
@@ -136,7 +131,7 @@ final class WellRestedEditor {
                 text("well_rested.copy.description"), true, sources.toArray(AbstractWidget[]::new));
 
         NumberField duration = NumberField.ofInt(FIELD_WIDTH, text("well_rested.duration"),
-                current.durationMinutes, 1, MAX_DURATION, null, value -> current.durationMinutes = value, host);
+                current.durationMinutes, 1, MidnightThoughtsConfig.WELL_RESTED_DURATION_MAX, null, value -> current.durationMinutes = value, host);
         duration.setEditable(editable);
         PageKit.option(page.block(PageKit.OPTION_HEIGHT, on), width, text("well_rested.duration"),
                 text("well_rested.duration.description"), true, duration);
@@ -203,8 +198,8 @@ final class WellRestedEditor {
             id.setEditable(editable);
             id.setFlat();
             CycleSelector<String> operation = new CycleSelector<>(TYPE_WIDTH, ConfigStyle.FIELD_HEIGHT,
-                    text("well_rested.type"), OPERATIONS,
-                    OPERATIONS.contains(bonus.operation) ? bonus.operation : OPERATIONS.get(0),
+                    text("well_rested.type"), MidnightThoughtsConfig.OPERATIONS,
+                    MidnightThoughtsConfig.OPERATIONS.contains(bonus.operation) ? bonus.operation : MidnightThoughtsConfig.OPERATIONS.get(0),
                     value -> Component.translatable(KEY + "operation." + value), value -> {
                         float before = percent(bonus.operation) ? PERCENT : 1f;
                         float after = percent(value) ? PERCENT : 1f;
@@ -261,7 +256,7 @@ final class WellRestedEditor {
     private static NumberField phase(float value, float scale, boolean editable, ConfigView.FloatSetter setter,
                                      ConfigView.Host host) {
         NumberField field = NumberField.ofFloat(PHASE_WIDTH, text("well_rested.phases"),
-                value * scale, -MAX_BONUS, MAX_BONUS, shown -> setter.set(shown / scale), host);
+                value * scale, -MidnightThoughtsConfig.ATTRIBUTE_BONUS_MAX, MidnightThoughtsConfig.ATTRIBUTE_BONUS_MAX, shown -> setter.set(shown / scale), host);
         field.setEditable(editable);
         field.setFlat();
         return field;
@@ -269,7 +264,7 @@ final class WellRestedEditor {
 
     private static NumberField effectLevel(int amplifier, boolean editable, IntConsumer setter, ConfigView.Host host) {
         NumberField field = NumberField.ofInt(PHASE_WIDTH, text("well_rested.effect_levels"),
-                amplifier + 1, 1, MAX_LEVEL, 0, shown -> setter.accept(shown - 1), host);
+                amplifier + 1, 1, MidnightThoughtsConfig.EFFECT_AMPLIFIER_MAX + 1, 0, shown -> setter.accept(shown - 1), host);
         field.setEditable(editable);
         field.setFlat();
         return field;

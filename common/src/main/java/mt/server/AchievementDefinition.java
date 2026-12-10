@@ -2,11 +2,33 @@ package mt.server;
 
 import mt.common.LocalizedText;
 
+import java.util.List;
+import java.util.regex.Pattern;
+
 public class AchievementDefinition {
+    public static final int MAX_ID = 64;
+    public static final int MAX_NAME = 48;
+    public static final int MAX_TOOLTIP = 160;
+    public static final int MAX_VALUE = 1_000_000_000;
+    public static final Pattern ID_FORMAT = Pattern.compile("[a-z0-9_]+");
+
     public String id;
     public LocalizedText name;
     public LocalizedText tooltip;
     public Conditions conditions;
+
+    public String problem() {
+        if (id == null || !ID_FORMAT.matcher(id).matches()) return "id";
+        if (name == null || name.isBlank()) return "name";
+        if (conditions == null) return null;
+        for (Integer[] range : conditions.ranges()) {
+            for (Integer value : range) {
+                if (value != null && (value < 0 || value > MAX_VALUE)) return "range";
+            }
+            if (range[1] != null && range[2] != null && range[1] > range[2]) return "range";
+        }
+        return null;
+    }
 
     public static class Conditions {
         public Integer deathsEq;
@@ -32,5 +54,15 @@ public class AchievementDefinition {
         public Integer damageDealtEq;
         public Integer damageDealtMin;
         public Integer damageDealtMax;
+
+        public List<Integer[]> ranges() {
+            return List.of(
+                    new Integer[]{deathsEq, deathsMin, deathsMax},
+                    new Integer[]{mobsKilledEq, mobsKilledMin, mobsKilledMax},
+                    new Integer[]{blocksDestroyedEq, blocksDestroyedMin, blocksDestroyedMax},
+                    new Integer[]{distanceWalkedEq, distanceWalkedMin, distanceWalkedMax},
+                    new Integer[]{jumpsEq, jumpsMin, jumpsMax},
+                    new Integer[]{damageDealtEq, damageDealtMin, damageDealtMax});
+        }
     }
 }

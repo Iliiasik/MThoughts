@@ -5,9 +5,15 @@ import mt.network.MTPacket;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 
+import java.nio.charset.StandardCharsets;
+
 public record ConfigSnapshotPacket(int revision, boolean canEdit, String data) implements MTPacket {
     public static final ResourceLocation ID = MTConstants.id("config_snapshot");
     public static final int MAX_DATA_LENGTH = 1000000;
+
+    public static boolean fits(String data) {
+        return data.getBytes(StandardCharsets.UTF_8).length <= MAX_DATA_LENGTH;
+    }
 
     public static ConfigSnapshotPacket read(FriendlyByteBuf buf) {
         return new ConfigSnapshotPacket(buf.readVarInt(), buf.readBoolean(), buf.readUtf(MAX_DATA_LENGTH));

@@ -27,9 +27,11 @@ final class ConfigOptions {
     private static final String HUD_POSITION_PREFIX = OPTION_PREFIX + "hud_position.";
 
     private static final float EXPERIENCE_STEPS = 100f;
-    private static final int EXPERIENCE_SLIDER_MAX = 100;
-    private static final int EXPERIENCE_LIMIT_SLIDER_MAX = 1000;
     private static final int FADE_STEP_MS = 50;
+    private static final int SLIDE_TIME_MIN = MidnightThoughtsConfig.SLIDE_TIME_MIN_MS / 1000;
+    private static final int SLIDE_TIME_MAX = MidnightThoughtsConfig.SLIDE_TIME_MAX_MS / 1000;
+    private static final int THRESHOLD = MidnightThoughtsConfig.COMFORT_THRESHOLD_LIMIT;
+    private static final int WEIGHT = MidnightThoughtsConfig.COMFORT_WEIGHT_LIMIT;
     private static final String SHOW_KEY = OPTION_PREFIX + "show_overlay";
 
     private static final String SECTION_PREFIX = "screen.midnightthoughts.config.section.";
@@ -70,7 +72,7 @@ final class ConfigOptions {
             flag("enable_image", o.enableImage, value -> o.enableImage = value);
             under(() -> o.enableImage, () -> {
                 percent("image_opacity", 0, 100, o.imageOpacity, value -> o.imageOpacity = value);
-                percent("image_scale", 50, 150, o.imageScale, value -> o.imageScale = value);
+                percent("image_scale", Math.round(MidnightThoughtsConfig.OVERLAY_SCALE_MIN * 100f), Math.round(MidnightThoughtsConfig.OVERLAY_SCALE_MAX * 100f), o.imageScale, value -> o.imageScale = value);
             });
             section("background");
             flag("enable_star_dust", o.enableStarDust, value -> o.enableStarDust = value);
@@ -87,15 +89,15 @@ final class ConfigOptions {
             section("slides");
             flag("show_slide_progress", o.showSlideProgress, value -> o.showSlideProgress = value);
             flag("user_content_replaces", o.userContentReplaces, value -> o.userContentReplaces = value);
-            number("min_slide_time", SECONDS_KEY, 1, 60, o.minSlideDisplayTimeMs / 1000,
+            number("min_slide_time", SECONDS_KEY, SLIDE_TIME_MIN, SLIDE_TIME_MAX, o.minSlideDisplayTimeMs / 1000,
                     value -> o.minSlideDisplayTimeMs = value * 1000);
-            number("max_slide_time", SECONDS_KEY, 1, 60, o.maxSlideDisplayTimeMs / 1000,
+            number("max_slide_time", SECONDS_KEY, SLIDE_TIME_MIN, SLIDE_TIME_MAX, o.maxSlideDisplayTimeMs / 1000,
                     value -> o.maxSlideDisplayTimeMs = value * 1000);
             fade("fade_in", o.fadeInDurationMs, value -> o.fadeInDurationMs = value);
             fade("fade_out", o.fadeOutDurationMs, value -> o.fadeOutDurationMs = value);
             section("text");
             percent("text_opacity", 0, 100, o.textOpacity, value -> o.textOpacity = value);
-            percent("text_scale", 50, 150, o.textScale, value -> o.textScale = value);
+            percent("text_scale", Math.round(MidnightThoughtsConfig.OVERLAY_SCALE_MIN * 100f), Math.round(MidnightThoughtsConfig.OVERLAY_SCALE_MAX * 100f), o.textScale, value -> o.textScale = value);
             section("hud");
             flag("hide_chat_when_sleeping", o.hideChatWhenSleeping, value -> o.hideChatWhenSleeping = value);
             flag("hide_hud_messages", o.hideHudMessagesWhenSleeping, value -> o.hideHudMessagesWhenSleeping = value);
@@ -130,13 +132,13 @@ final class ConfigOptions {
         section("mvp");
         flag("mvp_enabled", mvp.enabled, value -> mvp.enabled = value);
         under(() -> mvp.enabled, () -> {
-            number("mvp_min_score", null, 0, 500, mvp.minScoreRequired, value -> mvp.minScoreRequired = value);
-            number("mvp_points_distance", null, 0, 50, mvp.pointsPerDistance100, value -> mvp.pointsPerDistance100 = value);
-            number("mvp_points_block", null, 0, 50, mvp.pointsPerBlock, value -> mvp.pointsPerBlock = value);
-            number("mvp_points_mob", null, 0, 100, mvp.pointsPerMob, value -> mvp.pointsPerMob = value);
-            number("mvp_points_jump", null, 0, 50, mvp.pointsPerJump10, value -> mvp.pointsPerJump10 = value);
-            number("mvp_death_penalty", null, 0, 500, mvp.penaltyPerDeath, value -> mvp.penaltyPerDeath = value);
-            number("mvp_well_rested_duration", MINUTES_KEY, 1, 240, mvp.mvpWellRestedDurationMinutes,
+            number("mvp_min_score", null, 0, MidnightThoughtsConfig.MVP_MIN_SCORE_MAX, mvp.minScoreRequired, value -> mvp.minScoreRequired = value);
+            number("mvp_points_distance", null, 0, MidnightThoughtsConfig.MVP_POINTS_MAX, mvp.pointsPerDistance100, value -> mvp.pointsPerDistance100 = value);
+            number("mvp_points_block", null, 0, MidnightThoughtsConfig.MVP_POINTS_MAX, mvp.pointsPerBlock, value -> mvp.pointsPerBlock = value);
+            number("mvp_points_mob", null, 0, MidnightThoughtsConfig.MVP_MOB_POINTS_MAX, mvp.pointsPerMob, value -> mvp.pointsPerMob = value);
+            number("mvp_points_jump", null, 0, MidnightThoughtsConfig.MVP_POINTS_MAX, mvp.pointsPerJump10, value -> mvp.pointsPerJump10 = value);
+            number("mvp_death_penalty", null, 0, MidnightThoughtsConfig.MVP_DEATH_PENALTY_MAX, mvp.penaltyPerDeath, value -> mvp.penaltyPerDeath = value);
+            number("mvp_well_rested_duration", MINUTES_KEY, 1, MidnightThoughtsConfig.WELL_RESTED_DURATION_MAX, mvp.mvpWellRestedDurationMinutes,
                     value -> mvp.mvpWellRestedDurationMinutes = value);
         });
         section("experience");
@@ -145,12 +147,12 @@ final class ConfigOptions {
     }
 
     private void experience(MidnightThoughtsConfig.ExperienceSettings experience) {
-        slider("experience_per_point", 0, EXPERIENCE_SLIDER_MAX,
+        slider("experience_per_point", 0, Math.round(MidnightThoughtsConfig.EXPERIENCE_PER_POINT_MAX * EXPERIENCE_STEPS),
                 Math.round(experience.experiencePerPoint * EXPERIENCE_STEPS),
                 value -> Component.literal(String.format(Locale.ROOT, "%.2f", value / EXPERIENCE_STEPS)),
                 value -> experience.experiencePerPoint = value / EXPERIENCE_STEPS);
         String limitKey = OPTION_PREFIX + "max_experience";
-        slider("max_experience", 0, EXPERIENCE_LIMIT_SLIDER_MAX, experience.maxExperiencePerSleep,
+        slider("max_experience", 0, MidnightThoughtsConfig.EXPERIENCE_LIMIT_MAX, experience.maxExperiencePerSleep,
                 value -> value == 0 ? Component.translatable(limitKey + ".none") : Component.literal(String.valueOf(value)),
                 value -> experience.maxExperiencePerSleep = value);
     }
@@ -159,24 +161,24 @@ final class ConfigOptions {
         MidnightThoughtsConfig.ComfortWeights w = comfort.weights;
         flag("comfort_enabled", comfort.enabled, value -> comfort.enabled = value);
         under(() -> comfort.enabled, () -> {
-            number("comfort_scan_radius", BLOCKS_KEY, 0, 8, comfort.scanRadius, value -> comfort.scanRadius = value);
+            number("comfort_scan_radius", BLOCKS_KEY, 0, MidnightThoughtsConfig.COMFORT_RADIUS_MAX, comfort.scanRadius, value -> comfort.scanRadius = value);
             section("nightmares");
             flag("nightmare_enabled", comfort.nightmareEnabled, value -> comfort.nightmareEnabled = value);
-            under(() -> comfort.nightmareEnabled, () -> number("nightmare_threshold", null, -20, 20,
+            under(() -> comfort.nightmareEnabled, () -> number("nightmare_threshold", null, -THRESHOLD, THRESHOLD,
                     comfort.nightmareThreshold, value -> comfort.nightmareThreshold = value));
             section("sleep_block");
             flag("sleep_block_enabled", comfort.sleepBlockEnabled, value -> comfort.sleepBlockEnabled = value);
-            under(() -> comfort.sleepBlockEnabled, () -> number("sleep_block_threshold", null, -20, 20,
+            under(() -> comfort.sleepBlockEnabled, () -> number("sleep_block_threshold", null, -THRESHOLD, THRESHOLD,
                     comfort.sleepBlockThreshold, value -> comfort.sleepBlockThreshold = value));
             section("weights");
-            number("weight_lighting", null, -10, 10, w.lighting, value -> w.lighting = value);
-            number("weight_carpet", null, -10, 10, w.carpet, value -> w.carpet = value);
-            number("weight_furniture", null, -10, 10, w.furniture, value -> w.furniture = value);
-            number("weight_decoration", null, -10, 10, w.decoration, value -> w.decoration = value);
-            number("weight_structure", null, -10, 10, w.structure, value -> w.structure = value);
-            number("weight_macabre", null, -10, 10, w.macabre, value -> w.macabre = value);
-            number("weight_hostile", null, -10, 10, w.hostile, value -> w.hostile = value);
-            number("weight_dark", null, -10, 10, w.dark, value -> w.dark = value);
+            number("weight_lighting", null, -WEIGHT, WEIGHT, w.lighting, value -> w.lighting = value);
+            number("weight_carpet", null, -WEIGHT, WEIGHT, w.carpet, value -> w.carpet = value);
+            number("weight_furniture", null, -WEIGHT, WEIGHT, w.furniture, value -> w.furniture = value);
+            number("weight_decoration", null, -WEIGHT, WEIGHT, w.decoration, value -> w.decoration = value);
+            number("weight_structure", null, -WEIGHT, WEIGHT, w.structure, value -> w.structure = value);
+            number("weight_macabre", null, -WEIGHT, WEIGHT, w.macabre, value -> w.macabre = value);
+            number("weight_hostile", null, -WEIGHT, WEIGHT, w.hostile, value -> w.hostile = value);
+            number("weight_dark", null, -WEIGHT, WEIGHT, w.dark, value -> w.dark = value);
         });
     }
 

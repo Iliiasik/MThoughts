@@ -148,6 +148,7 @@ public class MidnightThoughtsConfigScreen extends Screen {
 
     public void onSnapshot(ConfigSnapshotPacket packet) {
         if (session.onSnapshot(packet)) rebuild();
+        else if (packet.data().isEmpty()) notice(KEY + ".content_too_large");
     }
 
     public void onRevision(int latest) {
@@ -529,6 +530,10 @@ public class MidnightThoughtsConfigScreen extends Screen {
         if (!invalid.isEmpty()) {
             return new Problem(openTab == null ? ConfigTab.EDITOR : openTab,
                     Component.translatable(KEY + ".editor.error.values"));
+        }
+        MidnightThoughtsConfig.SleepOverlaySettings overlay = session.draft().config.getSleepOverlay();
+        if (overlay.minSlideDisplayTimeMs > overlay.maxSlideDisplayTimeMs) {
+            return new Problem(ConfigTab.OVERLAY, Component.translatable(KEY + ".editor.error.slide_time"));
         }
         Component achievement = AchievementsEditor.firstProblem(session.draft().achievements);
         if (achievement != null) return new Problem(ConfigTab.ACHIEVEMENTS, achievement);
