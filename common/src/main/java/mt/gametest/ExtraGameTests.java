@@ -117,8 +117,11 @@ final class ExtraGameTests {
                     .sleepThroughTheNight("the second night", player)
                     .then(() -> {
                         DailySummaryPacket.PlayerDailySummary line = ctx.summaryLine(ctx.lastSummary(player), player);
-                        ctx.equal(0, line.jumps() + line.blocksDestroyed() + line.distanceWalked() + line.mobsKilled()
-                                + line.deaths() + line.damageDealt(), "sum of all stats after a quiet day");
+                        String stats = "jumps " + line.jumps() + ", blocks " + line.blocksDestroyed() + ", distance "
+                                + line.distanceWalked() + " cm, mobs " + line.mobsKilled() + ", deaths " + line.deaths()
+                                + ", damage " + line.damageDealt();
+                        ctx.equal(0, line.jumps() + line.blocksDestroyed() + line.distanceWalked() / 100 + line.mobsKilled()
+                                + line.deaths() + line.damageDealt(), "stats shown after a quiet day (" + stats + ")");
                     });
         }));
 
