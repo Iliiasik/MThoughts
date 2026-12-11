@@ -1,0 +1,36 @@
+name: Suggestion
+description: An idea to make an existing feature of Midnight Thoughts better
+labels: [suggestion]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Midnight Thoughts 1.7 is feature complete, so new big features are unlikely. Ideas that make the existing features better, easier to use or more compatible are welcome.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Which part of the mod
+      options:
+        - Sleep overlay and slides
+        - Daily summary and achievements
+        - Comfort
+        - Well Rested and MVP
+        - Config menu
+        - Commands, KubeJS or the Java API
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: What you would like to change and how it should work
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why
+      description: What problem it solves for you or your players
+    validations:
+      required: true

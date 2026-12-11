@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Wiki
+    url: https://iliiasik.github.io/MThoughts-Wiki/
+    about: How every feature works, the config options and the KubeJS and Java API
+  - name: CurseForge
+    url: https://www.curseforge.com/minecraft/mc-mods/midnight-thoughts
+    about: Downloads and comments
+  - name: Modrinth
+    url: https://modrinth.com/mod/midnight-thoughts
+    about: Downloads and comments

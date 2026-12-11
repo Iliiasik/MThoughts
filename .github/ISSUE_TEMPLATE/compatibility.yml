@@ -1,0 +1,74 @@
+name: Mod compatibility
+description: Midnight Thoughts conflicts with another mod or does not work well together with it
+labels: [compatibility]
+body:
+  - type: input
+    id: other
+    attributes:
+      label: Other mod
+      description: The name and version of the other mod, with a link to its page
+      placeholder: Serene Seasons 9.1.0.3, https://www.curseforge.com/minecraft/mc-mods/serene-seasons
+    validations:
+      required: true
+  - type: dropdown
+    id: minecraft
+    attributes:
+      label: Minecraft version
+      options:
+        - 1.20.1
+        - 1.21.1
+        - 26.1.2
+    validations:
+      required: true
+  - type: dropdown
+    id: loader
+    attributes:
+      label: Mod loader
+      options:
+        - Forge
+        - NeoForge
+        - Fabric
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Midnight Thoughts version
+      placeholder: "1.7"
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What goes wrong
+      options:
+        - The game crashes
+        - Something looks wrong on screen
+        - Sleep, the summary or Well Rested behave differently
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: Description
+      description: What happens with both mods installed, and what you expected
+    validations:
+      required: true
+  - type: dropdown
+    id: alone
+    attributes:
+      label: Does it happen with only these two mods
+      description: Testing with just Midnight Thoughts and the other mod helps find the cause much faster
+      options:
+        - Yes, only these two mods are installed
+        - No, it only happens in my modpack
+        - I did not check
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: The latest.log from the logs folder, or a crash report from crash-reports. For long logs, use a link to mclo.gs or a similar site.
+      render: shell

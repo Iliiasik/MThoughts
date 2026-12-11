@@ -1,0 +1,50 @@
+name: Translation fix
+description: A wrong, clumsy or cut off text in one of the languages
+labels: [translation]
+body:
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language
+      options:
+        - Deutsch
+        - English
+        - Español
+        - Français
+        - Italiano
+        - Polski
+        - Português (Brasil)
+        - Русский
+        - Türkçe
+        - Українська
+        - 日本語
+        - 한국어
+        - 简体中文
+    validations:
+      required: true
+  - type: dropdown
+    id: place
+    attributes:
+      label: Where is the text
+      options:
+        - Sleep overlay slides
+        - Daily summary
+        - Config menu
+        - Tooltips or HUD
+        - Chat or commands
+        - Somewhere else
+    validations:
+      required: true
+  - type: textarea
+    id: current
+    attributes:
+      label: Current text
+      description: Copy the text as it is in the game, or add a screenshot
+    validations:
+      required: true
+  - type: textarea
+    id: suggested
+    attributes:
+      label: Suggested text
+    validations:
+      required: true

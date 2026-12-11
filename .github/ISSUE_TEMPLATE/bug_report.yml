@@ -1,0 +1,90 @@
+name: Bug report
+description: Something in Midnight Thoughts does not work as it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug. The more of this form you fill in, the faster it can be fixed.
+  - type: dropdown
+    id: minecraft
+    attributes:
+      label: Minecraft version
+      options:
+        - 1.20.1
+        - 1.21.1
+        - 26.1.2
+    validations:
+      required: true
+  - type: dropdown
+    id: loader
+    attributes:
+      label: Mod loader
+      options:
+        - Forge
+        - NeoForge
+        - Fabric
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Midnight Thoughts version
+      description: The version from the file name, for example 1.7
+      placeholder: "1.7"
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where does it happen
+      options:
+        - Single player
+        - LAN world
+        - Dedicated server
+        - In the main menu
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What went wrong, and what you expected to happen instead
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to reproduce
+      description: The steps that make the bug happen again
+      placeholder: |
+        1. Lie down in a bed next to a skeleton skull
+        2. Wait until the morning
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: mods
+    attributes:
+      label: Other mods
+      description: The modpack name, or the mods that might be involved. Sleep, time, season and HUD mods matter most.
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: The latest.log from the logs folder, or a crash report from crash-reports. For long logs, use a link to mclo.gs or a similar site.
+      render: shell
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots or video
+      description: Drag files here if they help show the problem
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you send
+      options:
+        - label: I use the latest version of Midnight Thoughts for my Minecraft version
+          required: true
+        - label: I searched the existing issues and this bug is not reported yet
+          required: true
