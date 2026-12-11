@@ -33,6 +33,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
@@ -147,11 +148,24 @@ public final class TestContext {
                     Block replacement = y < 0 || state.getBlock() instanceof FallingBlock ? Blocks.STONE : Blocks.AIR;
                     level.setBlock(pos, replacement.defaultBlockState(), Block.UPDATE_CLIENTS);
                 }
+                stabilizeColumn(level, at(x, ARENA_HEIGHT, z));
             }
         }
+        BlockPos corner = at(ARENA_WIDTH + TERRAIN_MARGIN, 0, ARENA_WIDTH + TERRAIN_MARGIN);
         AABB area = new AABB(at(-TERRAIN_MARGIN, -TERRAIN_MARGIN, -TERRAIN_MARGIN),
-                at(ARENA_WIDTH + TERRAIN_MARGIN, ARENA_HEIGHT + TERRAIN_MARGIN, ARENA_WIDTH + TERRAIN_MARGIN));
+                new BlockPos(corner.getX(), level.getMaxBuildHeight(), corner.getZ()));
         level.getEntitiesOfClass(FallingBlockEntity.class, area).forEach(Entity::discard);
+    }
+
+    private static void stabilizeColumn(ServerLevel level, BlockPos bottom) {
+        int top = level.getHeight(Heightmap.Types.WORLD_SURFACE, bottom.getX(), bottom.getZ());
+        BlockPos.MutableBlockPos pos = bottom.mutable();
+        for (int y = bottom.getY(); y < top; y++) {
+            pos.setY(y);
+            if (level.getBlockState(pos).getBlock() instanceof FallingBlock) {
+                level.setBlock(pos, Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
+            }
+        }
     }
 
     public String comfortBreakdown(Bed bed) {
