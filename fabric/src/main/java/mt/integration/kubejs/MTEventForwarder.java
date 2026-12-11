@@ -24,14 +24,11 @@ final class MTEventForwarder {
     private MTEventForwarder() {}
 
     static void register() {
-        WellRestedAppliedCallback.EVENT.register((player, level, mvp, durationTicks) ->
-                MTKubeEvents.WELL_RESTED_APPLIED.post(new WellRestedAppliedKubeEvent(player, level, mvp, durationTicks)));
-        WellRestedExpiredCallback.EVENT.register(player ->
-                MTKubeEvents.WELL_RESTED_EXPIRED.post(new WellRestedExpiredKubeEvent(player)));
-        NightmareCallback.EVENT.register((player, comfortLevel) ->
-                MTKubeEvents.NIGHTMARE.post(new NightmareKubeEvent(player, comfortLevel)));
-        MvpDeterminedCallback.EVENT.register(mvp ->
-                MTKubeEvents.MVP_DETERMINED.post(new MvpDeterminedKubeEvent(mvp)));
+        WellRestedAppliedCallback.EVENT
+                .register((player, level, mvp, durationTicks) -> MTKubeEvents.WELL_RESTED_APPLIED.post(new WellRestedAppliedKubeEvent(player, level, mvp, durationTicks)));
+        WellRestedExpiredCallback.EVENT.register(player -> MTKubeEvents.WELL_RESTED_EXPIRED.post(new WellRestedExpiredKubeEvent(player)));
+        NightmareCallback.EVENT.register((player, comfortLevel) -> MTKubeEvents.NIGHTMARE.post(new NightmareKubeEvent(player, comfortLevel)));
+        MvpDeterminedCallback.EVENT.register(mvp -> MTKubeEvents.MVP_DETERMINED.post(new MvpDeterminedKubeEvent(mvp)));
         ComfortCalculatedCallback.EVENT.register((player, level) -> {
             ComfortCalculatedKubeEvent event = new ComfortCalculatedKubeEvent(player, level);
             MTKubeEvents.COMFORT_CALCULATED.post(event);
@@ -42,11 +39,8 @@ final class MTEventForwarder {
             MTKubeEvents.SLEEP_BLOCKED.post(event);
             return event.isBlocked();
         });
-        RecordBrokenCallback.EVENT.register((player, stat, value) ->
-                MTKubeEvents.RECORD_BROKEN.post(new RecordBrokenKubeEvent(player, stat, value)));
-        AchievementUnlockedCallback.EVENT.register((player, id) ->
-                MTKubeEvents.ACHIEVEMENT_UNLOCKED.post(new AchievementUnlockedKubeEvent(player, id)));
-        NightCompletedCallback.EVENT.register((player, night) ->
-                MTKubeEvents.NIGHT_COMPLETED.post(new NightCompletedKubeEvent(player, night)));
+        RecordBrokenCallback.EVENT.register((player, stat, value) -> MTKubeEvents.RECORD_BROKEN.post(new RecordBrokenKubeEvent(player, stat, value)));
+        AchievementUnlockedCallback.EVENT.register((player, id) -> MTKubeEvents.ACHIEVEMENT_UNLOCKED.post(new AchievementUnlockedKubeEvent(player, id)));
+        NightCompletedCallback.EVENT.register((player, night) -> MTKubeEvents.NIGHT_COMPLETED.post(new NightCompletedKubeEvent(player, night)));
     }
 }

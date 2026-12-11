@@ -13,7 +13,7 @@ public final class PlayerSleepStateSync {
     private static final Map<UUID, Snapshot> lastSent = new ConcurrentHashMap<>();
 
     private record Snapshot(boolean active, int level, int totalTicks, int phase,
-                            boolean nightmare, boolean mvp, long lastSendTick) {
+            boolean nightmare, boolean mvp, long lastSendTick) {
         boolean idle() {
             return !active && level == 0 && totalTicks == 0 && phase == 0 && !nightmare && !mvp;
         }

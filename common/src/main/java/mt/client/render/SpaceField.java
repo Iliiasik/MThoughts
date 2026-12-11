@@ -123,9 +123,9 @@ public class SpaceField {
     }
 
     private void place(int count, ResourceLocation[] textures, int virtualSize, float alpha,
-                       int fadeMinMs, int fadeMaxMs, float spacing,
-                       int width, int height, float baseScale, List<OverlayRect> content,
-                       int contentMargin, int edgeMargin) {
+            int fadeMinMs, int fadeMaxMs, float spacing,
+            int width, int height, float baseScale, List<OverlayRect> content,
+            int contentMargin, int edgeMargin) {
         int drawSize = Math.max(2, Math.round(virtualSize * baseScale));
         int radius = Math.max(1, Math.round(drawSize * spacing / 2.0f));
         int minX = edgeMargin + drawSize / 2;

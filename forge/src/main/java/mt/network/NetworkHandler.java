@@ -85,7 +85,7 @@ public class NetworkHandler {
     }
 
     private static <T extends MTPacket> void toServer(Class<T> type, Function<FriendlyByteBuf, T> reader,
-                                                       BiConsumer<ServerPlayer, T> handler) {
+            BiConsumer<ServerPlayer, T> handler) {
         CHANNEL.registerMessage(nextId++, type, MTPacket::write, reader, (T packet, Supplier<NetworkEvent.Context> ctx) -> {
             ServerPlayer player = ctx.get().getSender();
             if (player != null) ctx.get().enqueueWork(() -> handler.accept(player, packet));
@@ -94,7 +94,7 @@ public class NetworkHandler {
     }
 
     private static <T extends MTPacket> void toClient(Class<T> type, Function<FriendlyByteBuf, T> reader,
-                                                       Consumer<T> handler) {
+            Consumer<T> handler) {
         CHANNEL.registerMessage(nextId++, type, MTPacket::write, reader, (T packet, Supplier<NetworkEvent.Context> ctx) -> {
             ctx.get().enqueueWork(() -> handler.accept(packet));
             ctx.get().setPacketHandled(true);

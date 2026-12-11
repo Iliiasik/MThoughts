@@ -182,12 +182,12 @@ final class AchievementGameTests {
     }
 
     private static void recordNight(TestContext ctx, MockPlayer player, Bed bed, String what,
-                                    int centimetres, int kills, List<String> expected) {
+            int centimetres, int kills, List<String> expected) {
         ctx.then(() -> {
-                    player.get().awardStat(Stats.WALK_ONE_CM, centimetres);
-                    if (kills > 0) player.get().awardStat(Stats.MOB_KILLS, kills);
-                    ctx.night();
-                })
+            player.get().awardStat(Stats.WALK_ONE_CM, centimetres);
+            if (kills > 0) player.get().awardStat(Stats.MOB_KILLS, kills);
+            ctx.night();
+        })
                 .idle(2)
                 .then(() -> ctx.sleepOrFail(player, bed))
                 .sleepThroughTheNight(what, player)

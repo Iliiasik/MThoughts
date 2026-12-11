@@ -58,7 +58,7 @@ test {
     systemProperty 'midnightthoughts.projectDir', projectDir.absolutePath
     testLogging {
         events 'passed', 'skipped', 'failed'
-        exceptionFormat 'full'
+        exceptionFormat = 'full'
         showStandardStreams = false
     }
     afterSuite { descriptor, result ->

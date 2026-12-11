@@ -215,7 +215,7 @@ final class AchievementsEditor {
     }
 
     private StyledEditBox localized(String key, LocalizedText current, boolean editable,
-                                    Consumer<LocalizedText> setter, ConfigView.Host host) {
+            Consumer<LocalizedText> setter, ConfigView.Host host) {
         LocalizedText[] value = {current == null ? LocalizedText.of(Map.of()) : current};
         StyledEditBox box = new StyledEditBox(FIELD_WIDTH, text(key));
         box.setMaxLength("name".equals(key) ? AchievementDefinition.MAX_NAME : AchievementDefinition.MAX_TOOLTIP);
@@ -232,7 +232,7 @@ final class AchievementsEditor {
     }
 
     private static int condition(ScrollPage.Block page, int y, PageKit.Table table, AchievementDefinition.Conditions c, int stat,
-                                 boolean editable, ConfigView.Host host) {
+            boolean editable, ConfigView.Host host) {
         Integer[] values = c.ranges().get(stat);
         Mode mode = mode(values);
         Component label = Component.translatable(STAT_KEY + STATS[stat]);
@@ -291,7 +291,7 @@ final class AchievementsEditor {
     }
 
     private static NumberField number(Component label, int value, boolean editable,
-                                      IntConsumer setter, ConfigView.Host host) {
+            IntConsumer setter, ConfigView.Host host) {
         NumberField field = NumberField.ofInt(VALUE_WIDTH, label, value, 0, AchievementDefinition.MAX_VALUE, null, setter, host);
         field.setEditable(editable);
         field.setFlat();

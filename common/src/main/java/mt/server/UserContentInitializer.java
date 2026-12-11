@@ -143,7 +143,7 @@ public class UserContentInitializer {
                     if (size > remaining) {
                         if (!accepted.isEmpty()) content.put(key, accepted);
                         LOGGER.warn("User content exceeds the {} KB budget and was truncated at {}/{}, "
-                                        + "trim the files in config/midnightthoughts/dreams",
+                                + "trim the files in config/midnightthoughts/dreams",
                                 MAX_PAYLOAD_BYTES / 1024, language, category);
                         return content;
                     }

@@ -1,7 +1,7 @@
 package mt.gametest;
 
-import mt.platform.MTNetwork;
 import mt.network.MTPacket;
+import mt.platform.MTNetwork;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.util.ArrayList;

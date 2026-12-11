@@ -90,7 +90,8 @@ final class MTTestReporter implements TestReporter {
                 } else {
                     status = result.passed() ? "PASS" : "FAIL";
                     time = result.ticks() < 0 ? "" : String.format(Locale.ROOT, "%5d ticks", result.ticks());
-                    if (result.passed()) passed++; else failed++;
+                    if (result.passed()) passed++;
+                    else failed++;
                 }
                 lines.add(String.format(Locale.ROOT, "   %s  %-" + NAME_WIDTH + "s %s",
                         status, fit(testCase.description()), time));

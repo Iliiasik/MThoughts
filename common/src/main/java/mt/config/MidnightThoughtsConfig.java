@@ -162,7 +162,7 @@ public final class MidnightThoughtsConfig {
                 ui = fresh;
             }
             case "personal" -> ui.copyPersonal(new UISettings());
-            default -> { }
+            default -> {}
         }
     }
 
@@ -399,18 +399,18 @@ public final class MidnightThoughtsConfig {
         public Map<String, WellRestedLevel> levels = new HashMap<>();
 
         public WellRestedSettings() {
-            levels.put("level1", defaultLevel(3,  0.01f, 0.08f, 0.04f, 0.02f, 0.25f, 0.25f, 0.25f, 0.02f, 0.01f, 0.01f,  2.0f));
-            levels.put("level2", defaultLevel(5,  0.02f, 0.12f, 0.06f, 0.03f, 0.50f, 0.25f, 0.25f, 0.04f, 0.02f, 0.01f,  4.0f));
-            levels.put("level3", defaultLevel(7,  0.03f, 0.16f, 0.09f, 0.04f, 0.75f, 0.50f, 0.25f, 0.05f, 0.03f, 0.01f,  6.0f));
-            levels.put("level4", defaultLevel(10, 0.04f, 0.20f, 0.12f, 0.06f, 1.00f, 0.75f, 0.50f, 0.06f, 0.03f, 0.02f,  8.0f));
+            levels.put("level1", defaultLevel(3, 0.01f, 0.08f, 0.04f, 0.02f, 0.25f, 0.25f, 0.25f, 0.02f, 0.01f, 0.01f, 2.0f));
+            levels.put("level2", defaultLevel(5, 0.02f, 0.12f, 0.06f, 0.03f, 0.50f, 0.25f, 0.25f, 0.04f, 0.02f, 0.01f, 4.0f));
+            levels.put("level3", defaultLevel(7, 0.03f, 0.16f, 0.09f, 0.04f, 0.75f, 0.50f, 0.25f, 0.05f, 0.03f, 0.01f, 6.0f));
+            levels.put("level4", defaultLevel(10, 0.04f, 0.20f, 0.12f, 0.06f, 1.00f, 0.75f, 0.50f, 0.06f, 0.03f, 0.02f, 8.0f));
             levels.put("level5", defaultLevel(15, 0.05f, 0.25f, 0.15f, 0.08f, 1.50f, 1.00f, 0.50f, 0.07f, 0.04f, 0.02f, 10.0f));
         }
 
         private static WellRestedLevel defaultLevel(int durationMinutes, float regenBonus,
-                                                    float speed1, float speed2, float speed3,
-                                                    float strength1, float strength2, float strength3,
-                                                    float attackSpeed1, float attackSpeed2, float attackSpeed3,
-                                                    float health) {
+                float speed1, float speed2, float speed3,
+                float strength1, float strength2, float strength3,
+                float attackSpeed1, float attackSpeed2, float attackSpeed3,
+                float health) {
             WellRestedLevel level = new WellRestedLevel(durationMinutes, regenBonus);
             level.attributes.add(attributeBonus(ATTRIBUTE_MOVEMENT_SPEED, OPERATION_MULTIPLIED_BASE, speed1, speed2, speed3));
             level.attributes.add(attributeBonus(ATTRIBUTE_ATTACK_DAMAGE, OPERATION_ADD_VALUE, strength1, strength2, strength3));

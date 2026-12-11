@@ -99,13 +99,13 @@ final class ComfortGameTests {
                 ctx.check(ComfortCalculator.inspect(player.get(), bed.head()) == null, "another position right away is not scanned");
             }).idle(6).then(() -> ctx.check(ComfortCalculator.inspect(player.get(), bed.head().offset(-1, 0, 1)) == null,
                     "a lamp is not a bed")).idle(11).then(() -> {
-                ctx.check(ComfortCalculator.inspect(player.get(), bed.head().offset(30, 0, 0)) == null, "a far block gets no answer");
-                player.moveTo(ctx.level(), bed.head().offset(12, 0, 0));
-            }).idle(11).then(() -> {
-                ctx.check(ComfortCalculator.inspect(player.get(), bed.head()) == null, "a bed out of reach gets no answer");
-                ctx.config().getComfort().enabled = false;
-            }).idle(11).then(() -> ctx.check(ComfortCalculator.inspect(player.get(), bed.head()) == null,
-                    "no answer while comfort is off"));
+                        ctx.check(ComfortCalculator.inspect(player.get(), bed.head().offset(30, 0, 0)) == null, "a far block gets no answer");
+                        player.moveTo(ctx.level(), bed.head().offset(12, 0, 0));
+                    }).idle(11).then(() -> {
+                        ctx.check(ComfortCalculator.inspect(player.get(), bed.head()) == null, "a bed out of reach gets no answer");
+                        ctx.config().getComfort().enabled = false;
+                    }).idle(11).then(() -> ctx.check(ComfortCalculator.inspect(player.get(), bed.head()) == null,
+                            "no answer while comfort is off"));
         }));
 
         cases.add(new GameTestCase(ID, "tagged_bed_without_halves", "A block tagged as a bed without bed halves works", 100, ctx -> {

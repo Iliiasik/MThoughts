@@ -4,6 +4,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.datafixers.util.Either;
 import mt.MTConstants;
 import mt.config.MidnightThoughtsConfig;
+import mt.network.MTPacket;
 import mt.network.packet.DailySummaryPacket;
 import mt.server.ComfortCalculator;
 import mt.server.DailyStatsManager;
@@ -15,7 +16,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
-import mt.network.MTPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -94,8 +94,8 @@ public final class TestContext {
     private static final int ARENA_HEIGHT = 8;
     private static final int TERRAIN_MARGIN = 8;
     private static final List<TagKey<Block>> COMFORT_TAGS = Stream.of(
-                    "comfort_lighting", "comfort_carpet", "comfort_furniture", "comfort_decoration",
-                    "comfort_structure", "comfort_negative_macabre", "comfort_negative_hostile", "comfort_negative_dark")
+            "comfort_lighting", "comfort_carpet", "comfort_furniture", "comfort_decoration",
+            "comfort_structure", "comfort_negative_macabre", "comfort_negative_hostile", "comfort_negative_dark")
             .map(name -> TagKey.create(Registries.BLOCK, MTConstants.id(name)))
             .toList();
 

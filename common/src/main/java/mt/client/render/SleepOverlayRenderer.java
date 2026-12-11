@@ -1,7 +1,6 @@
 package mt.client.render;
 
 import mt.MTConstants;
-import mt.config.MidnightThoughtsConfig;
 import mt.client.manager.SleepStateManager;
 import mt.client.manager.WellRestedClientState;
 import mt.client.model.Slide;
@@ -9,6 +8,7 @@ import mt.client.model.SlideCategory;
 import mt.client.service.SlideService;
 import mt.client.ui.engine.RenderHelper;
 import mt.client.ui.engine.RenderUtils;
+import mt.config.MidnightThoughtsConfig;
 import mt.integration.mca.McaCompat;
 import mt.network.packet.RequestMoonPhasePacket;
 import mt.platform.MTClientNetwork;
@@ -328,9 +328,9 @@ public class SleepOverlayRenderer {
     }
 
     public static List<OverlayRect> contentZones(int centerX, int imageTop, int imageSize, boolean showImage,
-                                                  int textTop, int textAreaWidth, int lineHeight,
-                                                  float textScale, float baseScale,
-                                                  int progressTop, int progressHeight, float progressScale) {
+            int textTop, int textAreaWidth, int lineHeight,
+            float textScale, float baseScale,
+            int progressTop, int progressHeight, float progressScale) {
         List<OverlayRect> zones = new ArrayList<>(3);
         if (showImage) {
             zones.add(new OverlayRect(centerX - imageSize / 2, imageTop,
@@ -428,7 +428,7 @@ public class SleepOverlayRenderer {
     }
 
     private void drawProgress(GuiGraphics context, int centerX, int y, int height, float uiScale,
-                              float frac, float fillAlpha) {
+            float frac, float fillAlpha) {
         float guiScale = RenderUtils.guiScale();
         int texel = progressTexel(uiScale);
         int barWidth = PROGRESS_TEXTURE_WIDTH * texel;

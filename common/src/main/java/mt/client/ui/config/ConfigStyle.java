@@ -87,18 +87,18 @@ final class ConfigStyle {
     }
 
     static void button(GuiGraphics graphics, int x, int y, int width, int height,
-                       boolean highlighted, boolean active, float alpha) {
+            boolean highlighted, boolean active, float alpha) {
         panel(graphics, highlighted && active ? BUTTON_HOVER : BUTTON, x, y, width, height,
                 active ? alpha : alpha * INACTIVE_PANEL);
     }
 
     static void pixelArt(GuiGraphics graphics, ResourceLocation texture, float x, float y, int width, int height,
-                         float guiPerTexel, float alpha) {
+            float guiPerTexel, float alpha) {
         pixelArt(graphics, texture, x, y, width, height, guiPerTexel, alpha, false);
     }
 
     static void pixelArt(GuiGraphics graphics, ResourceLocation texture, float x, float y, int width, int height,
-                         float guiPerTexel, float alpha, boolean flipped) {
+            float guiPerTexel, float alpha, boolean flipped) {
         float guiScale = RenderUtils.guiScale();
         int texel = Math.max(1, Math.round(guiPerTexel * guiScale));
         int w = width * texel;
@@ -173,7 +173,7 @@ final class ConfigStyle {
     }
 
     static void centered(GuiGraphics graphics, Font font, Fit fit, Component message, int x, int y, int width, int height,
-                         float alpha) {
+            float alpha) {
         fit.update(font, message, width - 8);
         text(graphics, font, fit.text(), x + (width - fit.width()) / 2, y + (height - font.lineHeight) / 2 + 1, TEXT, alpha);
     }

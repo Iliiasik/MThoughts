@@ -35,7 +35,7 @@ final class PageKit {
     private PageKit() {}
 
     static void option(ScrollPage.Block block, int width, Component name, Component description, boolean divider,
-                       AbstractWidget... controls) {
+            AbstractWidget... controls) {
         int controlsWidth = -GAP;
         for (AbstractWidget control : controls) controlsWidth += control.getWidth() + GAP;
         int labelWidth = controlsWidth;
@@ -127,8 +127,8 @@ final class PageKit {
         Font font = Minecraft.getInstance().font;
         String shown = text.getString();
         int width = font.width(shown);
-        block.paint(y, (graphics, x, top, w, alpha, mouseX, mouseY) ->
-                ConfigStyle.text(graphics, font, shown, x + (w - width) / 2, top + 8, ConfigStyle.TEXT, alpha * ConfigStyle.QUIET));
+        block.paint(y,
+                (graphics, x, top, w, alpha, mouseX, mouseY) -> ConfigStyle.text(graphics, font, shown, x + (w - width) / 2, top + 8, ConfigStyle.TEXT, alpha * ConfigStyle.QUIET));
         return y + ROW;
     }
 

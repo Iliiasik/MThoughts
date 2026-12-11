@@ -46,7 +46,7 @@ public final class ClientNetworkHandler {
     }
 
     private static <T extends MTPacket> void receive(ResourceLocation id, Function<FriendlyByteBuf, T> reader,
-                                                     Consumer<T> handler) {
+            Consumer<T> handler) {
         ClientPlayNetworking.registerGlobalReceiver(id, (client, listener, buf, responseSender) -> {
             T packet = reader.apply(buf);
             client.execute(() -> handler.accept(packet));

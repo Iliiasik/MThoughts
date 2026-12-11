@@ -21,7 +21,7 @@ class NumberField extends StyledEditBox {
     }
 
     static NumberField ofInt(int width, Component name, int value, int min, int max, Integer blank,
-                             IntConsumer setter, ConfigView.Host host) {
+            IntConsumer setter, ConfigView.Host host) {
         String shown = blank != null && value == blank ? "" : String.valueOf(value);
         return new NumberField(width, name, shown, text -> {
             if (text.isEmpty()) {
@@ -41,7 +41,7 @@ class NumberField extends StyledEditBox {
     }
 
     static NumberField ofFloat(int width, Component name, float value, float min, float max,
-                               ConfigView.FloatSetter setter, ConfigView.Host host) {
+            ConfigView.FloatSetter setter, ConfigView.Host host) {
         return new NumberField(width, name, format(value), text -> {
             try {
                 float parsed = Float.parseFloat(text.replace(',', '.'));

@@ -32,7 +32,7 @@ final class EditorDraft {
     private String savedAchievements;
 
     private EditorDraft(MidnightThoughtsConfig config, Map<String, Map<String, List<UserSlide>>> slides,
-                        List<AchievementDefinition> achievements) {
+            List<AchievementDefinition> achievements) {
         this.config = config.copy();
         this.slides = GSON.fromJson(GSON.toJson(slides), SLIDES);
         this.achievements = GSON.fromJson(GSON.toJson(achievements), ACHIEVEMENTS);

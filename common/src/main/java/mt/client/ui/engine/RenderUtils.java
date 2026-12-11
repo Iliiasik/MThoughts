@@ -61,7 +61,7 @@ public class RenderUtils {
     }
 
     public static void renderScaledText(GuiGraphics context, Font font, String text,
-                                        int x, int y, int color, float scale, boolean shadow) {
+            int x, int y, int color, float scale, boolean shadow) {
         context.pose().pushPose();
         context.pose().translate(x, y, 0);
         context.pose().scale(scale, scale, 1.0f);

@@ -23,6 +23,8 @@ jobs:
             21
       - uses: gradle/actions/setup-gradle@v4
       - run: chmod +x gradlew
+      - name: Check formatting
+        run: ./gradlew spotlessCheck
       - run: ./gradlew build --stacktrace
       - uses: actions/upload-artifact@v4
         if: always()

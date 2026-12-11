@@ -115,7 +115,7 @@ public class WellRestedHud {
     }
 
     private static void blit(GuiGraphics graphics, ResourceLocation texture, int x, int y,
-                             int guiW, int guiH, int srcW, int srcH, int texW, int texH) {
+            int guiW, int guiH, int srcW, int srcH, int texW, int texH) {
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         graphics.blit(texture, x, y, guiW, guiH, 0.0f, 0.0f, srcW, srcH, texW, texH);

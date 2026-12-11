@@ -107,7 +107,7 @@ final class OverlayPreview {
     }
 
     void paint(GuiGraphics graphics, MidnightThoughtsConfig.SleepOverlaySettings o, int x, int y, int w, int h,
-               float alpha) {
+            float alpha) {
         Font font = Minecraft.getInstance().font;
         Timeline time = timeline(o, Util.getMillis());
         Matrix4f pose = graphics.pose().last().pose();
@@ -187,7 +187,7 @@ final class OverlayPreview {
     }
 
     private void drawText(GuiGraphics graphics, Font font, String text, float centerX, int top, int width,
-                          float textScale, float alpha) {
+            float textScale, float alpha) {
         int a = RenderUtils.alphaByte(alpha);
         if (a < 4) return;
         float gui = RenderUtils.guiScale();
@@ -217,7 +217,7 @@ final class OverlayPreview {
     }
 
     private void drawProgress(GuiGraphics graphics, int centerX, int y, int height, float scale, float fraction,
-                              float fill, float presence) {
+            float fill, float presence) {
         int barWidth = Math.max(4, Math.round(VIRTUAL_PROGRESS_WIDTH * scale));
         int barHeight = barHeight(scale);
         int x = centerX - barWidth / 2;

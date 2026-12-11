@@ -27,7 +27,7 @@ public final class StatsPanelRenderer {
     private StatsPanelRenderer() {}
 
     public static void render(GuiGraphics context, Font font, SummaryLayout layout, CardText text,
-                              float fadeAlpha, long countElapsed) {
+            float fadeAlpha, long countElapsed) {
         if (!layout.book()) {
             RenderHelper.blitTexture(context, SummaryConstants.getStatsTableTexture(),
                     layout.panelX(), layout.panelY(), layout.panelWidth(), layout.panelHeight(), fadeAlpha);
@@ -36,7 +36,7 @@ public final class StatsPanelRenderer {
     }
 
     private static void renderTable(GuiGraphics context, Font font, SummaryLayout layout, CardText text, int[] shown,
-                                    float fadeAlpha) {
+            float fadeAlpha) {
         ThemeColors.TextStyle style = ThemeColors.current().table();
         int color = style.argb(fadeAlpha);
         int leaderColor = style.argb(fadeAlpha * LEADER_ALPHA);

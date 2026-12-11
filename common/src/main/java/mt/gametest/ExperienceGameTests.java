@@ -40,8 +40,7 @@ final class ExperienceGameTests {
             player.get().awardStat(Stats.WALK_ONE_CM, 50_000);
             player.get().awardStat(Stats.MOB_KILLS, 2);
             player.get().awardStat(Stats.JUMP, 100);
-            sleepAlone(ctx, player, bed).then(() ->
-                    ctx.equal(35, player.get().totalExperience, "experience for 350 points at 0.1"));
+            sleepAlone(ctx, player, bed).then(() -> ctx.equal(35, player.get().totalExperience, "experience for 350 points at 0.1"));
         }));
 
         cases.add(new GameTestCase(ID, "only_the_sleeper", "A player who stayed awake gets no experience", 600, ctx -> {
@@ -118,8 +117,7 @@ final class ExperienceGameTests {
             Bed bed = ctx.bed(10, 10);
             MockPlayer player = ctx.joinAt("Miner", bed);
             mine(player.get(), 10);
-            sleepAlone(ctx, player, bed).then(() ->
-                    ctx.equal(15, player.get().totalExperience, "experience for 30 points at 0.5"));
+            sleepAlone(ctx, player, bed).then(() -> ctx.equal(15, player.get().totalExperience, "experience for 30 points at 0.5"));
         }));
 
         cases.add(new GameTestCase(ID, "rounded_down", "Fractions of experience are rounded down", 600, ctx -> {
@@ -145,8 +143,7 @@ final class ExperienceGameTests {
             player.get().giveExperiencePoints(10);
             player.get().awardStat(Stats.MOB_KILLS, 1);
             player.get().awardStat(Stats.DEATHS, 1);
-            sleepAlone(ctx, player, bed).then(() ->
-                    ctx.equal(10, player.get().totalExperience, "experience after a day with more penalty than points"));
+            sleepAlone(ctx, player, bed).then(() -> ctx.equal(10, player.get().totalExperience, "experience after a day with more penalty than points"));
         }));
 
         cases.add(new GameTestCase(ID, "limit_per_sleep", "The limit caps the experience of one sleep", 600, ctx -> {
@@ -186,8 +183,7 @@ final class ExperienceGameTests {
             Bed bed = ctx.bed(10, 10);
             MockPlayer player = ctx.joinAt("Miner", bed);
             mine(player.get(), 500);
-            sleepAlone(ctx, player, bed).then(() ->
-                    ctx.equal(45, player.get().totalExperience, "experience with MVP switched off"));
+            sleepAlone(ctx, player, bed).then(() -> ctx.equal(45, player.get().totalExperience, "experience with MVP switched off"));
         }));
 
         cases.add(new GameTestCase(ID, "rewards_in_summary", "The summary carries the Well Rested level of every player", 600, ctx -> {

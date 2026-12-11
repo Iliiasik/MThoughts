@@ -267,9 +267,9 @@ final class WellRestedGameTests {
             first.get().awardStat(Stats.BLOCK_MINED.get(Blocks.STONE), 4);
             ctx.night();
             ctx.idle(2).then(() -> {
-                        ctx.sleepOrFail(first, firstBed);
-                        ctx.sleepOrFail(second, secondBed);
-                    })
+                ctx.sleepOrFail(first, firstBed);
+                ctx.sleepOrFail(second, secondBed);
+            })
                     .sleepThroughTheNight("the first night", first)
                     .then(() -> {
                         ctx.check(WellRestedEffect.isMvp(first.get()), "Former did not get the MVP effect");

@@ -91,5 +91,5 @@ processResources {
     }
 
     inputs.properties(expandProps)
-    filteringCharset 'UTF-8'
+    filteringCharset = 'UTF-8'
 }

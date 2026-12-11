@@ -16,7 +16,7 @@ import org.joml.Matrix4f;
 public class RenderHelper {
 
     public static void blitTexture(GuiGraphics context, ResourceLocation texture,
-                                   int x, int y, int width, int height, float alpha) {
+            int x, int y, int width, int height, float alpha) {
         if (width <= 0 || height <= 0) return;
 
         RenderSystem.enableBlend();
@@ -28,7 +28,7 @@ public class RenderHelper {
     }
 
     public static void fillQuad(GuiGraphics context, int x1, int y1, int x2, int y2,
-                                int leftTop, int leftBottom, int rightBottom, int rightTop) {
+            int leftTop, int leftBottom, int rightBottom, int rightTop) {
         Matrix4f pose = context.pose().last().pose();
         VertexConsumer buffer = context.bufferSource().getBuffer(RenderType.gui());
         buffer.vertex(pose, x1, y1, 0).color(leftTop).endVertex();
@@ -38,7 +38,7 @@ public class RenderHelper {
     }
 
     public static void blitTextureLeft(GuiGraphics context, ResourceLocation texture,
-                                       int x, int y, int width, int height, float visibleWidth, float alpha) {
+            int x, int y, int width, int height, float visibleWidth, float alpha) {
         if (width <= 0 || height <= 0 || visibleWidth <= 0.0f) return;
 
         float visible = Math.min(visibleWidth, width);
@@ -59,8 +59,8 @@ public class RenderHelper {
     }
 
     public static void blitNineSlice(GuiGraphics context, ResourceLocation texture,
-                                     int x, int y, int width, int height,
-                                     int texW, int texH, int border, int pixelScale, float alpha) {
+            int x, int y, int width, int height,
+            int texW, int texH, int border, int pixelScale, float alpha) {
         if (width <= 0 || height <= 0) return;
 
         int cap = Math.min(border * Math.max(1, pixelScale), Math.min(width, height) / 2);
@@ -114,8 +114,8 @@ public class RenderHelper {
     }
 
     public static void blitThreeSlice(GuiGraphics context, ResourceLocation texture,
-                                      int x, int y, int width, int height,
-                                      int texW, int texH, int capW, int pixelScale, float alpha) {
+            int x, int y, int width, int height,
+            int texW, int texH, int capW, int pixelScale, float alpha) {
         if (width <= 0 || height <= 0) return;
 
         int cap = Math.min(capW * Math.max(1, pixelScale), width / 2);
@@ -143,8 +143,8 @@ public class RenderHelper {
     }
 
     private static void slice(BufferBuilder buffer, Matrix4f pose,
-                              int x, int y, int width, int height,
-                              int u, int v, int uWidth, int vHeight, int texW, int texH) {
+            int x, int y, int width, int height,
+            int u, int v, int uWidth, int vHeight, int texW, int texH) {
         float u0 = u / (float) texW;
         float u1 = (u + uWidth) / (float) texW;
         float v0 = v / (float) texH;

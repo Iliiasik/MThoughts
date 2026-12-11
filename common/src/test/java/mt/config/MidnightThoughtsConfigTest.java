@@ -878,8 +878,7 @@ class MidnightThoughtsConfigTest {
             assertNotNull(config.getWellRested(), "null wellRested for input: " + content);
             assertNotNull(config.getComfort().weights, "null weights for input: " + content);
             assertNotNull(config.getUi().theme, "null theme for input: " + content);
-            assertTrue(config.getSleepOverlay().maxSlideDisplayTimeMs
-                    >= config.getSleepOverlay().minSlideDisplayTimeMs, "bad range for input: " + content);
+            assertTrue(config.getSleepOverlay().maxSlideDisplayTimeMs >= config.getSleepOverlay().minSlideDisplayTimeMs, "bad range for input: " + content);
         }
     }
 

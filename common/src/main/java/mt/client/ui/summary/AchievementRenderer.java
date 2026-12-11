@@ -15,7 +15,7 @@ public final class AchievementRenderer {
     private AchievementRenderer() {}
 
     public static void render(GuiGraphics context, List<String> achievements,
-                              SummaryLayout layout, float fadeAlpha, List<HoverArea> areas) {
+            SummaryLayout layout, float fadeAlpha, List<HoverArea> areas) {
         int count = Math.min(achievements.size(), SummaryLayout.ACHIEVEMENT_COUNT);
         if (count == 0) return;
 

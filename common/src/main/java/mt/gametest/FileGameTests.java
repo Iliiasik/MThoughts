@@ -177,9 +177,11 @@ final class FileGameTests {
                 StatsStorage.SavedPlayerStats saved = ctx.notNull(StatsStorage.loadPlayerStats(ctx.server(), id), "the stored player");
                 ctx.equal(List.of(Integer.MAX_VALUE / 2, 0, 0, 0, 12, 0),
                         List.of(saved.baseJumps, saved.recordDistance, saved.baseDeaths, saved.recordMobs,
-                                saved.baseMobsKilled, saved.totalSleeps), "values read from the file");
+                                saved.baseMobsKilled, saved.totalSleeps),
+                        "values read from the file");
                 StatsStorage.unload();
-                if (before == null) delete(stats); else write(stats, before);
+                if (before == null) delete(stats);
+                else write(stats, before);
             });
         }));
 

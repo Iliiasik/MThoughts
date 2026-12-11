@@ -175,7 +175,7 @@ final class SleepGameTests {
                 ctx.sleepOrFail(stayed, first);
                 ctx.sleepOrFail(hit, second);
             }).idle(80).then(() -> ctx.check(hit.get().hurt(hit.get().damageSources().generic(), 1.0F),
-                            "the sleeping player took no damage"))
+                    "the sleeping player took no damage"))
                     .waitFor("the hit to wake the player", 20, () -> !hit.get().isSleeping())
                     .sleepThroughTheNight("the night to pass", stayed)
                     .then(() -> {
@@ -310,10 +310,10 @@ final class SleepGameTests {
                 }).idle(1);
             }
             ctx.then(() -> {
-                        ctx.check(ctx.summaries(haunted).isEmpty() && ctx.summaries(rested).isEmpty(), "the summary came while the sleepers were still in bed");
-                        ctx.check(ctx.lastSent(haunted, PlayerSleepStatePacket.class).nightmareMode(), "the nightmare ended while the player was still in bed");
-                        ctx.check(!WellRestedEffect.hasEffect(rested.get()), "Well Rested came while the player was still in bed");
-                    })
+                ctx.check(ctx.summaries(haunted).isEmpty() && ctx.summaries(rested).isEmpty(), "the summary came while the sleepers were still in bed");
+                ctx.check(ctx.lastSent(haunted, PlayerSleepStatePacket.class).nightmareMode(), "the nightmare ended while the player was still in bed");
+                ctx.check(!WellRestedEffect.hasEffect(rested.get()), "Well Rested came while the player was still in bed");
+            })
                     .waitFor("the sleepers to get up", 100, () -> !haunted.get().isSleeping() && !rested.get().isSleeping())
                     .idle(3)
                     .then(() -> {
@@ -352,9 +352,9 @@ final class SleepGameTests {
                 ctx.sleepOrFail(leaver, first);
                 ctx.sleepOrFail(stayer, second);
             }).idle(30).then(() -> {
-                        leaver.leave();
-                        ctx.undecorate(second);
-                    })
+                leaver.leave();
+                ctx.undecorate(second);
+            })
                     .sleepThroughTheNight("the night to pass", stayer)
                     .then(() -> {
                         expectSummary(ctx, stayer, 1);
@@ -526,9 +526,9 @@ final class SleepGameTests {
                 ctx.then(() -> first.get().startSleeping(firstBed.head())).idle(1);
             }
             ctx.then(() -> {
-                        ctx.equal(1, ctx.summaries(first).size(), "summaries of Lazy after lying in bed by day");
-                        ctx.night();
-                    })
+                ctx.equal(1, ctx.summaries(first).size(), "summaries of Lazy after lying in bed by day");
+                ctx.night();
+            })
                     .idle(2)
                     .then(() -> ctx.sleepOrFail(second, secondBed))
                     .sleepThroughTheNight("the second night", second)

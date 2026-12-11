@@ -44,7 +44,7 @@ public class StarField {
     }
 
     public void render(GuiGraphics context, int w, int h, List<OverlayRect> content, float baseScale, SpaceField space,
-                       float fade) {
+            float fade) {
         int contentMargin = Math.round(CONTENT_MARGIN_VIRTUAL * baseScale);
         int edgeMargin = Math.round(SpaceField.EDGE_MARGIN_VIRTUAL * baseScale);
         float elapsed = Util.getMillis() - origin;

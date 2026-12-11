@@ -52,7 +52,7 @@ final class ConfigOptions {
     }
 
     static void fill(ScrollPage page, ConfigTab tab, MidnightThoughtsConfig draft, boolean editable, Runnable changed,
-                     Runnable showOverlay) {
+            Runnable showOverlay) {
         ConfigOptions options = new ConfigOptions(page, editable, changed, showOverlay);
         switch (tab) {
             case OVERLAY -> options.overlay(draft.getSleepOverlay());
@@ -62,7 +62,7 @@ final class ConfigOptions {
             case SERVER -> options.server(draft.getServer());
             case INTEGRATIONS -> options.integrations(draft.getIntegrations());
             case PERSONAL -> options.personal(draft.getUi());
-            default -> { }
+            default -> {}
         }
     }
 

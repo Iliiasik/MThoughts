@@ -22,4 +22,3 @@ public class SleepStateManager {
         return wasSleeping ? Phase.WOKE_UP : Phase.AWAKE;
     }
 }
-

@@ -702,7 +702,7 @@ public class MidnightThoughtsConfigScreen extends Screen {
     }
 
     private void renderView(GuiGraphics graphics, ConfigView view, float alpha, int mouseX, int mouseY,
-                            float partialTick) {
+            float partialTick) {
         boolean steady = previous != null && previous.tab != null && current.tab != null;
         if (alpha <= 0.01f && !steady) return;
         if (view.tab == null) {
@@ -735,7 +735,7 @@ public class MidnightThoughtsConfigScreen extends Screen {
     }
 
     private static void renderNudged(GuiGraphics graphics, AbstractWidget widget, float nudge, int mouseX, int mouseY,
-                                     float partialTick) {
+            float partialTick) {
         if (nudge == 0.0f) {
             widget.render(graphics, mouseX, mouseY, partialTick);
             return;
@@ -829,7 +829,7 @@ public class MidnightThoughtsConfigScreen extends Screen {
         } else {
             float front = -WAVE_SPREAD + (font.width(text) + WAVE_SPREAD * 2) * RenderUtils.easeInOut(wave);
             int x = 0;
-            for (int i = 0; i < text.length(); ) {
+            for (int i = 0; i < text.length();) {
                 int point = text.codePointAt(i);
                 String glyph = new String(Character.toChars(point));
                 int glyphWidth = font.width(glyph);
@@ -940,8 +940,7 @@ public class MidnightThoughtsConfigScreen extends Screen {
             if (Dropdown.open() != null) Dropdown.close();
             else if (openDialog != null) {
                 if (!session.saving()) closeDialog();
-            }
-            else if (openTab != null && canLeave()) switchTo(openTab.parent());
+            } else if (openTab != null && canLeave()) switchTo(openTab.parent());
             else onClose();
             return true;
         }
@@ -962,9 +961,9 @@ public class MidnightThoughtsConfigScreen extends Screen {
     }
 
     record MainLayout(boolean compact, float unit, float titleScale, float titleY,
-                      List<FormattedCharSequence> status, boolean statusBeside, int statusY, float configScale, float configX, float configY,
-                      List<AbstractWidget> slide, List<Integer> baseX, float[] nudge, int buttons, int bottomRight,
-                      List<MenuHeader> headers) {}
+            List<FormattedCharSequence> status, boolean statusBeside, int statusY, float configScale, float configX, float configY,
+            List<AbstractWidget> slide, List<Integer> baseX, float[] nudge, int buttons, int bottomRight,
+            List<MenuHeader> headers) {}
 
     record MenuHeader(String text, int x, int y, int width, boolean right, int order) {}
 

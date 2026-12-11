@@ -1,4 +1,17 @@
 plugins {
     id 'fabric-loom' version "${loom_version}" apply false
     id 'net.neoforged.moddev.legacyforge' version "${moddev_version}" apply false
+    id 'com.diffplug.spotless' version "${spotless_version}"
+}
+
+repositories {
+    mavenCentral()
+}
+
+spotless {
+    java {
+        target 'common/src/**/*.java', 'forge/src/**/*.java', 'fabric/src/**/*.java'
+        importOrder('', 'java|javax', '\\#')
+        eclipse(eclipse_formatter_version).configFile('spotless/eclipse-formatter.xml')
+    }
 }

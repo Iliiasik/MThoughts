@@ -230,7 +230,7 @@ public final class ComfortTooltip {
     }
 
     private static void text(GuiGraphics graphics, Font font, String text, int y, int rgb, boolean shadow,
-                             float alpha) {
+            float alpha) {
         int a = RenderUtils.alphaByte(alpha);
         if (a < RenderUtils.MIN_FONT_ALPHA) return;
         graphics.pose().pushPose();
@@ -249,7 +249,7 @@ public final class ComfortTooltip {
 
     private static int centerColor(ResourceLocation texture) {
         try (InputStream stream = Minecraft.getInstance().getResourceManager().open(texture);
-             NativeImage image = NativeImage.read(stream)) {
+                NativeImage image = NativeImage.read(stream)) {
             int abgr = image.getPixelRGBA(image.getWidth() / 2, image.getHeight() / 2);
             return (abgr & 0xFF) << 16 | (abgr >> 8 & 0xFF) << 8 | abgr >> 16 & 0xFF;
         } catch (IOException exception) {

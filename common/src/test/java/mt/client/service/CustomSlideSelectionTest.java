@@ -121,7 +121,8 @@ class CustomSlideSelectionTest {
             int builtIn = 0;
             for (int i = 0; i < DRAWS; i++) {
                 Slide slide = service.next("en_us", category.getKey());
-                if (custom("en_us", category.getValue()).equals(slide.text())) custom++; else builtIn++;
+                if (custom("en_us", category.getValue()).equals(slide.text())) custom++;
+                else builtIn++;
             }
             assertTrue(custom > 0 && builtIn > 0,
                     category.getValue() + " did not mix: " + custom + " custom, " + builtIn + " built-in");

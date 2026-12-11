@@ -117,5 +117,5 @@ final class IdSuggestionMenu {
     }
 
     private record Shown(IdField field, List<String> found, int fieldX, int fieldY, int x, int y, int width, int height,
-                         List<String> names, List<String> ids) {}
+            List<String> names, List<String> ids) {}
 }

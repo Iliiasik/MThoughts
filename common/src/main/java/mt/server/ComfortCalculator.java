@@ -52,9 +52,9 @@ public class ComfortCalculator {
     private static final Map<UUID, Inspection> inspected = new HashMap<>();
 
     public record ComfortDebug(boolean enabled, int scanRadius, boolean[] found, int[] weights, int total,
-                               int nightmareThreshold, int sleepBlockThreshold,
-                               boolean nightmareEnabled, boolean sleepBlockEnabled,
-                               boolean nightmare, boolean sleepBlocked) {}
+            int nightmareThreshold, int sleepBlockThreshold,
+            boolean nightmareEnabled, boolean sleepBlockEnabled,
+            boolean nightmare, boolean sleepBlocked) {}
 
     private static TagKey<Block> tag(String name) {
         return TagKey.create(Registries.BLOCK, MTConstants.id(name));
@@ -62,7 +62,7 @@ public class ComfortCalculator {
 
     private static int[] currentWeights() {
         MidnightThoughtsConfig.ComfortWeights w = CONFIG.getComfort().weights;
-        return new int[]{ w.lighting, w.carpet, w.furniture, w.decoration, w.structure, w.macabre, w.hostile, w.dark };
+        return new int[]{w.lighting, w.carpet, w.furniture, w.decoration, w.structure, w.macabre, w.hostile, w.dark};
     }
 
     public static BlockPos defaultOrigin(ServerPlayer player) {
@@ -76,8 +76,7 @@ public class ComfortCalculator {
 
         boolean[] found = new boolean[ALL_TAGS.length];
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
-        outer:
-        for (int x = -scanRadius; x <= scanRadius; x++) {
+        outer: for (int x = -scanRadius; x <= scanRadius; x++) {
             for (int y = -scanRadius; y <= scanRadius; y++) {
                 for (int z = -scanRadius; z <= scanRadius; z++) {
                     cursor.setWithOffset(origin, x, y, z);

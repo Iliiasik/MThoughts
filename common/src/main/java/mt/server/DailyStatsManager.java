@@ -100,7 +100,7 @@ public class DailyStatsManager {
     }
 
     private record Sleeper(ServerPlayer player, String name, DailyPlayerStats.DailyDelta delta,
-                           StatsStorage.SavedPlayerStats saved) {
+            StatsStorage.SavedPlayerStats saved) {
 
         static Sleeper of(MinecraftServer server, ServerPlayer player) {
             StatsStorage.SavedPlayerStats saved = StatsStorage.loadPlayerStats(server, player.getUUID());
@@ -125,7 +125,7 @@ public class DailyStatsManager {
         }
 
         DailySummaryPacket.PlayerDailySummary summary(boolean mvp, List<String> achievements, int day,
-                                                      int wellRestedLevel) {
+                int wellRestedLevel) {
             return new DailySummaryPacket.PlayerDailySummary(name, delta.blocksDestroyed(),
                     delta.distanceWalked(), delta.mobsKilled(), delta.deaths(), delta.jumps(),
                     delta.damageDealt(), day, mvp, achievements, experience(), wellRestedLevel);

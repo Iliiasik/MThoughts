@@ -37,7 +37,7 @@ public final class WellRestedBuffs {
     private WellRestedBuffs() {}
 
     public static void apply(ServerPlayer player, MidnightThoughtsConfig.WellRestedLevel level,
-                             int phaseIndex, int ticksRemaining, int totalTicks) {
+            int phaseIndex, int ticksRemaining, int totalTicks) {
         applyAttributes(player, level.attributes, phaseIndex);
         applyEffects(player, level.effects, phaseIndex, ticksRemaining, totalTicks);
     }
@@ -54,7 +54,7 @@ public final class WellRestedBuffs {
     }
 
     private static void applyAttributes(ServerPlayer player,
-                                        List<MidnightThoughtsConfig.AttributeBonus> bonuses, int phaseIndex) {
+            List<MidnightThoughtsConfig.AttributeBonus> bonuses, int phaseIndex) {
         Set<String> previous = storedIds(player, ATTRIBUTES_KEY);
         Set<String> current = new LinkedHashSet<>();
 
@@ -80,8 +80,8 @@ public final class WellRestedBuffs {
     }
 
     private static void applyEffects(ServerPlayer player,
-                                     List<MidnightThoughtsConfig.EffectBonus> bonuses,
-                                     int phaseIndex, int ticksRemaining, int totalTicks) {
+            List<MidnightThoughtsConfig.EffectBonus> bonuses,
+            int phaseIndex, int ticksRemaining, int totalTicks) {
         Set<String> previous = storedIds(player, EFFECTS_KEY);
         Set<String> seen = new LinkedHashSet<>();
         Set<String> current = new LinkedHashSet<>();

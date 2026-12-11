@@ -22,8 +22,8 @@ public final class TooltipRenderer {
     private TooltipRenderer() {}
 
     public static void render(GuiGraphics context, Font font, int mouseX, int mouseY,
-                              List<HoverArea> areas, SummaryLayout layout,
-                              int screenWidth, int screenHeight, float fadeAlpha) {
+            List<HoverArea> areas, SummaryLayout layout,
+            int screenWidth, int screenHeight, float fadeAlpha) {
         for (HoverArea area : areas) {
             if (area.contains(mouseX, mouseY)) {
                 List<String> lines = area.lines().get();
@@ -36,7 +36,7 @@ public final class TooltipRenderer {
     }
 
     private static void draw(GuiGraphics context, Font font, int mouseX, int mouseY, List<String> lines,
-                             SummaryLayout layout, int screenWidth, int screenHeight, float fadeAlpha) {
+            SummaryLayout layout, int screenWidth, int screenHeight, float fadeAlpha) {
         if (lines.isEmpty()) return;
 
         int pixelScale = layout.scale;

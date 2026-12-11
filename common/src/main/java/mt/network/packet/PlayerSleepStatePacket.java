@@ -10,13 +10,13 @@ public record PlayerSleepStatePacket(boolean active, int level, int ticksRemaini
 
     public static PlayerSleepStatePacket read(FriendlyByteBuf buf) {
         return new PlayerSleepStatePacket(
-            buf.readBoolean(),
-            buf.readInt(),
-            buf.readInt(),
-            buf.readInt(),
-            buf.readBoolean(),
-            buf.readBoolean()
-    );
+                buf.readBoolean(),
+                buf.readInt(),
+                buf.readInt(),
+                buf.readInt(),
+                buf.readBoolean(),
+                buf.readBoolean()
+        );
     }
 
     @Override

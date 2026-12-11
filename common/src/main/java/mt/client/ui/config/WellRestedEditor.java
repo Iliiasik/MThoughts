@@ -6,8 +6,8 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.EntityType;
@@ -172,7 +172,7 @@ final class WellRestedEditor {
     }
 
     private static int attributeTable(ScrollPage.Block page, MidnightThoughtsConfig.WellRestedLevel level, int width,
-                                      boolean editable, ConfigView.Host host) {
+            boolean editable, ConfigView.Host host) {
         int y = 0;
         PageKit.Table table = PageKit.table(width, new int[]{ID_WIDTH, TYPE_WIDTH, PHASE_WIDTH, PHASE_WIDTH, PHASE_WIDTH}, true);
         int idWidth = table.widths()[0];
@@ -222,7 +222,7 @@ final class WellRestedEditor {
     }
 
     private static int effectTable(ScrollPage.Block page, MidnightThoughtsConfig.WellRestedLevel level, int width,
-                                   boolean editable, ConfigView.Host host) {
+            boolean editable, ConfigView.Host host) {
         int y = 0;
         PageKit.Table table = PageKit.table(width, new int[]{ID_WIDTH, PHASE_WIDTH, PHASE_WIDTH, PHASE_WIDTH}, true);
         int idWidth = table.widths()[0];
@@ -252,7 +252,7 @@ final class WellRestedEditor {
     }
 
     private static NumberField phase(float value, float scale, boolean editable, ConfigView.FloatSetter setter,
-                                     ConfigView.Host host) {
+            ConfigView.Host host) {
         NumberField field = NumberField.ofFloat(PHASE_WIDTH, text("well_rested.phases"),
                 value * scale, -MidnightThoughtsConfig.ATTRIBUTE_BONUS_MAX, MidnightThoughtsConfig.ATTRIBUTE_BONUS_MAX,
                 shown -> setter.set(shown / scale), host);
@@ -272,10 +272,10 @@ final class WellRestedEditor {
     private static DeleteButton remove(boolean editable, Runnable action, ConfigView.Host host) {
         DeleteButton button = new DeleteButton(PageKit.TRAILING_SIZE, PageKit.TRAILING_SIZE,
                 text("delete"), b -> {
-            action.run();
-            host.changed();
-            host.rebuild();
-        });
+                    action.run();
+                    host.changed();
+                    host.rebuild();
+                });
         button.active = editable;
         return button;
     }

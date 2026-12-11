@@ -30,15 +30,13 @@ public class MidnightThoughts implements ModInitializer {
         ServerLifecycleEvents.SERVER_STARTED.register(server -> LOGGER.info("Midnight Thoughts server started"));
         ServerTickEvents.END_SERVER_TICK.register(MTServer::tick);
 
-        EntitySleepEvents.ALLOW_SLEEPING.register((player, sleepingPos) ->
-                player instanceof ServerPlayer serverPlayer ? MTServer.trySleep(serverPlayer, sleepingPos) : null);
+        EntitySleepEvents.ALLOW_SLEEPING.register((player, sleepingPos) -> player instanceof ServerPlayer serverPlayer ? MTServer.trySleep(serverPlayer, sleepingPos) : null);
 
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, damageSource) -> {
             if (entity instanceof ServerPlayer player) MTServer.onDeath(player);
         });
 
-        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
-                MidnightThoughtsCommand.register(dispatcher));
+        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> MidnightThoughtsCommand.register(dispatcher));
 
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> MTServer.onJoin(handler.player));
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> MTServer.onLeave(handler.player));

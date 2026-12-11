@@ -35,7 +35,7 @@ class ValueSlider extends AbstractSliderButton {
     private final ConfigStyle.Fit fit = new ConfigStyle.Fit();
 
     ValueSlider(int trackWidth, int height, Component name, int min, int max, int current,
-                IntFunction<Component> label, IntConsumer setter, Runnable changed) {
+            IntFunction<Component> label, IntConsumer setter, Runnable changed) {
         super(0, 0, trackWidth + valueWidth(label, min, max) + VALUE_GAP, height, Component.empty(),
                 fraction(Mth.clamp(current, min, max), min, max));
         this.name = name;

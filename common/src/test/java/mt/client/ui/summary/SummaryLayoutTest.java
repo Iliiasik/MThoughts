@@ -210,8 +210,8 @@ class SummaryLayoutTest {
                 assertEquals(layout.panelX() + pad, layout.tableTextLeft(), "left pad" + at);
                 assertEquals(layout.panelX() + layout.panelWidth() - pad, layout.tableTextRight(), "right pad" + at);
                 assertEquals(layout.panelY() + layout.s(SummaryLayout.BOOK_TABLE_PAD_Y), layout.tableRowY(0), "top pad" + at);
-                assertTrue(layout.tableRowY(SummaryLayout.TABLE_ROWS - 1) + layout.s(SummaryLayout.GLYPH_HEIGHT)
-                        <= layout.panelY() + layout.panelHeight(), "last row leaves the page" + at);
+                assertTrue(layout.tableRowY(SummaryLayout.TABLE_ROWS - 1) + layout.s(SummaryLayout.GLYPH_HEIGHT) <= layout.panelY() + layout.panelHeight(),
+                        "last row leaves the page" + at);
             }
         }
     }

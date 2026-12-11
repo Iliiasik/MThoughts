@@ -25,7 +25,7 @@ class CycleSelector<T> extends AbstractButton {
     private final ConfigStyle.Fit fit = new ConfigStyle.Fit();
 
     CycleSelector(int width, int height, Component name, List<T> values, T current,
-                  Function<T, Component> label, Consumer<T> setter, Runnable changed) {
+            Function<T, Component> label, Consumer<T> setter, Runnable changed) {
         super(0, 0, width, height, Component.empty());
         this.name = name;
         this.values = values;

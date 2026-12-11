@@ -18,8 +18,8 @@ public final class CardRenderer {
     private CardRenderer() {}
 
     public static void render(GuiGraphics context, Font font, DailySummaryPacket.PlayerDailySummary player,
-                              SummaryLayout layout, CardText text, float fadeAlpha, long countElapsed,
-                              List<HoverArea> areas) {
+            SummaryLayout layout, CardText text, float fadeAlpha, long countElapsed,
+            List<HoverArea> areas) {
         renderHead(context, player, layout, fadeAlpha);
         addRewardsArea(player, layout, areas);
         renderClock(context, layout, fadeAlpha, areas);
@@ -29,7 +29,7 @@ public final class CardRenderer {
     }
 
     private static void renderHead(GuiGraphics context, DailySummaryPacket.PlayerDailySummary player,
-                                   SummaryLayout layout, float fadeAlpha) {
+            SummaryLayout layout, float fadeAlpha) {
         var connection = Minecraft.getInstance().getConnection();
         if (connection == null) return;
 
@@ -62,7 +62,7 @@ public final class CardRenderer {
     }
 
     private static void addRewardsArea(DailySummaryPacket.PlayerDailySummary player, SummaryLayout layout,
-                                       List<HoverArea> areas) {
+            List<HoverArea> areas) {
         int size = layout.headSize();
         areas.add(new HoverArea(layout.headX(), layout.headY(), size, size, () -> RewardsTooltip.lines(player)));
     }
@@ -77,7 +77,7 @@ public final class CardRenderer {
     }
 
     private static void renderDaysChip(GuiGraphics context, Font font, SummaryLayout layout, CardText text,
-                                       float fadeAlpha) {
+            float fadeAlpha) {
         int x = layout.chipX();
         int y = layout.chipY();
         int width = layout.chipWidth();

@@ -34,10 +34,10 @@ public record DailySummaryPacket(List<PlayerDailySummary> summaries) implements 
     }
 
     public record PlayerDailySummary(String playerName, int blocksDestroyed, int distanceWalked,
-                                     int mobsKilled, int deaths, int jumps, int damageDealt,
-                                     int day, boolean isMvp,
-                                     List<String> achievements,
-                                     int experience, int wellRestedLevel) {
+            int mobsKilled, int deaths, int jumps, int damageDealt,
+            int day, boolean isMvp,
+            List<String> achievements,
+            int experience, int wellRestedLevel) {
 
         public static PlayerDailySummary decode(FriendlyByteBuf buf) {
             String playerName = buf.readUtf();
