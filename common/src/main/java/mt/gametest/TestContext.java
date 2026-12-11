@@ -22,7 +22,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Unit;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
@@ -131,7 +130,7 @@ public final class TestContext {
         return helper.absolutePos(new BlockPos(x, y + 1, z));
     }
 
-    void neutralizeTerrain() {
+    void prepareArena() {
         ServerLevel level = level();
         for (int x = -TERRAIN_MARGIN; x < ARENA_WIDTH + TERRAIN_MARGIN; x++) {
             for (int z = -TERRAIN_MARGIN; z < ARENA_WIDTH + TERRAIN_MARGIN; z++) {
@@ -151,10 +150,23 @@ public final class TestContext {
                 stabilizeColumn(level, at(x, ARENA_HEIGHT, z));
             }
         }
+        enclose(level);
         BlockPos corner = at(ARENA_WIDTH + TERRAIN_MARGIN, 0, ARENA_WIDTH + TERRAIN_MARGIN);
         AABB area = new AABB(at(-TERRAIN_MARGIN, -TERRAIN_MARGIN, -TERRAIN_MARGIN),
                 new BlockPos(corner.getX(), level.getMaxBuildHeight(), corner.getZ()));
-        level.getEntitiesOfClass(FallingBlockEntity.class, area).forEach(Entity::discard);
+        level.getEntities((Entity) null, area, entity -> !(entity instanceof Player)).forEach(Entity::discard);
+    }
+
+    private void enclose(ServerLevel level) {
+        BlockState shell = Blocks.BARRIER.defaultBlockState();
+        for (int x = -1; x <= ARENA_WIDTH; x++) {
+            for (int z = -1; z <= ARENA_WIDTH; z++) {
+                boolean wall = x < 0 || x == ARENA_WIDTH || z < 0 || z == ARENA_WIDTH;
+                for (int y = wall ? -1 : ARENA_HEIGHT; y <= ARENA_HEIGHT; y++) {
+                    level.setBlock(at(x, y, z), shell, Block.UPDATE_CLIENTS);
+                }
+            }
+        }
     }
 
     private static void stabilizeColumn(ServerLevel level, BlockPos bottom) {
