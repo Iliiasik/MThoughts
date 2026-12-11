@@ -119,7 +119,8 @@ final class WellRestedGameTests {
                 "the MVP gets the MVP effect, every on and off mix of MVP and Well Rested behaves",
                 "custom attributes and effects can be added, removed and tuned, unknown ids are skipped",
                 "an effect lasts until the end of the last phase it keeps its strength in, not the whole rest",
-                "health is topped up when the effect starts and the regeneration bonus heals")));
+                "health is topped up when the effect starts and the regeneration bonus heals",
+                "clearing the effect takes the extra health away the same way its end does")));
 
         cases.add(new GameTestCase(ID, "comfort_to_level", "Comfort 1 to 5 gives levels 1 to 5, the rest is clamped", 100, ctx -> {
             MockPlayer player = ctx.join("Rested");
@@ -250,6 +251,17 @@ final class WellRestedGameTests {
                 ctx.check(player.get().level() == ctx.level(), "the player did not come back");
                 ctx.equal(3, WellRestedEffect.getLevel(player.get()), "level after the trip");
                 ctx.near(0.16F, bonus(player.get(), Attributes.MOVEMENT_SPEED), "speed bonus after the trip");
+            });
+        }));
+
+        cases.add(new GameTestCase(ID, "clearing_trims_extra_health", "Clearing the effect takes the extra health away", 100, ctx -> {
+            MockPlayer player = ctx.join("Trimmed");
+            ctx.then(() -> {
+                WellRestedEffect.applyToPlayer(player.get(), 3);
+                ctx.check(player.get().getHealth() > 20, "the effect gave no extra health: " + player.get().getHealth());
+                WellRestedEffect.clear(player.get());
+                ctx.near(20.0F, player.get().getMaxHealth(), "max health after clearing");
+                ctx.near(20.0F, player.get().getHealth(), "health after clearing");
             });
         }));
 

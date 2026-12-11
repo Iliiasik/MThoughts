@@ -43,6 +43,7 @@ public class WellRestedEffect {
     public static void clear(ServerPlayer player) {
         boolean had = hasEffect(player);
         remove(player);
+        syncAttributes(player);
         if (had) MTEvents.wellRestedExpired(player);
     }
 
