@@ -21,6 +21,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Unit;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
@@ -31,6 +33,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 
@@ -134,15 +137,21 @@ public final class TestContext {
                 for (int y = -TERRAIN_MARGIN; y < ARENA_HEIGHT + TERRAIN_MARGIN; y++) {
                     boolean inArena = x >= 0 && x < ARENA_WIDTH && z >= 0 && z < ARENA_WIDTH
                             && y >= 0 && y < ARENA_HEIGHT;
-                    if (inArena) continue;
                     BlockPos pos = at(x, y, z);
                     BlockState state = level.getBlockState(pos);
+                    if (inArena) {
+                        if (state.getBlock() instanceof FallingBlock) level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                        continue;
+                    }
                     if (COMFORT_TAGS.stream().noneMatch(state::is)) continue;
                     Block replacement = y < 0 || state.getBlock() instanceof FallingBlock ? Blocks.STONE : Blocks.AIR;
                     level.setBlock(pos, replacement.defaultBlockState(), Block.UPDATE_CLIENTS);
                 }
             }
         }
+        AABB area = new AABB(at(-TERRAIN_MARGIN, -TERRAIN_MARGIN, -TERRAIN_MARGIN),
+                at(ARENA_WIDTH + TERRAIN_MARGIN, ARENA_HEIGHT + TERRAIN_MARGIN, ARENA_WIDTH + TERRAIN_MARGIN));
+        level.getEntitiesOfClass(FallingBlockEntity.class, area).forEach(Entity::discard);
     }
 
     public String comfortBreakdown(Bed bed) {
