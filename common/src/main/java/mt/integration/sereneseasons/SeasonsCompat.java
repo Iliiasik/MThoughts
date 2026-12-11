@@ -1,12 +1,12 @@
 package mt.integration.sereneseasons;
 
+import mt.MTConstants;
 import mt.platform.MTPlatform;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.Holder;
 import net.minecraft.world.level.Level;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.lang.reflect.Method;
 import java.util.Locale;
@@ -14,7 +14,7 @@ import java.util.Locale;
 public final class SeasonsCompat {
     public record SeasonInfo(String nameKey, int day, int totalDays) {}
 
-    private static final Logger LOGGER = LoggerFactory.getLogger("MidnightThoughts");
+    private static final Logger LOGGER = MTConstants.LOGGER;
 
     private static final String MOD_ID = "sereneseasons";
     private static final String HELPER_CLASS = "sereneseasons.api.season.SeasonHelper";

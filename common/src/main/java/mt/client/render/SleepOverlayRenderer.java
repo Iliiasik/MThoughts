@@ -26,12 +26,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class SleepOverlayRenderer {
-    private static final ResourceLocation SKULL_TEXTURE = MTConstants.id("textures/gui/shared/overlay/nightmares/skull.png");
-    private static final ResourceLocation PROGRESS_TEXTURE = MTConstants.id("textures/gui/shared/overlay/space/progress.png");
-    private static final ResourceLocation NIGHTMARE_PROGRESS_TEXTURE = MTConstants.id("textures/gui/shared/overlay/nightmares/progress.png");
+    public static final ResourceLocation SKULL_TEXTURE = MTConstants.id("textures/gui/shared/overlay/nightmares/skull.png");
+    public static final ResourceLocation PROGRESS_TEXTURE = MTConstants.id("textures/gui/shared/overlay/space/progress.png");
+    public static final ResourceLocation NIGHTMARE_PROGRESS_TEXTURE = MTConstants.id("textures/gui/shared/overlay/nightmares/progress.png");
+
+    public static final ResourceLocation FULL_MOON_TEXTURE = MTConstants.id("textures/gui/shared/overlay/moon_phases/full_moon.png");
 
     private static final ResourceLocation[] MOON_PHASE_TEXTURES = {
-            MTConstants.id("textures/gui/shared/overlay/moon_phases/full_moon.png"),
+            FULL_MOON_TEXTURE,
             MTConstants.id("textures/gui/shared/overlay/moon_phases/waning_gibbous.png"),
             MTConstants.id("textures/gui/shared/overlay/moon_phases/last_quarter.png"),
             MTConstants.id("textures/gui/shared/overlay/moon_phases/waning_crescent.png"),
@@ -41,24 +43,24 @@ public class SleepOverlayRenderer {
             MTConstants.id("textures/gui/shared/overlay/moon_phases/waxing_gibbous.png")
     };
 
-    private static final float BASE_W = 1920.0f;
-    private static final float BASE_H = 1080.0f;
-    private static final int VIRTUAL_IMAGE_SIZE = 252;
-    private static final int VIRTUAL_GAP = 56;
-    private static final int VIRTUAL_TEXT_WIDTH = 1040;
+    public static final float BASE_W = 1920.0f;
+    public static final float BASE_H = 1080.0f;
+    public static final int VIRTUAL_IMAGE_SIZE = 252;
+    public static final int VIRTUAL_GAP = 56;
+    public static final int VIRTUAL_TEXT_WIDTH = 1040;
     private static final int VIRTUAL_TEXT_BLOCK = 200;
-    private static final float VIRTUAL_TEXT_SCALE = 3.4f;
-    private static final int VIRTUAL_LINE_SPACING = 6;
-    private static final int VIRTUAL_PROGRESS_WIDTH = 220;
-    private static final int VIRTUAL_PROGRESS_HEIGHT = 15;
-    private static final int VIRTUAL_PROGRESS_GAP = 20;
-    private static final int PROGRESS_TEXTURE_WIDTH = 44;
-    private static final int PROGRESS_TEXTURE_HEIGHT = 3;
+    public static final float VIRTUAL_TEXT_SCALE = 3.4f;
+    public static final int VIRTUAL_LINE_SPACING = 6;
+    public static final int VIRTUAL_PROGRESS_WIDTH = 220;
+    public static final int VIRTUAL_PROGRESS_HEIGHT = 15;
+    public static final int VIRTUAL_PROGRESS_GAP = 20;
+    public static final int PROGRESS_TEXTURE_WIDTH = 44;
+    public static final int PROGRESS_TEXTURE_HEIGHT = 3;
     private static final int MOON_TEXTURE_SIZE = 18;
     private static final int SKULL_TEXTURE_SIZE = 20;
-    private static final int VIRTUAL_TEXT_DRIFT = 12;
-    private static final float PROGRESS_TRACK_ALPHA = 0.18f;
-    private static final float GROUP_TOP_PERCENT = 0.30f;
+    public static final int VIRTUAL_TEXT_DRIFT = 12;
+    public static final float PROGRESS_TRACK_ALPHA = 0.18f;
+    public static final float GROUP_TOP_PERCENT = 0.30f;
     private static final int MAX_TEXT_LINES = 6;
     private static final int CENTERED_LINES = 2;
     private static final int SHORT_TEXT_LINES = 2;

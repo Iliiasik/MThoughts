@@ -28,6 +28,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.phys.Vec2;
@@ -137,7 +138,7 @@ public final class TestContext {
                     BlockPos pos = at(x, y, z);
                     BlockState state = level.getBlockState(pos);
                     if (COMFORT_TAGS.stream().noneMatch(state::is)) continue;
-                    Block replacement = y < 0 ? Blocks.STONE : Blocks.AIR;
+                    Block replacement = y < 0 || state.getBlock() instanceof FallingBlock ? Blocks.STONE : Blocks.AIR;
                     level.setBlock(pos, replacement.defaultBlockState(), Block.UPDATE_CLIENTS);
                 }
             }

@@ -14,6 +14,10 @@ public final class PlayerSleepStateSync {
 
     private record Snapshot(boolean active, int level, int totalTicks, int phase,
                             boolean nightmare, boolean mvp, long lastSendTick) {
+        boolean idle() {
+            return !active && level == 0 && totalTicks == 0 && phase == 0 && !nightmare && !mvp;
+        }
+
         boolean sameState(boolean active, int level, int totalTicks, int phase, boolean nightmare, boolean mvp) {
             return this.active == active && this.level == level && this.totalTicks == totalTicks
                     && this.phase == phase && this.nightmare == nightmare && this.mvp == mvp;
@@ -22,7 +26,13 @@ public final class PlayerSleepStateSync {
 
     private PlayerSleepStateSync() {}
 
+    @SuppressWarnings("resource")
     public static void sync(ServerPlayer player) {
+        UUID uuid = player.getUUID();
+        Snapshot prev = lastSent.get(uuid);
+        if (prev != null && prev.idle() && WellRestedEffect.isClear(player) && DailyStatsManager.sessionComfort(player) == null) {
+            return;
+        }
         boolean active = WellRestedEffect.hasEffect(player);
         int level = WellRestedEffect.getLevel(player);
         int ticksRemaining = WellRestedEffect.getTicksRemaining(player);
@@ -33,8 +43,6 @@ public final class PlayerSleepStateSync {
         boolean mvp = WellRestedEffect.isMvp(player);
 
         long now = player.level().getGameTime();
-        UUID uuid = player.getUUID();
-        Snapshot prev = lastSent.get(uuid);
 
         boolean stateChanged = prev == null || !prev.sameState(active, level, totalTicks, phase, nightmare, mvp);
         boolean resyncDue = prev == null || (now - prev.lastSendTick()) >= RESYNC_INTERVAL_TICKS;

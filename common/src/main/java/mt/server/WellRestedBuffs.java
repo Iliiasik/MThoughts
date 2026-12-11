@@ -1,5 +1,6 @@
 package mt.server;
 
+import mt.MTConstants;
 import mt.config.MidnightThoughtsConfig;
 import mt.platform.MTPlatform;
 import net.minecraft.core.Holder;
@@ -15,7 +16,6 @@ import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.nio.charset.StandardCharsets;
 import java.util.HashSet;
@@ -26,7 +26,7 @@ import java.util.Set;
 import java.util.UUID;
 
 public final class WellRestedBuffs {
-    private static final Logger LOGGER = LoggerFactory.getLogger("MidnightThoughts");
+    private static final Logger LOGGER = MTConstants.LOGGER;
 
     private static final String ATTRIBUTES_KEY = "mt_well_rested_attributes";
     private static final String EFFECTS_KEY = "mt_well_rested_effects";

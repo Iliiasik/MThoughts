@@ -1,5 +1,6 @@
 package mt.server;
 
+import mt.MTConstants;
 import mt.common.EditorData;
 import mt.config.MidnightThoughtsConfig;
 import mt.network.packet.ConfigRevisionPacket;
@@ -11,7 +12,6 @@ import mt.platform.MTNetwork;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -23,7 +23,7 @@ import java.util.UUID;
 public final class ConfigEditing {
     public static final int PERMISSION_LEVEL = 2;
 
-    private static final Logger LOGGER = LoggerFactory.getLogger("MidnightThoughts");
+    private static final Logger LOGGER = MTConstants.LOGGER;
     private static final Map<UUID, Upload> UPLOADS = new HashMap<>();
     private static final int SNAPSHOT_GAP_TICKS = 20;
     private static final SnapshotThrottle SNAPSHOTS = new SnapshotThrottle(SNAPSHOT_GAP_TICKS);

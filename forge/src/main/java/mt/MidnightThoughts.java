@@ -22,11 +22,10 @@ import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.fml.loading.FMLEnvironment;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 @Mod(MTConstants.MOD_ID)
 public class MidnightThoughts {
-    public static final Logger LOGGER = LoggerFactory.getLogger("MidnightThoughts");
+    public static final Logger LOGGER = MTConstants.LOGGER;
 
     public MidnightThoughts(FMLJavaModLoadingContext context) {
         ForgeBridges.install();

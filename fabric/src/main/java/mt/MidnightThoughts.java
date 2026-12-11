@@ -13,10 +13,9 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.server.level.ServerPlayer;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 public class MidnightThoughts implements ModInitializer {
-    public static final Logger LOGGER = LoggerFactory.getLogger("MidnightThoughts");
+    public static final Logger LOGGER = MTConstants.LOGGER;
 
     @Override
     public void onInitialize() {

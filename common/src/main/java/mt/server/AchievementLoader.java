@@ -2,12 +2,12 @@ package mt.server;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import mt.MTConstants;
 import mt.common.AtomicFiles;
 import mt.common.LocalizedText;
 import mt.config.MidnightThoughtsConfig;
 import net.minecraft.ChatFormatting;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -21,7 +21,7 @@ import java.util.Map;
 import java.util.Set;
 
 public class AchievementLoader {
-    private static final Logger LOGGER = LoggerFactory.getLogger("MidnightThoughts");
+    private static final Logger LOGGER = MTConstants.LOGGER;
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
     private static List<AchievementDefinition> cached;

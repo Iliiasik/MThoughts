@@ -2,11 +2,11 @@ package mt.server;
 
 import com.google.gson.*;
 import com.google.gson.reflect.TypeToken;
+import mt.MTConstants;
 import mt.common.AtomicFiles;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.storage.LevelResource;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.io.Reader;
@@ -21,7 +21,7 @@ import java.util.Set;
 import java.util.UUID;
 
 public class StatsStorage {
-    private static final Logger LOGGER = LoggerFactory.getLogger("MidnightThoughts");
+    private static final Logger LOGGER = MTConstants.LOGGER;
     private static final String STATS_FILE = "midnightthoughts_stats.json";
     private static final Type STATS_TYPE = new TypeToken<Map<String, SavedPlayerStats>>() {}.getType();
     private static final Gson GSON = new GsonBuilder()

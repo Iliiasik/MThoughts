@@ -1,9 +1,9 @@
 package mt.gametest;
 
+import mt.MTConstants;
 import net.minecraft.gametest.framework.GameTestInfo;
 import net.minecraft.gametest.framework.TestReporter;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -18,7 +18,7 @@ import java.util.Map;
 
 final class MTTestReporter implements TestReporter {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger("MidnightThoughts");
+    private static final Logger LOGGER = MTConstants.LOGGER;
     private static final String REPORT_FILE = "midnightthoughts-gametests.txt";
     private static final int NAME_WIDTH = 66;
 

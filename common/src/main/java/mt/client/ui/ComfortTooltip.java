@@ -1,6 +1,7 @@
 package mt.client.ui;
 
 import com.mojang.blaze3d.platform.NativeImage;
+import mt.MTConstants;
 import mt.client.ui.engine.RenderHelper;
 import mt.client.ui.engine.RenderUtils;
 import mt.client.ui.summary.SummaryConstants;
@@ -22,7 +23,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -53,7 +53,7 @@ public final class ComfortTooltip {
     private static final float SHADOW_Z = 0.5f;
     private static final int CROSSHAIR_GAP = 10;
 
-    private static final Logger LOGGER = LoggerFactory.getLogger("MidnightThoughts");
+    private static final Logger LOGGER = MTConstants.LOGGER;
 
     private static boolean failed;
     private static BlockPos target;

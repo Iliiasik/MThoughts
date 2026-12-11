@@ -1,6 +1,5 @@
 package mt.client.ui.config;
 
-import mt.MTConstants;
 import mt.client.render.NightmareField;
 import mt.client.render.OverlayRect;
 import mt.client.render.SleepOverlayRenderer;
@@ -19,28 +18,31 @@ import org.joml.Matrix4f;
 
 import java.util.List;
 
+import static mt.client.render.SleepOverlayRenderer.BASE_H;
+import static mt.client.render.SleepOverlayRenderer.BASE_W;
+import static mt.client.render.SleepOverlayRenderer.FULL_MOON_TEXTURE;
+import static mt.client.render.SleepOverlayRenderer.GROUP_TOP_PERCENT;
+import static mt.client.render.SleepOverlayRenderer.NIGHTMARE_PROGRESS_TEXTURE;
+import static mt.client.render.SleepOverlayRenderer.PROGRESS_TEXTURE;
+import static mt.client.render.SleepOverlayRenderer.PROGRESS_TEXTURE_HEIGHT;
+import static mt.client.render.SleepOverlayRenderer.PROGRESS_TEXTURE_WIDTH;
+import static mt.client.render.SleepOverlayRenderer.PROGRESS_TRACK_ALPHA;
+import static mt.client.render.SleepOverlayRenderer.SKULL_TEXTURE;
+import static mt.client.render.SleepOverlayRenderer.VIRTUAL_GAP;
+import static mt.client.render.SleepOverlayRenderer.VIRTUAL_IMAGE_SIZE;
+import static mt.client.render.SleepOverlayRenderer.VIRTUAL_LINE_SPACING;
+import static mt.client.render.SleepOverlayRenderer.VIRTUAL_PROGRESS_GAP;
+import static mt.client.render.SleepOverlayRenderer.VIRTUAL_PROGRESS_HEIGHT;
+import static mt.client.render.SleepOverlayRenderer.VIRTUAL_PROGRESS_WIDTH;
+import static mt.client.render.SleepOverlayRenderer.VIRTUAL_TEXT_DRIFT;
+import static mt.client.render.SleepOverlayRenderer.VIRTUAL_TEXT_SCALE;
+import static mt.client.render.SleepOverlayRenderer.VIRTUAL_TEXT_WIDTH;
+
 final class OverlayPreview {
     static final int MIN_SCREEN_WIDTH = 640;
 
     private static final String KEY = "screen.midnightthoughts.config.preview.";
-    private static final ResourceLocation MOON = MTConstants.id("textures/gui/shared/overlay/moon_phases/full_moon.png");
-    private static final ResourceLocation SKULL = MTConstants.id("textures/gui/shared/overlay/nightmares/skull.png");
-    private static final ResourceLocation PROGRESS = MTConstants.id("textures/gui/shared/overlay/space/progress.png");
-    private static final ResourceLocation NIGHTMARE_PROGRESS = MTConstants.id("textures/gui/shared/overlay/nightmares/progress.png");
-    private static final float BASE_W = 1920.0f;
-    private static final float BASE_H = 1080.0f;
-    private static final int VIRTUAL_IMAGE_SIZE = 252;
-    private static final int VIRTUAL_GAP = 56;
-    private static final int VIRTUAL_TEXT_WIDTH = 1040;
-    private static final float VIRTUAL_TEXT_SCALE = 3.4f;
-    private static final int VIRTUAL_LINE_SPACING = 6;
-    private static final int VIRTUAL_PROGRESS_WIDTH = 220;
-    private static final int VIRTUAL_PROGRESS_HEIGHT = 15;
-    private static final int VIRTUAL_PROGRESS_GAP = 20;
-    private static final int VIRTUAL_TEXT_DRIFT = 12;
-    private static final float GROUP_TOP_PERCENT = 0.30f;
-    private static final float PROGRESS_TRACK_ALPHA = 0.18f;
-    private static final float PROGRESS_RATIO = 3f / 44f;
+    private static final float PROGRESS_RATIO = PROGRESS_TEXTURE_HEIGHT / (float) PROGRESS_TEXTURE_WIDTH;
     private static final long STALL_MS = 60000;
     private static final int SLIDES = 2;
     private static final int WORLD = 0x1B2A3A;
@@ -157,7 +159,7 @@ final class OverlayPreview {
             }
         }
         if (o.enableImage) {
-            RenderHelper.blitTexture(graphics, nightmare ? SKULL : MOON, centerX - imageSize / 2, imageTop,
+            RenderHelper.blitTexture(graphics, nightmare ? SKULL_TEXTURE : FULL_MOON_TEXTURE, centerX - imageSize / 2, imageTop,
                     imageSize, imageSize, o.imageOpacity * presence);
         }
         float textAlpha = time.text * presence;
@@ -220,7 +222,7 @@ final class OverlayPreview {
         int barHeight = barHeight(scale);
         int x = centerX - barWidth / 2;
         int top = y + (height - barHeight) / 2;
-        ResourceLocation texture = nightmare ? NIGHTMARE_PROGRESS : PROGRESS;
+        ResourceLocation texture = nightmare ? NIGHTMARE_PROGRESS_TEXTURE : PROGRESS_TEXTURE;
         RenderHelper.blitTexture(graphics, texture, x, top, barWidth, barHeight, PROGRESS_TRACK_ALPHA * presence);
         RenderHelper.blitTextureLeft(graphics, texture, x, top, barWidth, barHeight, barWidth * (1f - fraction), fill);
     }

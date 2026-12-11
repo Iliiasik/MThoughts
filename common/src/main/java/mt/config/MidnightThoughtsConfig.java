@@ -3,11 +3,11 @@ package mt.config;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonParser;
+import mt.MTConstants;
 import mt.cache.ServerConfigCache;
 import mt.common.AtomicFiles;
 import mt.network.packet.SyncConfigPacket;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -61,7 +61,7 @@ public final class MidnightThoughtsConfig {
     private static final String BROKEN_CONFIG_FILE = "midnightthoughts.json.broken";
     private static final String BACKUP_CONFIG_FILE = "midnightthoughts.json.backup";
 
-    private static final Logger LOGGER = LoggerFactory.getLogger("MidnightThoughts");
+    private static final Logger LOGGER = MTConstants.LOGGER;
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
     private static MidnightThoughtsConfig instance;

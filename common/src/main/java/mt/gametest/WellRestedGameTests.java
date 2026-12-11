@@ -87,6 +87,7 @@ final class WellRestedGameTests {
         categories.add(new TestCatalog.Category(ID, "Well Rested and MVP", List.of(
                 "comfort 1 to 5 gives levels 1 to 5, above 5 gives 5, 0 or less gives nothing",
                 "the effect runs in three phases with weaker bonuses and ends cleanly",
+                "clearing the effect or the end of an MVP effect reaches the HUD at once",
                 "shortening the duration on the fly restarts the HUD at full strength",
                 "the effect survives relogging, ends on death and never leaks between profiles",
                 "the effect keeps running with its bonuses while the player travels to the nether and back",
@@ -135,6 +136,38 @@ final class WellRestedGameTests {
                 ctx.check(hasNoBonus(player.get()), "a bonus was left behind");
                 ctx.check(!ctx.lastSent(player, PlayerSleepStatePacket.class).active(), "the HUD was not told the effect ended");
             });
+        }));
+
+        cases.add(new GameTestCase(ID, "cleared_effect_reaches_hud", "The HUD learns at once when the effect starts and when it is cleared", 100, ctx -> {
+            MockPlayer player = ctx.join("Cleared");
+            ctx.idle(2)
+                    .then(() -> {
+                        ctx.check(!ctx.lastSent(player, PlayerSleepStatePacket.class).active(), "the HUD showed an effect before it started");
+                        WellRestedEffect.applyToPlayer(player.get(), 2);
+                    })
+                    .idle(2)
+                    .then(() -> {
+                        ctx.check(ctx.lastSent(player, PlayerSleepStatePacket.class).active(), "the HUD was not told about the effect");
+                        WellRestedEffect.clear(player.get());
+                    })
+                    .idle(2)
+                    .then(() -> ctx.check(!ctx.lastSent(player, PlayerSleepStatePacket.class).active(), "the HUD was not told the effect was cleared"));
+        }));
+
+        cases.add(new GameTestCase(ID, "ended_mvp_reaches_hud", "When the MVP effect ends the HUD drops the MVP mark", 100, ctx -> {
+            MockPlayer player = ctx.join("Champion");
+            ctx.then(() -> WellRestedEffect.applyMvpToPlayer(player.get()))
+                    .idle(2)
+                    .then(() -> {
+                        ctx.check(ctx.lastSent(player, PlayerSleepStatePacket.class).mvp(), "the HUD was not told about the MVP effect");
+                        setTicksLeft(player, 1);
+                    })
+                    .idle(4)
+                    .then(() -> {
+                        PlayerSleepStatePacket hud = ctx.lastSent(player, PlayerSleepStatePacket.class);
+                        ctx.check(!hud.active(), "the HUD was not told the effect ended");
+                        ctx.check(!hud.mvp(), "the HUD kept the MVP mark after the effect ended");
+                    });
         }));
 
         cases.add(new GameTestCase(ID, "shorter_duration_on_the_fly", "Shortening the duration restarts the HUD at full strength", 200, ctx -> {

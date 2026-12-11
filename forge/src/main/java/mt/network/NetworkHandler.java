@@ -42,12 +42,8 @@ public class NetworkHandler {
     private NetworkHandler() {}
 
     public static void registerPackets() {
-        CHANNEL.registerMessage(nextId++, RequestMoonPhasePacket.class, RequestMoonPhasePacket::write,
-                buf -> new RequestMoonPhasePacket(), (packet, ctx) -> {
-                    ServerPlayer player = ctx.get().getSender();
-                    if (player != null) ctx.get().enqueueWork(() -> MTServer.sendMoonPhase(player));
-                    ctx.get().setPacketHandled(true);
-                });
+        toServer(RequestMoonPhasePacket.class, buf -> new RequestMoonPhasePacket(),
+                (player, packet) -> MTServer.sendMoonPhase(player));
         toServer(RequestConfigSnapshotPacket.class, buf -> new RequestConfigSnapshotPacket(),
                 (player, packet) -> ConfigEditing.requestSnapshot(player));
         toServer(EditorUploadPacket.class, EditorUploadPacket::read, ConfigEditing::receive);

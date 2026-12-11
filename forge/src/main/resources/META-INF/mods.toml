@@ -47,3 +47,10 @@ mandatory = false
 versionRange = "*"
 ordering = "NONE"
 side = "CLIENT"
+
+[[dependencies."${mod_id}"]]
+modId = "eclipticseasons"
+mandatory = false
+versionRange = "*"
+ordering = "NONE"
+side = "CLIENT"

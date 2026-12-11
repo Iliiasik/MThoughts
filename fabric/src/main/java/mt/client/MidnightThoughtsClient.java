@@ -11,10 +11,9 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.ResourceManager;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 public class MidnightThoughtsClient implements ClientModInitializer {
-    public static final Logger LOGGER = LoggerFactory.getLogger("MidnightThoughts");
+    public static final Logger LOGGER = MTConstants.LOGGER;
 
     @Override
     public void onInitializeClient() {

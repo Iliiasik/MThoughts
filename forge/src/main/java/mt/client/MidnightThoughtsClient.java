@@ -1,5 +1,6 @@
 package mt.client;
 
+import mt.MTConstants;
 import mt.client.ui.config.MidnightThoughtsConfigScreen;
 import mt.network.NetworkHandler;
 import mt.platform.MTClientNetwork;
@@ -19,10 +20,9 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 public final class MidnightThoughtsClient {
-    public static final Logger LOGGER = LoggerFactory.getLogger("MidnightThoughts");
+    public static final Logger LOGGER = MTConstants.LOGGER;
 
     private MidnightThoughtsClient() {}
 

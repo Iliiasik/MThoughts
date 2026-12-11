@@ -1,7 +1,7 @@
 package mt.config;
 
+import mt.MTConstants;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -9,7 +9,7 @@ import java.util.Locale;
 import java.util.Map;
 
 public final class MidnightThoughtsConfigValidation {
-    private static final Logger LOGGER = LoggerFactory.getLogger("MidnightThoughts");
+    private static final Logger LOGGER = MTConstants.LOGGER;
 
     private static final Map<String, String> OPERATION_ALIASES = Map.of(
             "addition", MidnightThoughtsConfig.OPERATION_ADD_VALUE,

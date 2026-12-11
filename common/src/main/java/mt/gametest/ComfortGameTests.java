@@ -27,7 +27,7 @@ final class ComfortGameTests {
                 "comfort is measured around the bed the player lies in, never around the player",
                 "the scan radius from the config is honoured, including 0 and the cap of 8",
                 "every tag uses its own configured weight and counts once however many blocks it has",
-                "cosy and unsettling blocks add up, switching beds always uses the new bed",
+                "cosy and unsettling blocks add up, switching beds always uses the new bed, a nightmare is cleared by the morning",
                 "a blocked bed refuses sleep, the cached value lives 5 seconds and is dropped on leave or reload",
                 "the comfort, nightmare and sleep block switches and thresholds work on their own",
                 "the comfort event from the API can change the final value",
@@ -221,6 +221,25 @@ final class ComfortGameTests {
                         ctx.getUp(player);
                         ctx.sleepOrFail(player, cosy);
                         ctx.check(!ctx.lastSent(player, PlayerSleepStatePacket.class).nightmareMode(), "the old nightmare stayed when lying in the cosy bed");
+                    });
+        }));
+
+        cases.add(new GameTestCase(ID, "nightmare_cleared_in_the_morning", "A nightmare that ended without sleeping through is cleared by the morning", 200, ctx -> {
+            Bed scary = ctx.bed(16, 10);
+            ctx.decorate(scary, Decor.MACABRE);
+            MockPlayer player = ctx.joinAt("Woken", scary);
+            ctx.night();
+            ctx.then(() -> ctx.sleepOrFail(player, scary))
+                    .idle(2)
+                    .then(() -> {
+                        ctx.check(ctx.lastSent(player, PlayerSleepStatePacket.class).nightmareMode(), "the nightmare was not sent");
+                        ctx.getUp(player);
+                        ctx.day();
+                    })
+                    .idle(4)
+                    .then(() -> {
+                        ctx.check(!WellRestedEffect.hasEffect(player.get()), "getting up early still gave Well Rested");
+                        ctx.check(!ctx.lastSent(player, PlayerSleepStatePacket.class).nightmareMode(), "the nightmare stayed after the morning");
                     });
         }));
 

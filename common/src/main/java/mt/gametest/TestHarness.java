@@ -1,5 +1,6 @@
 package mt.gametest;
 
+import mt.MTConstants;
 import mt.config.MidnightThoughtsConfig;
 import mt.server.AchievementLoader;
 import mt.server.ComfortCalculator;
@@ -10,7 +11,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.GameRules;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -25,7 +25,7 @@ import java.util.stream.Stream;
 @SuppressWarnings("resource")
 public final class TestHarness {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger("MidnightThoughts");
+    private static final Logger LOGGER = MTConstants.LOGGER;
 
     private static String loaderName = "unknown loader";
     private static TestContext current;

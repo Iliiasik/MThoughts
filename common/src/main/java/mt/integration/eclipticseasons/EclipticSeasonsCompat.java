@@ -1,19 +1,19 @@
 package mt.integration.eclipticseasons;
 
+import mt.MTConstants;
 import mt.platform.MTPlatform;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.lang.reflect.Method;
 
 public final class EclipticSeasonsCompat {
     public record TermInfo(String name, int day, int totalDays) {}
 
-    private static final Logger LOGGER = LoggerFactory.getLogger("MidnightThoughts");
+    private static final Logger LOGGER = MTConstants.LOGGER;
 
     private static final String MOD_ID = "eclipticseasons";
     private static final String API_CLASS = "com.teamtea.eclipticseasons.api.EclipticSeasonsApi";

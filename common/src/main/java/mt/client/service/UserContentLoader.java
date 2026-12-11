@@ -1,16 +1,16 @@
 package mt.client.service;
 
+import mt.MTConstants;
 import mt.common.UserSlide;
 import mt.server.UserContentInitializer;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
 public class UserContentLoader {
-    private static final Logger LOGGER = LoggerFactory.getLogger("MidnightThoughts");
+    private static final Logger LOGGER = MTConstants.LOGGER;
 
     private Map<String, List<UserSlide>> serverContent = null;
 

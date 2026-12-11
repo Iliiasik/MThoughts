@@ -57,7 +57,7 @@ public class WellRestedEffect {
     }
 
     public static void tick(ServerPlayer player) {
-        if (!MTPlatform.persistentData(player).contains(TICKS_KEY)) return;
+        if (isClear(player)) return;
 
         int totalTicks = getTotalDurationTicksForPlayer(player);
         int ticksRemaining = Math.min(getTicksRemaining(player), totalTicks);
@@ -130,6 +130,10 @@ public class WellRestedEffect {
 
     public static int getTotalDurationTicksForPlayer(ServerPlayer player) {
         return isMvp(player) ? mvpDurationTicks() : durationTicks(Mth.clamp(getLevel(player), 1, MAX_LEVEL));
+    }
+
+    public static boolean isClear(ServerPlayer player) {
+        return !MTPlatform.persistentData(player).contains(TICKS_KEY);
     }
 
     public static boolean hasEffect(ServerPlayer player) {

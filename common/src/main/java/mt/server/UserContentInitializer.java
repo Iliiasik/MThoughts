@@ -6,6 +6,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import mt.MTConstants;
 import mt.common.AtomicFiles;
 import mt.common.SupportedLanguages;
 import mt.common.UserSlide;
@@ -13,7 +14,6 @@ import mt.config.MidnightThoughtsConfig;
 import mt.network.packet.UserContentPacket;
 import net.minecraft.ChatFormatting;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -26,7 +26,7 @@ import java.util.List;
 import java.util.Map;
 
 public class UserContentInitializer {
-    private static final Logger LOGGER = LoggerFactory.getLogger("MidnightThoughts");
+    private static final Logger LOGGER = MTConstants.LOGGER;
 
     public static final List<String> CATEGORIES = List.of("facts", "lore", "nightmares", "special", "surreal");
     private static final List<String> ALL_LANGUAGES = SupportedLanguages.codes();
