@@ -53,7 +53,7 @@ public final class McaCompat {
 
     private static void resolve() {
         resolved = true;
-        if (!MTPlatform.isModLoaded(MOD_ID)) return;
+        if (MTPlatform.isModMissing(MOD_ID)) return;
 
         String loader = findClass("net.fabricmc.loader.api.FabricLoader") != null ? "fabric" : "forge";
         String[] packageRoots = {"net.conczin.mca", loader + ".net.conczin.mca", "net.mca"};

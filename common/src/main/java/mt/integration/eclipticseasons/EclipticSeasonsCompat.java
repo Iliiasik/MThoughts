@@ -56,7 +56,7 @@ public final class EclipticSeasonsCompat {
 
     private static void resolve() {
         resolved = true;
-        if (!MTPlatform.isModLoaded(MOD_ID)) return;
+        if (MTPlatform.isModMissing(MOD_ID)) return;
 
         try {
             Class<?> apiClass = Class.forName(API_CLASS);

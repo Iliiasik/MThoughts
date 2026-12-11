@@ -11,9 +11,7 @@ import mt.api.event.WellRestedAppliedEvent;
 import mt.api.event.WellRestedExpiredEvent;
 import mt.common.NightResult;
 import mt.network.NetworkHandler;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.ModList;
 
@@ -75,16 +73,6 @@ public final class ForgeBridges {
 
         MTNetwork.setBridge(NetworkHandler::sendToPlayer);
 
-        MTPlatform.setBridge(new MTPlatform.Bridge() {
-            @Override
-            public boolean isModLoaded(String modId) {
-                return ModList.get().isLoaded(modId);
-            }
-
-            @Override
-            public CompoundTag persistentData(Player player) {
-                return player.getPersistentData();
-            }
-        });
+        MTPlatform.setBridge(modId -> ModList.get().isLoaded(modId));
     }
 }

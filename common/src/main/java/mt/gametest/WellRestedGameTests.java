@@ -5,10 +5,12 @@ import mt.gametest.TestContext.Bed;
 import mt.gametest.TestContext.Decor;
 import mt.network.packet.DailySummaryPacket;
 import mt.network.packet.PlayerSleepStatePacket;
-import mt.platform.MTPlatform;
 import mt.server.WellRestedEffect;
+import mt.server.WellRestedState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtIo;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.effect.MobEffect;
@@ -19,14 +21,18 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.storage.LevelResource;
 
+import java.io.File;
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.util.List;
+import java.util.UUID;
 
 @SuppressWarnings("resource")
 final class WellRestedGameTests {
 
     private static final String ID = "well_rested";
-    private static final String TICKS_KEY = "mt_well_rested_ticks_remaining";
 
     private WellRestedGameTests() {}
 
@@ -57,7 +63,22 @@ final class WellRestedGameTests {
     }
 
     static void setTicksLeft(MockPlayer player, int ticks) {
-        MTPlatform.persistentData(player.get()).putInt(TICKS_KEY, ticks);
+        WellRestedState.of(player.get()).setTicksRemaining(ticks);
+    }
+
+    static void storeLikeOldForge(TestContext ctx, UUID uuid) {
+        File file = ctx.server().getWorldPath(LevelResource.PLAYER_DATA_DIR).resolve(uuid + ".dat").toFile();
+        try {
+            CompoundTag tag = NbtIo.readCompressed(file);
+            CompoundTag forgeData = tag.getCompound("ForgeData");
+            forgeData.merge(tag.getCompound("midnightthoughts"));
+            forgeData.putString("othermod_note", "kept");
+            tag.remove("midnightthoughts");
+            tag.put("ForgeData", forgeData);
+            NbtIo.writeCompressed(tag, file);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     static int amplifier(ServerPlayer player, MobEffect effect) {
@@ -91,6 +112,8 @@ final class WellRestedGameTests {
                 "shortening the duration on the fly restarts the HUD at full strength",
                 "the effect survives relogging, ends on death and never leaks between profiles",
                 "the effect keeps running with its bonuses while the player travels to the nether and back",
+                "leaving the End keeps the effect, its bonuses and the extra health, a respawn without player data does not",
+                "an effect saved by 1.6.5 on Forge carries on after the update and its bonuses still end cleanly",
                 "a new night replaces the running effect instead of stacking a second set of bonuses",
                 "yesterday's MVP who loses the title gets a plain effect with the plain duration",
                 "the MVP gets the MVP effect, every on and off mix of MVP and Well Rested behaves",
@@ -228,6 +251,73 @@ final class WellRestedGameTests {
                 ctx.equal(3, WellRestedEffect.getLevel(player.get()), "level after the trip");
                 ctx.near(0.16F, bonus(player.get(), Attributes.MOVEMENT_SPEED), "speed bonus after the trip");
             });
+        }));
+
+        cases.add(new GameTestCase(ID, "survives_leaving_the_end", "Leaving the End keeps the effect, its bonuses and the extra health", 200, ctx -> {
+            MockPlayer player = ctx.join("Dragonslayer");
+            float[] health = new float[1];
+            int[] ticks = new int[1];
+            ctx.then(() -> WellRestedEffect.applyToPlayer(player.get(), 3))
+                    .idle(2)
+                    .then(() -> {
+                        health[0] = player.get().getHealth();
+                        ticks[0] = WellRestedEffect.getTicksRemaining(player.get());
+                        ctx.check(health[0] > 20, "the effect gave no extra health: " + health[0]);
+                        player.respawn(true);
+                        player.moveTo(ctx.level(), ctx.at(10, 1, 4));
+                    })
+                    .idle(2)
+                    .then(() -> {
+                        ServerPlayer back = player.get();
+                        ctx.check(WellRestedEffect.hasEffect(back), "the effect was lost on leaving the End");
+                        ctx.equal(3, WellRestedEffect.getLevel(back), "level after leaving the End");
+                        int left = WellRestedEffect.getTicksRemaining(back);
+                        ctx.check(left < ticks[0] && left >= ticks[0] - 5, "time left jumped on leaving the End: " + ticks[0] + " to " + left);
+                        ctx.near(0.16F, bonus(back, Attributes.MOVEMENT_SPEED), "speed bonus after leaving the End");
+                        ctx.near(6.0F, bonus(back, Attributes.MAX_HEALTH), "health bonus after leaving the End");
+                        ctx.near(health[0], back.getHealth(), "health after leaving the End");
+                        ctx.check(ctx.lastSent(player, PlayerSleepStatePacket.class).active(), "the HUD lost the effect on leaving the End");
+                    });
+        }));
+
+        cases.add(new GameTestCase(ID, "plain_respawn_starts_clean", "A respawn without player data starts without the effect", 100, ctx -> {
+            MockPlayer player = ctx.join("Restarted");
+            ctx.then(() -> WellRestedEffect.applyToPlayer(player.get(), 3))
+                    .idle(2)
+                    .then(() -> {
+                        player.respawn(false);
+                        player.moveTo(ctx.level(), ctx.at(10, 1, 4));
+                    })
+                    .idle(2)
+                    .then(() -> {
+                        ctx.check(!WellRestedEffect.hasEffect(player.get()), "the effect came through a respawn without player data");
+                        ctx.check(hasNoBonus(player.get()), "a bonus came through a respawn without player data");
+                    });
+        }));
+
+        cases.add(new GameTestCase(ID, "upgrades_old_forge_data", "An effect saved by 1.6.5 on Forge carries on and ends cleanly", 200, ctx -> {
+            MockPlayer[] player = {ctx.join("Upgraded")};
+            ctx.then(() -> WellRestedEffect.applyToPlayer(player[0].get(), 3))
+                    .idle(5)
+                    .then(() -> {
+                        player[0].leave();
+                        storeLikeOldForge(ctx, player[0].uuid());
+                        player[0] = ctx.rejoin(player[0], ctx.at(10, 1, 4));
+                    })
+                    .idle(1)
+                    .then(() -> {
+                        ServerPlayer back = player[0].get();
+                        ctx.check(WellRestedEffect.hasEffect(back), "the effect saved by 1.6.5 was lost");
+                        ctx.equal(3, WellRestedEffect.getLevel(back), "level after the update");
+                        ctx.near(0.16F, bonus(back, Attributes.MOVEMENT_SPEED), "speed bonus after the update");
+                        CompoundTag saved = back.saveWithoutId(new CompoundTag());
+                        CompoundTag forgeData = saved.getCompound("ForgeData");
+                        ctx.check(forgeData.getAllKeys().stream().noneMatch(key -> key.startsWith("mt_")), "old keys stayed: " + forgeData.getAllKeys());
+                        ctx.check(!saved.contains("ForgeData") || forgeData.contains("othermod_note"), "the data of another mod was removed");
+                        ctx.check(saved.contains("midnightthoughts"), "the effect is not saved in the new place");
+                        WellRestedEffect.clear(back);
+                        ctx.check(hasNoBonus(back), "a bonus from before the update stayed after the effect ended");
+                    });
         }));
 
         cases.add(new GameTestCase(ID, "new_night_replaces_effect", "A new night replaces the running effect", 1200, ctx -> {

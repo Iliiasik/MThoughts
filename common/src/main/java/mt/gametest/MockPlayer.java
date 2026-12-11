@@ -56,6 +56,11 @@ public final class MockPlayer {
         player.teleportTo(level, standAt.getX() + 0.5, standAt.getY(), standAt.getZ() + 0.5, 0.0F, 0.0F);
     }
 
+    public void respawn(boolean keepEverything) {
+        player = player.server.getPlayerList().respawn(player, keepEverything);
+        player.connection.player = player;
+    }
+
     public void leave() {
         if (isOnline()) {
             connection.disconnect(Component.literal("Leaving the game test"));

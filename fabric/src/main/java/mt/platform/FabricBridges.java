@@ -10,12 +10,9 @@ import mt.api.event.SleepBlockedCallback;
 import mt.api.event.WellRestedAppliedCallback;
 import mt.api.event.WellRestedExpiredCallback;
 import mt.common.NightResult;
-import mt.fabric.PersistentDataHolder;
 import mt.network.NetworkHandler;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.player.Player;
 
 public final class FabricBridges {
 
@@ -71,16 +68,6 @@ public final class FabricBridges {
 
         MTNetwork.setBridge(NetworkHandler::sendToPlayer);
 
-        MTPlatform.setBridge(new MTPlatform.Bridge() {
-            @Override
-            public boolean isModLoaded(String modId) {
-                return FabricLoader.getInstance().isModLoaded(modId);
-            }
-
-            @Override
-            public CompoundTag persistentData(Player player) {
-                return ((PersistentDataHolder) player).midnightthoughts$getPersistentData();
-            }
-        });
+        MTPlatform.setBridge(modId -> FabricLoader.getInstance().isModLoaded(modId));
     }
 }

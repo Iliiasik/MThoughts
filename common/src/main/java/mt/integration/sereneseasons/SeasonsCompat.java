@@ -74,7 +74,7 @@ public final class SeasonsCompat {
 
     private static void resolve() {
         resolved = true;
-        if (!MTPlatform.isModLoaded(MOD_ID)) return;
+        if (MTPlatform.isModMissing(MOD_ID)) return;
 
         try {
             Class<?> helper = Class.forName(HELPER_CLASS);
