@@ -15,8 +15,8 @@ public record ConfigSnapshotPacket(int revision, boolean canEdit, boolean tooLar
         this(revision, canEdit, false, data);
     }
 
-    public static ConfigSnapshotPacket tooLarge(int revision, boolean canEdit) {
-        return new ConfigSnapshotPacket(revision, canEdit, true, "");
+    public static ConfigSnapshotPacket tooLarge(int revision, boolean canEdit, String settings) {
+        return new ConfigSnapshotPacket(revision, canEdit, true, settings);
     }
 
     public static boolean fits(String data) {

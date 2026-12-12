@@ -58,8 +58,9 @@ public final class MTClient {
         sleepStateManager.tick(player.isSleeping());
         overlayRenderer.tick();
         ComfortTooltip.tick();
-        if (pendingSummary != null && !player.isSleeping()) {
-            Minecraft.getInstance().setScreen(new DailySummaryScreen(pendingSummary));
+        Minecraft minecraft = Minecraft.getInstance();
+        if (pendingSummary != null && !player.isSleeping() && minecraft.screen == null) {
+            minecraft.setScreen(new DailySummaryScreen(pendingSummary));
             pendingSummary = null;
         }
     }

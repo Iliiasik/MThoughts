@@ -241,7 +241,9 @@ final class ConfigEditorGameTests {
                 ConfigEditing.sendSnapshot(admin.get());
                 ConfigSnapshotPacket refused = ctx.lastSent(admin, ConfigSnapshotPacket.class);
                 ctx.check(refused.tooLarge(), "the snapshot is not marked as too large");
-                ctx.equal("", refused.data(), "data in the snapshot");
+                EditorData settings = ctx.notNull(EditorData.fromJson(refused.data()), "the settings in the refused snapshot");
+                ctx.check(settings.config != null, "the refused snapshot carries no settings");
+                ctx.check(settings.slides == null && settings.achievements == null, "the refused snapshot still carries content");
 
                 ContentGameTests.writeEntries("ru_ru", "facts", "Короткий сон");
                 ConfigEditing.sendSnapshot(admin.get());

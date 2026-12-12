@@ -54,14 +54,17 @@ public final class ConfigEditing {
     }
 
     public static void sendSnapshot(ServerPlayer player) {
-        String data = snapshot().toJson();
-        if (ConfigSnapshotPacket.fits(data)) {
-            MTNetwork.sendToPlayer(player, new ConfigSnapshotPacket(revision, canEdit(player), data));
+        EditorData data = snapshot();
+        String json = data.toJson();
+        if (ConfigSnapshotPacket.fits(json)) {
+            MTNetwork.sendToPlayer(player, new ConfigSnapshotPacket(revision, canEdit(player), json));
             return;
         }
         LOGGER.warn("The Midnight Thoughts slides and achievements are too large to edit in game, "
                 + "trim the files in config/midnightthoughts");
-        MTNetwork.sendToPlayer(player, ConfigSnapshotPacket.tooLarge(revision, canEdit(player)));
+        EditorData settings = new EditorData();
+        settings.config = data.config;
+        MTNetwork.sendToPlayer(player, ConfigSnapshotPacket.tooLarge(revision, canEdit(player), settings.toJson()));
     }
 
     public static void requestSnapshot(ServerPlayer player) {

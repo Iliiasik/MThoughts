@@ -9,7 +9,7 @@ public record EditorUploadPacket(int upload, int index, int total, int baseRevis
         implements MTPacket {
     public static final ResourceLocation ID = MTConstants.id("editor_upload");
     public static final int CHUNK_BYTES = 30000;
-    public static final int MAX_CHUNKS = 96;
+    public static final int MAX_CHUNKS = (ConfigSnapshotPacket.MAX_DATA_LENGTH + CHUNK_BYTES - 1) / CHUNK_BYTES;
 
     public static EditorUploadPacket read(FriendlyByteBuf buf) {
         return new EditorUploadPacket(buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(),

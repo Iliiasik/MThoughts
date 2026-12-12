@@ -44,6 +44,7 @@ final class EditSession {
 
     private final Port port;
     private Mode mode;
+    private boolean contentLocked;
     private EditorDraft draft;
     private int revision;
     private boolean requested;
@@ -71,6 +72,10 @@ final class EditSession {
 
     boolean canEdit() {
         return mode == Mode.LOCAL || mode == Mode.EDIT;
+    }
+
+    boolean contentLocked() {
+        return contentLocked;
     }
 
     boolean canSave(boolean valid) {
@@ -112,6 +117,7 @@ final class EditSession {
         draft = fresh;
         revision = packet.revision();
         mode = packet.canEdit() ? Mode.EDIT : Mode.READ_ONLY;
+        contentLocked = packet.tooLarge();
         return true;
     }
 
@@ -178,6 +184,7 @@ final class EditSession {
     }
 
     private Outcome saveLocal() {
+        if (tooLargeToEdit()) return Outcome.TOO_LARGE;
         EditorDraft.Snapshot snapshot = draft.snapshot();
         try {
             if (draft.slidesDirty()) port.writeSlides(draft.slides);
@@ -202,9 +209,14 @@ final class EditSession {
             draft.markSaved(snapshot);
             return Outcome.DONE;
         }
-        byte[] bytes = draft.changes(config).toJson().getBytes(StandardCharsets.UTF_8);
+        if (tooLargeToEdit()) return Outcome.TOO_LARGE;
+        EditorData changes = draft.changes(config);
+        if (contentLocked) {
+            changes.slides = null;
+            changes.achievements = null;
+        }
+        byte[] bytes = changes.toJson().getBytes(StandardCharsets.UTF_8);
         int total = Math.max(1, (bytes.length + EditorUploadPacket.CHUNK_BYTES - 1) / EditorUploadPacket.CHUNK_BYTES);
-        if (total > EditorUploadPacket.MAX_CHUNKS) return Outcome.TOO_LARGE;
         saving = true;
         pending = snapshot;
         int upload = ++uploads;
@@ -214,6 +226,10 @@ final class EditSession {
             port.upload(new EditorUploadPacket(upload, i, total, revision, force, chunk));
         }
         return Outcome.SENT;
+    }
+
+    private boolean tooLargeToEdit() {
+        return (draft.slidesDirty() || draft.achievementsDirty()) && !ConfigSnapshotPacket.fits(draft.whole().toJson());
     }
 
     void resetAll() {

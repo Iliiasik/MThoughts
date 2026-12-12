@@ -364,10 +364,10 @@ class PacketRoundTripTest {
         assertFullyConsumed(buf);
 
         buf = buffer();
-        ConfigSnapshotPacket.tooLarge(42, false).write(buf);
+        ConfigSnapshotPacket.tooLarge(42, false, "{\"config\":{}}").write(buf);
         ConfigSnapshotPacket refused = ConfigSnapshotPacket.read(buf);
         assertFullyConsumed(buf);
-        assertEquals(new ConfigSnapshotPacket(42, false, true, ""), refused);
+        assertEquals(new ConfigSnapshotPacket(42, false, true, "{\"config\":{}}"), refused);
         assertFalse(new ConfigSnapshotPacket(1, true, "{}").tooLarge());
 
         for (SaveConfigResultPacket.Status status : SaveConfigResultPacket.Status.values()) {
@@ -406,6 +406,17 @@ class PacketRoundTripTest {
         new EditorUploadPacket(Integer.MAX_VALUE, EditorUploadPacket.MAX_CHUNKS - 1, EditorUploadPacket.MAX_CHUNKS,
                 Integer.MAX_VALUE, true, new byte[EditorUploadPacket.CHUNK_BYTES]).write(buf);
         assertTrue(buf.readableBytes() + 1 <= 32767, buf.readableBytes() + " bytes do not fit one client packet");
+    }
+
+    @Test
+    void uploadPartsAllowExactlyWhatTheEditorCanOpen() {
+        assertEquals(partsFor(ConfigSnapshotPacket.MAX_DATA_LENGTH), EditorUploadPacket.MAX_CHUNKS);
+    }
+
+    private static int partsFor(int bytes) {
+        int parts = 0;
+        for (int sent = 0; sent < bytes; sent += EditorUploadPacket.CHUNK_BYTES) parts++;
+        return parts;
     }
 
     @Test

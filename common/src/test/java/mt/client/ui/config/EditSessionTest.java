@@ -20,6 +20,7 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class EditSessionTest {
@@ -106,6 +107,26 @@ class EditSessionTest {
         MidnightThoughtsConfig.ServerSettings server = session.draft().config.getServer();
         server.resetPhantomTimerForNonSleepers = !server.resetPhantomTimerForNonSleepers;
         session.draft().touch();
+    }
+
+    private static int size(EditorData data) {
+        return data.toJson().getBytes(StandardCharsets.UTF_8).length;
+    }
+
+    private static EditSession atTheEditorLimit(FakePort port) {
+        EditorData server = data();
+        List<UserSlide> facts = new ArrayList<>(List.of(UserSlide.of("x")));
+        server.slides.put("en_us", new LinkedHashMap<>(Map.of("facts", facts)));
+        EditSession probe = remote(new FakePort(), true);
+        probe.onSnapshot(new ConfigSnapshotPacket(1, true, server.toJson()));
+        int missing = ConfigSnapshotPacket.MAX_DATA_LENGTH - size(probe.draft().whole());
+        facts.set(0, UserSlide.of("x".repeat(1 + missing)));
+
+        EditSession session = new EditSession(port, EditorDraft.of(data()), true);
+        session.start();
+        session.onSnapshot(new ConfigSnapshotPacket(1, true, server.toJson()));
+        assertEquals(ConfigSnapshotPacket.MAX_DATA_LENGTH, size(session.draft().whole()));
+        return session;
     }
 
     private static void changePersonal(EditSession session) {
@@ -370,6 +391,156 @@ class EditSessionTest {
         assertTrue(port.uploads.isEmpty());
         assertFalse(session.saving());
         assertTrue(session.hasUnsavedChanges());
+    }
+
+    @Test
+    void aContentEditThatTheEditorCouldNotOpenAgainIsRefused() {
+        FakePort port = new FakePort();
+        EditSession session = atTheEditorLimit(port);
+        session.draft().slides("en_us", "facts").add(UserSlide.of("y"));
+        session.draft().touch();
+
+        assertEquals(EditSession.Outcome.TOO_LARGE, session.save());
+        assertTrue(port.uploads.isEmpty());
+        assertTrue(session.hasUnsavedChanges());
+    }
+
+    @Test
+    void aSettingsChangeIsSavedEvenWhenTheContentIsAtTheLimit() {
+        FakePort port = new FakePort();
+        EditSession session = atTheEditorLimit(port);
+        toggleServerOption(session);
+
+        assertEquals(EditSession.Outcome.SENT, session.save());
+        assertFalse(port.uploads.isEmpty());
+    }
+
+    @Test
+    void aLocalSettingsChangeIsSavedNextToContentTooLargeForTheEditor() {
+        FakePort port = new FakePort();
+        EditorData big = data();
+        List<UserSlide> facts = new ArrayList<>();
+        for (int i = 0; i < ConfigSnapshotPacket.MAX_DATA_LENGTH / 1000 + 10; i++) facts.add(UserSlide.of("z".repeat(1000) + i));
+        big.slides.put("en_us", new LinkedHashMap<>(Map.of("facts", facts)));
+        EditSession session = new EditSession(port, EditorDraft.of(big), false);
+        toggleServerOption(session);
+
+        assertEquals(EditSession.Outcome.DONE, session.save());
+        assertEquals(1, port.applied.size());
+        assertEquals(0, port.slidesWritten);
+    }
+
+    private static String settingsOnly() {
+        EditorData settings = new EditorData();
+        settings.config = MidnightThoughtsConfig.defaults();
+        return settings.toJson();
+    }
+
+    @Test
+    void aTooLargeSnapshotLoadsTheSettingsAndLocksTheContent() {
+        EditSession session = new EditSession(new FakePort(), EditorDraft.of(data()), true);
+        session.start();
+
+        assertTrue(session.onSnapshot(ConfigSnapshotPacket.tooLarge(2, true, settingsOnly())));
+        assertEquals(EditSession.Mode.EDIT, session.mode());
+        assertTrue(session.contentLocked());
+        assertTrue(session.draft().slides("en_us", "facts").isEmpty());
+
+        assertTrue(session.onSnapshot(new ConfigSnapshotPacket(3, true, data().toJson())));
+        assertFalse(session.contentLocked());
+    }
+
+    @Test
+    void aLockedSessionNeverUploadsContent() {
+        FakePort port = new FakePort();
+        EditSession session = new EditSession(port, EditorDraft.of(data()), true);
+        session.start();
+        session.onSnapshot(ConfigSnapshotPacket.tooLarge(2, true, settingsOnly()));
+        session.draft().slides("en_us", "facts").add(UserSlide.of("Would wipe every other slide"));
+        session.draft().achievements.add(new AchievementDefinition());
+        toggleServerOption(session);
+
+        assertEquals(EditSession.Outcome.SENT, session.save());
+        ByteArrayOutputStream joined = new ByteArrayOutputStream();
+        for (EditorUploadPacket packet : port.uploads) joined.writeBytes(packet.data());
+        EditorData sent = EditorData.fromJson(joined.toString(StandardCharsets.UTF_8));
+        assertNotNull(sent);
+        assertNotNull(sent.config);
+        assertNull(sent.slides);
+        assertNull(sent.achievements);
+    }
+
+    @Test
+    void aSaveRightAtTheEditorLimitIsSent() {
+        FakePort port = new FakePort();
+        EditSession session = atTheEditorLimit(port);
+        session.draft().config.getComfort().scanRadius = 6;
+        session.draft().touch();
+
+        assertEquals(EditSession.Outcome.SENT, session.save());
+        assertFalse(port.uploads.isEmpty());
+        assertTrue(port.uploads.size() <= EditorUploadPacket.MAX_CHUNKS);
+    }
+
+    @Test
+    void aLocalSaveThatTheEditorCouldNotOpenAgainIsRefused() {
+        FakePort port = new FakePort();
+        EditSession session = local(port);
+        String text = "z".repeat(1000);
+        List<UserSlide> slides = session.draft().slides("en_us", "facts");
+        for (int i = 0; i < ConfigSnapshotPacket.MAX_DATA_LENGTH / text.length() + 10; i++) slides.add(UserSlide.of(text + i));
+        session.draft().touch();
+
+        assertEquals(EditSession.Outcome.TOO_LARGE, session.save());
+        assertEquals(0, port.slidesWritten);
+        assertTrue(port.applied.isEmpty());
+        assertTrue(session.hasUnsavedChanges());
+    }
+
+    @Test
+    void aSmallSaveIsOnePart() {
+        FakePort port = new FakePort();
+        EditSession session = remote(port, true);
+        toggleServerOption(session);
+
+        assertEquals(EditSession.Outcome.SENT, session.save());
+        assertEquals(1, port.uploads.size());
+        assertEquals(1, port.uploads.get(0).total());
+    }
+
+    private static EditSession withUploadOf(FakePort port, int bytes) {
+        EditSession session = remote(port, true);
+        List<UserSlide> slides = session.draft().slides("en_us", "facts");
+        slides.add(UserSlide.of("x"));
+        int missing = bytes - size(session.draft().changes(false));
+        slides.set(0, UserSlide.of("x".repeat(1 + missing)));
+        session.draft().touch();
+        assertEquals(bytes, size(session.draft().changes(false)));
+        return session;
+    }
+
+    @Test
+    void aSaveOneByteOverAPartSendsThatByteInASecondPart() {
+        FakePort port = new FakePort();
+        EditSession session = withUploadOf(port, EditorUploadPacket.CHUNK_BYTES + 1);
+
+        assertEquals(EditSession.Outcome.SENT, session.save());
+        assertEquals(2, port.uploads.size());
+        assertEquals(EditorUploadPacket.CHUNK_BYTES, port.uploads.get(0).data().length);
+        assertEquals(1, port.uploads.get(1).data().length);
+    }
+
+    @Test
+    void aSaveOfExactlyTwoPartsSendsNoEmptyPart() {
+        FakePort port = new FakePort();
+        EditSession session = withUploadOf(port, 2 * EditorUploadPacket.CHUNK_BYTES);
+
+        assertEquals(EditSession.Outcome.SENT, session.save());
+        assertEquals(2, port.uploads.size());
+        for (EditorUploadPacket packet : port.uploads) {
+            assertEquals(2, packet.total());
+            assertEquals(EditorUploadPacket.CHUNK_BYTES, packet.data().length);
+        }
     }
 
     @Test

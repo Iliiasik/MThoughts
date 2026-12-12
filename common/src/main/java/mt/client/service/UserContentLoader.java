@@ -16,7 +16,8 @@ public class UserContentLoader {
 
     public void applyServerContent(Map<String, List<UserSlide>> content) {
         this.serverContent = content;
-        LOGGER.info("Received {} user content entries from server", content.size());
+        int entries = content.values().stream().mapToInt(List::size).sum();
+        LOGGER.info("Received {} user content entries across {} categories from server", entries, content.size());
     }
 
     public void clearServerContent() {

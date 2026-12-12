@@ -147,8 +147,13 @@ public class MidnightThoughtsConfigScreen extends Screen {
     }
 
     public void onSnapshot(ConfigSnapshotPacket packet) {
-        if (session.onSnapshot(packet)) rebuild();
-        else if (packet.tooLarge()) notice(KEY + ".content_too_large");
+        boolean wasLocked = session.contentLocked();
+        if (!session.onSnapshot(packet)) return;
+        if (session.contentLocked() && (openTab == ConfigTab.SLIDES || openTab == ConfigTab.ACHIEVEMENTS)) {
+            openTab = ConfigTab.EDITOR;
+        }
+        rebuild();
+        if (session.contentLocked() && !wasLocked) notice(KEY + ".content_too_large");
     }
 
     public void onRevision(int latest) {
@@ -476,7 +481,8 @@ public class MidnightThoughtsConfigScreen extends Screen {
             ConfigTab editor = EDITORS[i];
             StyledButton open = new StyledButton(0, 0, PageKit.CONTROL_WIDTH, ConfigStyle.FIELD_HEIGHT,
                     Component.translatable(KEY + ".open"), b -> switchTo(editor));
-            open.active = session.mode() != EditSession.Mode.LOADING;
+            open.active = session.mode() != EditSession.Mode.LOADING
+                    && (editor == ConfigTab.WELL_RESTED || !session.contentLocked());
             PageKit.option(page.block(PageKit.OPTION_HEIGHT), page.contentWidth(), editor.title(), editor.description(),
                     i < EDITORS.length - 1, open);
         }

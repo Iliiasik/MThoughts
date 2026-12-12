@@ -105,6 +105,14 @@ final class EditorDraft {
         return configDirty() || slidesDirty() || achievementsDirty();
     }
 
+    EditorData whole() {
+        EditorData data = new EditorData();
+        data.config = config;
+        data.slides = slides;
+        data.achievements = achievements;
+        return data;
+    }
+
     EditorData changes(boolean includeConfig) {
         EditorData data = new EditorData();
         if (includeConfig) data.config = config;
