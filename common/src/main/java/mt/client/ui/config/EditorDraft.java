@@ -22,8 +22,8 @@ final class EditorDraft {
     private static final Type ACHIEVEMENTS = new TypeToken<ArrayList<AchievementDefinition>>() {}.getType();
 
     MidnightThoughtsConfig config;
-    Map<String, Map<String, List<UserSlide>>> slides;
-    List<AchievementDefinition> achievements;
+    final Map<String, Map<String, List<UserSlide>>> slides;
+    final List<AchievementDefinition> achievements;
     boolean backup;
     private boolean touched;
 

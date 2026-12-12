@@ -131,7 +131,7 @@ public final class MidnightThoughtsConfig {
             try {
                 backupName = moveToBackup(configPath, BACKUP_CONFIG_FILE).getFileName().toString();
             } catch (IOException e) {
-                LOGGER.error("Failed to back up configuration: {}", e.getMessage());
+                LOGGER.error("Failed to back up the configuration before recreating it: {}", e.getMessage());
                 return null;
             }
         }
@@ -176,7 +176,7 @@ public final class MidnightThoughtsConfig {
         try {
             Files.copy(configPath, configPath.resolveSibling(BACKUP_CONFIG_FILE), StandardCopyOption.REPLACE_EXISTING);
         } catch (IOException e) {
-            LOGGER.error("Failed to back up configuration: {}", e.getMessage());
+            LOGGER.error("Failed to back up the configuration before a reset: {}", e.getMessage());
         }
     }
 

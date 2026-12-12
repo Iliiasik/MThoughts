@@ -80,13 +80,7 @@ public class RenderHelper {
         int bottomV = texH - border;
 
         Matrix4f pose = context.pose().last().pose();
-        BufferBuilder buffer = Tesselator.getInstance().getBuilder();
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, alpha);
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
-        RenderSystem.setShaderTexture(0, texture);
-        buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+        BufferBuilder buffer = beginSlices(texture, alpha);
 
         slice(buffer, pose, x, y, cap, cap, 0, 0, border, border, texW, texH);
         slice(buffer, pose, rightX, y, cap, cap, rightU, 0, border, border, texW, texH);
@@ -108,9 +102,7 @@ public class RenderHelper {
                     border, border, srcInnerW, srcInnerH, texW, texH);
         }
 
-        BufferUploader.drawWithShader(buffer.end());
-        RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
-        RenderSystem.disableBlend();
+        finishSlices(buffer);
     }
 
     public static void blitThreeSlice(GuiGraphics context, ResourceLocation texture,
@@ -123,13 +115,7 @@ public class RenderHelper {
         int srcInnerW = texW - capW * 2;
 
         Matrix4f pose = context.pose().last().pose();
-        BufferBuilder buffer = Tesselator.getInstance().getBuilder();
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, alpha);
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
-        RenderSystem.setShaderTexture(0, texture);
-        buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+        BufferBuilder buffer = beginSlices(texture, alpha);
 
         slice(buffer, pose, x, y, cap, height, 0, 0, capW, texH, texW, texH);
         slice(buffer, pose, x + width - cap, y, cap, height, texW - capW, 0, capW, texH, texW, texH);
@@ -137,6 +123,21 @@ public class RenderHelper {
             slice(buffer, pose, x + cap, y, innerW, height, capW, 0, srcInnerW, texH, texW, texH);
         }
 
+        finishSlices(buffer);
+    }
+
+    private static BufferBuilder beginSlices(ResourceLocation texture, float alpha) {
+        BufferBuilder buffer = Tesselator.getInstance().getBuilder();
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, alpha);
+        RenderSystem.setShader(GameRenderer::getPositionTexShader);
+        RenderSystem.setShaderTexture(0, texture);
+        buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+        return buffer;
+    }
+
+    private static void finishSlices(BufferBuilder buffer) {
         BufferUploader.drawWithShader(buffer.end());
         RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
         RenderSystem.disableBlend();

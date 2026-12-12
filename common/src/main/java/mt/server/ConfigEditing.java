@@ -91,7 +91,7 @@ public final class ConfigEditing {
         if (packet.index() == 0) {
             UPLOADS.remove(id);
             if (!canEdit(player)) {
-                LOGGER.warn("{} tried to change the Midnight Thoughts config without permission",
+                LOGGER.warn("{} tried to upload Midnight Thoughts editor data without permission",
                         player.getGameProfile().getName());
                 respond(player, SaveConfigResultPacket.Status.DENIED);
                 return;

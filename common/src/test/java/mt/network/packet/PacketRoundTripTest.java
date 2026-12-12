@@ -410,13 +410,9 @@ class PacketRoundTripTest {
 
     @Test
     void uploadPartsAllowExactlyWhatTheEditorCanOpen() {
-        assertEquals(partsFor(ConfigSnapshotPacket.MAX_DATA_LENGTH), EditorUploadPacket.MAX_CHUNKS);
-    }
-
-    private static int partsFor(int bytes) {
         int parts = 0;
-        for (int sent = 0; sent < bytes; sent += EditorUploadPacket.CHUNK_BYTES) parts++;
-        return parts;
+        for (int sent = 0; sent < ConfigSnapshotPacket.MAX_DATA_LENGTH; sent += EditorUploadPacket.CHUNK_BYTES) parts++;
+        assertEquals(EditorUploadPacket.MAX_CHUNKS, parts);
     }
 
     @Test

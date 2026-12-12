@@ -92,19 +92,7 @@ final class SlidesEditor {
         if (!editable && selected < 0) return;
         PageKit.section(page.block(PageKit.SECTION_HEIGHT), text("slide.text"));
         int index = selected;
-        float rarity = index >= 0 ? entries.get(index).rarity() : draftRarity;
-        ValueSlider weight = new ValueSlider(PageKit.CONTROL_WIDTH, ConfigStyle.FIELD_HEIGHT, text("slide.weight"),
-                WEIGHT_MIN, WEIGHT_STEPS, Math.round(rarity * WEIGHT_STEPS),
-                value -> Component.literal(String.format(Locale.ROOT, "%.2f", value / (float) WEIGHT_STEPS)), value -> {
-                    if (index >= 0) {
-                        entries.set(index, new UserSlide(entries.get(index).text(), value / (float) WEIGHT_STEPS));
-                    } else {
-                        draftRarity = value / (float) WEIGHT_STEPS;
-                    }
-                }, () -> {
-                    if (index >= 0) host.changed();
-                });
-        weight.active = editable;
+        ValueSlider weight = weightSlider(entries, index, host, editable);
         PageKit.option(page.block(row), width, text("slide.weight"), text("slide.weight.description"), false, weight);
         ScrollPage.Block editor = page.block(TEXT_HEIGHT + ConfigStyle.FIELD_HEIGHT + BLOCK_GAP * 2);
         StyledTextArea textArea = new StyledTextArea(width, TEXT_HEIGHT, text("slide.placeholder"), text("text"));
@@ -137,6 +125,23 @@ final class SlidesEditor {
                     ConfigStyle.TEXT, alpha * ConfigStyle.QUIET);
         });
         if (selected < 0) editor.add(add, width - BUTTON_WIDTH, TEXT_HEIGHT + BLOCK_GAP);
+    }
+
+    private ValueSlider weightSlider(List<UserSlide> entries, int index, ConfigView.Host host, boolean editable) {
+        float rarity = index >= 0 ? entries.get(index).rarity() : draftRarity;
+        ValueSlider weight = new ValueSlider(PageKit.CONTROL_WIDTH, ConfigStyle.FIELD_HEIGHT, text("slide.weight"),
+                WEIGHT_MIN, WEIGHT_STEPS, Math.round(rarity * WEIGHT_STEPS),
+                value -> Component.literal(String.format(Locale.ROOT, "%.2f", value / (float) WEIGHT_STEPS)), value -> {
+                    if (index >= 0) {
+                        entries.set(index, new UserSlide(entries.get(index).text(), value / (float) WEIGHT_STEPS));
+                    } else {
+                        draftRarity = value / (float) WEIGHT_STEPS;
+                    }
+                }, () -> {
+                    if (index >= 0) host.changed();
+                });
+        weight.active = editable;
+        return weight;
     }
 
     private static Component text(String key) {

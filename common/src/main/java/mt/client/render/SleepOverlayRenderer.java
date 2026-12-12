@@ -356,13 +356,21 @@ public class SleepOverlayRenderer {
 
         float guiScale = RenderUtils.guiScale();
         int pixelSize = textureSize * snappedTexel(size * guiScale / textureSize);
-        int x = Math.round(centerX * guiScale) - pixelSize / 2;
-        int y = Math.round((top + size / 2f) * guiScale) - pixelSize / 2;
+        int x = centeredPixel(centerX, guiScale, pixelSize);
+        int y = centeredPixel(top + size / 2f, guiScale, pixelSize);
 
-        context.pose().pushPose();
-        context.pose().scale(1.0f / guiScale, 1.0f / guiScale, 1.0f);
+        enterScreenPixels(context, guiScale);
         RenderHelper.blitTexture(context, texture, x, y, pixelSize, pixelSize, config.getImageOpacity() * overlayAlpha);
         context.pose().popPose();
+    }
+
+    private static int centeredPixel(float center, float guiScale, int size) {
+        return Math.round(center * guiScale) - size / 2;
+    }
+
+    private static void enterScreenPixels(GuiGraphics context, float guiScale) {
+        context.pose().pushPose();
+        context.pose().scale(1.0f / guiScale, 1.0f / guiScale, 1.0f);
     }
 
     private static int snappedTexel(float pixelsPerTexel) {
@@ -433,11 +441,10 @@ public class SleepOverlayRenderer {
         int texel = progressTexel(uiScale);
         int barWidth = PROGRESS_TEXTURE_WIDTH * texel;
         int barHeight = PROGRESS_TEXTURE_HEIGHT * texel;
-        int x = Math.round(centerX * guiScale) - barWidth / 2;
-        int top = Math.round((y + height / 2f) * guiScale) - barHeight / 2;
+        int x = centeredPixel(centerX, guiScale, barWidth);
+        int top = centeredPixel(y + height / 2f, guiScale, barHeight);
 
-        context.pose().pushPose();
-        context.pose().scale(1.0f / guiScale, 1.0f / guiScale, 1.0f);
+        enterScreenPixels(context, guiScale);
         ResourceLocation texture = isNightmareOverlay ? NIGHTMARE_PROGRESS_TEXTURE : PROGRESS_TEXTURE;
         RenderHelper.blitTexture(context, texture, x, top, barWidth, barHeight, PROGRESS_TRACK_ALPHA * overlayAlpha);
         RenderHelper.blitTextureLeft(context, texture, x, top, barWidth, barHeight,
