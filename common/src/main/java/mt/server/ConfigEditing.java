@@ -65,7 +65,10 @@ public final class ConfigEditing {
     }
 
     public static void requestSnapshot(ServerPlayer player) {
-        if (SNAPSHOTS.request(player.getUUID(), player.server.getTickCount())) sendSnapshot(player);
+        if (player.server.isSingleplayerOwner(player.getGameProfile())
+                || SNAPSHOTS.request(player.getUUID(), player.server.getTickCount())) {
+            sendSnapshot(player);
+        }
     }
 
     public static void tick(MinecraftServer server) {
