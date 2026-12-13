@@ -3,22 +3,30 @@ package mt.client.ui;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class WellRestedHudTest {
 
     @Test
-    void levelIsShownAsARomanNumeral() {
-        assertEquals("I", WellRestedHud.roman(1, false));
-        assertEquals("III", WellRestedHud.roman(3, false));
-        assertEquals("V", WellRestedHud.roman(5, false));
+    void eachLevelHasItsOwnTexture() {
+        for (int level = 1; level <= 5; level++) {
+            assertNotNull(WellRestedHud.levelTexture(level, false));
+        }
+        assertTrue(WellRestedHud.levelTexture(1, false).getPath().endsWith("wr_first_level.png"));
+        assertTrue(WellRestedHud.levelTexture(5, false).getPath().endsWith("wr_fifth_level.png"));
+        assertNotEquals(WellRestedHud.levelTexture(1, false), WellRestedHud.levelTexture(5, false));
     }
 
     @Test
-    void mvpAndOutOfRangeLevelsShowNoNumeral() {
-        assertEquals("", WellRestedHud.roman(3, true));
-        assertEquals("", WellRestedHud.roman(0, false));
-        assertEquals("", WellRestedHud.roman(6, false));
-        assertEquals("", WellRestedHud.roman(-1, false));
+    @SuppressWarnings("ConstantValue")
+    void mvpAndOutOfRangeLevelsShowNoLevelTexture() {
+        assertNull(WellRestedHud.levelTexture(3, true));
+        assertNull(WellRestedHud.levelTexture(0, false));
+        assertNull(WellRestedHud.levelTexture(6, false));
+        assertNull(WellRestedHud.levelTexture(-1, false));
     }
 
     @Test

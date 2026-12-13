@@ -5,7 +5,6 @@ import mt.MTConstants;
 import mt.client.manager.WellRestedClientState;
 import mt.config.MidnightThoughtsConfig;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -16,20 +15,28 @@ public class WellRestedHud {
     private static final ResourceLocation ICON_TEXTURE = MTConstants.id("textures/gui/shared/hud/well_rested.png");
     private static final ResourceLocation MVP_ICON_TEXTURE = MTConstants.id("textures/gui/shared/hud/mvp.png");
 
+    private static final ResourceLocation[] LEVEL_TEXTURES = {
+            MTConstants.id("textures/gui/shared/hud/wr_first_level.png"),
+            MTConstants.id("textures/gui/shared/hud/wr_second_level.png"),
+            MTConstants.id("textures/gui/shared/hud/wr_third_level.png"),
+            MTConstants.id("textures/gui/shared/hud/wr_fourth_level.png"),
+            MTConstants.id("textures/gui/shared/hud/wr_fifth_level.png")
+    };
+
     private static final int TEX_SCALE_W = 54;
     private static final int TEX_SCALE_H = 9;
     static final int TEX_FILL_W = 50;
     private static final int TEX_FILL_H = 5;
     private static final int TEX_ICON_SIZE = 9;
+    private static final int TEX_LEVEL_SIZE = 9;
     private static final int BAR_GUI_H = 9;
     private static final int ICON_GUI_SIZE = 9;
+    private static final int LEVEL_GUI_SIZE = 9;
     private static final int GAP = 1;
     private static final int FILL_INSET = 2;
 
     private static final int MARGIN_SIDE = 4;
     private static final int MARGIN_BOTTOM = 4;
-
-    private static final String[] ROMAN = {"", "I", "II", "III", "IV", "V"};
 
     public static boolean isActive() {
         return WellRestedClientState.isActive()
@@ -50,23 +57,19 @@ public class WellRestedHud {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
 
-        Font font = mc.font;
-
         int level = WellRestedClientState.getLevel();
         int ticksRemaining = WellRestedClientState.getTicksRemaining();
         int totalTicks = WellRestedClientState.getTotalTicks();
 
         boolean isMvp = WellRestedClientState.isMvp();
         ResourceLocation activeIcon = isMvp ? MVP_ICON_TEXTURE : ICON_TEXTURE;
-
-        String roman = roman(level, isMvp);
-        int romanWidth = roman.isEmpty() ? 0 : font.width(roman);
+        ResourceLocation levelIcon = levelTexture(level, isMvp);
 
         String position = MidnightThoughtsConfig.getInstance().getWellRestedHudPosition();
-        int romanSpace = roman.isEmpty() ? 0 : romanWidth + GAP;
+        int levelSpace = levelIcon == null ? 0 : LEVEL_GUI_SIZE + GAP;
         int totalRight = screenWidth / 2 + 91;
 
-        int hudWidth = ICON_GUI_SIZE + GAP + romanSpace + TEX_SCALE_W;
+        int hudWidth = ICON_GUI_SIZE + GAP + levelSpace + TEX_SCALE_W;
 
         int iconX;
         int barY;
@@ -80,15 +83,16 @@ public class WellRestedHud {
                     : MARGIN_SIDE;
         }
 
-        int romanX = iconX + ICON_GUI_SIZE + GAP;
-        int barX = romanX + romanSpace;
+        int levelX = iconX + ICON_GUI_SIZE + GAP;
+        int barX = levelX + levelSpace;
 
         blit(graphics, activeIcon, iconX, barY, ICON_GUI_SIZE, ICON_GUI_SIZE,
                 TEX_ICON_SIZE, TEX_ICON_SIZE, TEX_ICON_SIZE, TEX_ICON_SIZE);
 
-        if (!roman.isEmpty()) {
-            int romanY = barY + (BAR_GUI_H - font.lineHeight) / 2;
-            graphics.drawString(font, roman, romanX, romanY, 0xFFFFD966, true);
+        if (levelIcon != null) {
+            int levelY = barY + (BAR_GUI_H - LEVEL_GUI_SIZE) / 2;
+            blit(graphics, levelIcon, levelX, levelY, LEVEL_GUI_SIZE, LEVEL_GUI_SIZE,
+                    TEX_LEVEL_SIZE, TEX_LEVEL_SIZE, TEX_LEVEL_SIZE, TEX_LEVEL_SIZE);
         }
 
         blit(graphics, SCALE_TEXTURE, barX, barY, TEX_SCALE_W, BAR_GUI_H,
@@ -105,8 +109,8 @@ public class WellRestedHud {
         RenderSystem.disableBlend();
     }
 
-    static String roman(int level, boolean mvp) {
-        return !mvp && level >= 1 && level < ROMAN.length ? ROMAN[level] : "";
+    static ResourceLocation levelTexture(int level, boolean mvp) {
+        return !mvp && level >= 1 && level <= LEVEL_TEXTURES.length ? LEVEL_TEXTURES[level - 1] : null;
     }
 
     static int fillWidth(int ticksRemaining, int totalTicks) {
@@ -115,7 +119,7 @@ public class WellRestedHud {
     }
 
     private static void blit(GuiGraphics graphics, ResourceLocation texture, int x, int y,
-            int guiW, int guiH, int srcW, int srcH, int texW, int texH) {
+                             int guiW, int guiH, int srcW, int srcH, int texW, int texH) {
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         graphics.blit(texture, x, y, guiW, guiH, 0.0f, 0.0f, srcW, srcH, texW, texH);
