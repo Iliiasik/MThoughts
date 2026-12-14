@@ -16,7 +16,7 @@
 
 <img width="1621" height="2445" alt="Comfort" src="https://github.com/user-attachments/assets/72820936-1fa9-49b5-a2fc-17a063e3057b" />
 
-<img width="1683" height="1434" alt="Well Rested" src="https://github.com/user-attachments/assets/38dac3d2-5f19-44d6-9408-fd3ac37ce172" />
+<img width="1683" height="1434" alt="Well Rested" src="https://github.com/user-attachments/assets/5327b245-cfae-4ecd-b43f-740263608c5f" />
 
 <img width="1662" height="1741" alt="Nightmares" src="https://github.com/user-attachments/assets/10596f42-b54a-4269-a924-fe74319ade12" />
 
