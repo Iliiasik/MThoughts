@@ -25,6 +25,9 @@ public final class MidnightThoughtsConfig {
     public static final String HUD_POSITION_BAR = "bar";
     public static final String HUD_POSITION_RIGHT = "right";
     public static final List<String> HUD_POSITIONS = List.of(HUD_POSITION_LEFT, HUD_POSITION_BAR, HUD_POSITION_RIGHT);
+    public static final String HUD_STYLE_MOONLIGHT = "moonlight";
+    public static final String HUD_STYLE_AMBER = "amber";
+    public static final List<String> HUD_STYLES = List.of(HUD_STYLE_MOONLIGHT, HUD_STYLE_AMBER);
     public static final List<String> THEMES = List.of("vanilla", "magic", "classic", "tech");
     public static final int SUMMARY_SCALE_AUTO = 0;
     public static final int SUMMARY_SCALE_MAX = 4;
@@ -264,6 +267,10 @@ public final class MidnightThoughtsConfig {
 
     public String getWellRestedHudPosition() {
         return synced(SyncConfigPacket::wellRestedHudPosition, ui.wellRestedHudPosition);
+    }
+
+    public String getWellRestedHudStyle() {
+        return synced(SyncConfigPacket::wellRestedHudStyle, ui.wellRestedHudStyle);
     }
 
     public int getFadeInDurationMs() {
@@ -522,6 +529,7 @@ public final class MidnightThoughtsConfig {
     public static class UISettings {
         public String theme = "classic";
         public String wellRestedHudPosition = HUD_POSITION_LEFT;
+        public String wellRestedHudStyle = HUD_STYLE_MOONLIGHT;
         public boolean hideWellRestedHud = false;
         public boolean hideSleepingPlayersHud = false;
         public int summaryScale = 1;

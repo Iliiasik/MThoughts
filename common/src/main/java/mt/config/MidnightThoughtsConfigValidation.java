@@ -30,6 +30,10 @@ public final class MidnightThoughtsConfigValidation {
         return position != null && MidnightThoughtsConfig.HUD_POSITIONS.contains(position);
     }
 
+    public static boolean isValidHudStyle(String style) {
+        return style != null && MidnightThoughtsConfig.HUD_STYLES.contains(style);
+    }
+
     public static void apply(MidnightThoughtsConfig config) {
         validateSleepOverlay(config.getSleepOverlay());
         validateWellRested(config.getWellRested());
@@ -207,6 +211,11 @@ public final class MidnightThoughtsConfigValidation {
             LOGGER.warn("Config value ui.wellRestedHudPosition was '{}', reset to '{}'",
                     ui.wellRestedHudPosition, MidnightThoughtsConfig.HUD_POSITION_LEFT);
             ui.wellRestedHudPosition = MidnightThoughtsConfig.HUD_POSITION_LEFT;
+        }
+        if (!isValidHudStyle(ui.wellRestedHudStyle)) {
+            LOGGER.warn("Config value ui.wellRestedHudStyle was '{}', reset to '{}'",
+                    ui.wellRestedHudStyle, MidnightThoughtsConfig.HUD_STYLE_MOONLIGHT);
+            ui.wellRestedHudStyle = MidnightThoughtsConfig.HUD_STYLE_MOONLIGHT;
         }
         ui.summaryScale = clampInt(ui.summaryScale, MidnightThoughtsConfig.SUMMARY_SCALE_AUTO,
                 MidnightThoughtsConfig.SUMMARY_SCALE_MAX, "ui.summaryScale");

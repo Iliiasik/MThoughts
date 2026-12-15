@@ -21,6 +21,7 @@ public record SyncConfigPacket(
         boolean hideChatWhenSleeping,
         String theme,
         String wellRestedHudPosition,
+        String wellRestedHudStyle,
         boolean hideWellRestedHud,
         boolean hideSleepingPlayersHud,
         boolean enableStarDust,
@@ -54,6 +55,7 @@ public record SyncConfigPacket(
                 o.hideChatWhenSleeping,
                 ui.theme,
                 ui.wellRestedHudPosition,
+                ui.wellRestedHudStyle,
                 ui.hideWellRestedHud,
                 ui.hideSleepingPlayersHud,
                 o.enableStarDust,
@@ -88,6 +90,7 @@ public record SyncConfigPacket(
                 buf.readBoolean(),
                 buf.readUtf(),
                 buf.readUtf(),
+                buf.readUtf(),
                 buf.readBoolean(),
                 buf.readBoolean(),
                 buf.readBoolean(),
@@ -120,6 +123,7 @@ public record SyncConfigPacket(
         buf.writeBoolean(hideChatWhenSleeping());
         buf.writeUtf(theme());
         buf.writeUtf(wellRestedHudPosition());
+        buf.writeUtf(wellRestedHudStyle());
         buf.writeBoolean(hideWellRestedHud());
         buf.writeBoolean(hideSleepingPlayersHud());
         buf.writeBoolean(enableStarDust());

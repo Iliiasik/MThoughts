@@ -1,4 +1,4 @@
-package mt.client.ui;
+package mt.client.ui.tooltip;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import mt.MTConstants;

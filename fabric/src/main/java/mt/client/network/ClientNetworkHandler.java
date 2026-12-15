@@ -1,5 +1,6 @@
 package mt.client.network;
 
+import mt.network.Handshake;
 import mt.network.MTPacket;
 import mt.network.NetworkHandler;
 import mt.network.packet.ComfortInfoPacket;
@@ -14,10 +15,13 @@ import mt.network.packet.SyncAchievementsPacket;
 import mt.network.packet.SyncConfigPacket;
 import mt.network.packet.UserContentPacket;
 import mt.platform.MTClientNetwork;
+import net.fabricmc.fabric.api.client.networking.v1.ClientLoginNetworking;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 
+import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
@@ -26,6 +30,11 @@ public final class ClientNetworkHandler {
     private ClientNetworkHandler() {}
 
     public static void register() {
+        ClientLoginNetworking.registerGlobalReceiver(Handshake.ID, (client, handler, buf, listenerAdder) -> {
+            FriendlyByteBuf reply = PacketByteBufs.create();
+            Handshake.writeReply(reply, NetworkHandler.modVersion());
+            return CompletableFuture.completedFuture(reply);
+        });
         receive(DailySummaryPacket.ID, DailySummaryPacket::read, ClientPacketHandlers::handleDailySummary);
         receive(PlayerSleepStatePacket.ID, PlayerSleepStatePacket::read, ClientPacketHandlers::handleSleepState);
         receive(SleepingPlayersPacket.ID, SleepingPlayersPacket::read, ClientPacketHandlers::handleSleepingPlayers);

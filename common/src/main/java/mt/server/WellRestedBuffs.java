@@ -37,6 +37,10 @@ public final class WellRestedBuffs {
         applyEffects(player, level.effects, phaseIndex, ticksRemaining, totalTicks);
     }
 
+    static void reattach(ServerPlayer player, MidnightThoughtsConfig.WellRestedLevel level, int phaseIndex) {
+        applyAttributes(player, level.attributes, phaseIndex);
+    }
+
     public static void removeAll(ServerPlayer player) {
         WellRestedState state = WellRestedState.of(player);
         state.attributes().forEach(id -> removeAttribute(player, id));
@@ -63,7 +67,7 @@ public final class WellRestedBuffs {
             if (instance == null) continue;
             UUID id = modifierId(canonical);
             instance.removeModifier(id);
-            instance.addPermanentModifier(new AttributeModifier(
+            instance.addTransientModifier(new AttributeModifier(
                     id, MODIFIER_PREFIX + canonical, phaseValue(bonus, phaseIndex), operationOf(bonus.operation)));
             current.add(canonical);
         }

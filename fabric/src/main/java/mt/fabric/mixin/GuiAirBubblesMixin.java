@@ -1,6 +1,6 @@
 package mt.fabric.mixin;
 
-import mt.client.ui.WellRestedHud;
+import mt.client.ui.hud.WellRestedHud;
 import net.minecraft.client.gui.Gui;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;

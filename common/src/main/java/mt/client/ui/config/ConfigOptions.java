@@ -25,6 +25,7 @@ final class ConfigOptions {
     private static final String SUMMARY_SCALE_AUTO_KEY = OPTION_PREFIX + "summary_scale.auto";
     private static final String THEME_PREFIX = "midnightthoughts.theme.";
     private static final String HUD_POSITION_PREFIX = OPTION_PREFIX + "hud_position.";
+    private static final String HUD_STYLE_PREFIX = OPTION_PREFIX + "hud_style.";
 
     private static final float EXPERIENCE_STEPS = 100f;
     private static final int FADE_STEP_MS = 50;
@@ -110,6 +111,8 @@ final class ConfigOptions {
         choice("theme", MidnightThoughtsConfig.THEMES, THEME_PREFIX, ui.theme, value -> ui.theme = value);
         choice("hud_position", MidnightThoughtsConfig.HUD_POSITIONS, HUD_POSITION_PREFIX, ui.wellRestedHudPosition,
                 value -> ui.wellRestedHudPosition = value);
+        choice("hud_style", MidnightThoughtsConfig.HUD_STYLES, HUD_STYLE_PREFIX, ui.wellRestedHudStyle,
+                value -> ui.wellRestedHudStyle = value);
         flag("hide_well_rested_hud", ui.hideWellRestedHud, value -> ui.hideWellRestedHud = value);
         flag("hide_sleeping_players_hud", ui.hideSleepingPlayersHud, value -> ui.hideSleepingPlayersHud = value);
     }

@@ -177,6 +177,8 @@
   "option.midnightthoughts.hud_position.left": "Ліворуч",
   "option.midnightthoughts.hud_position.bar": "Над панеллю",
   "option.midnightthoughts.hud_position.right": "Праворуч",
+  "option.midnightthoughts.hud_style.moonlight": "Місячне світло",
+  "option.midnightthoughts.hud_style.amber": "Бурштин",
   "option.midnightthoughts.enable_overlay": "Оверлей сну",
   "option.midnightthoughts.enable_image": "Показувати картинку",
   "option.midnightthoughts.enable_daily_summary": "Екран підсумку за день",
@@ -200,6 +202,7 @@
   "option.midnightthoughts.special_slide_chance": "Шанс рідкісного слайда",
   "option.midnightthoughts.theme": "Тема",
   "option.midnightthoughts.hud_position": "Положення HUD відпочинку",
+  "option.midnightthoughts.hud_style": "Стиль HUD відпочинку",
   "option.midnightthoughts.hide_well_rested_hud": "Сховати HUD відпочинку",
   "option.midnightthoughts.hide_sleeping_players_hud": "Сховати список сплячих",
   "option.midnightthoughts.serene_seasons_integration": "Інтеграція з Serene Seasons",
@@ -261,6 +264,7 @@
   "option.midnightthoughts.special_slide_chance.tooltip": "Як часто замість звичайного слайда випадає рідкісний.",
   "option.midnightthoughts.theme.tooltip": "Вигляд підсумку та списку сплячих. На сервері використовується тема сервера.",
   "option.midnightthoughts.hud_position.tooltip": "Де на екрані розміщено індикатор відпочинку.",
+  "option.midnightthoughts.hud_style.tooltip": "Кольори індикатора відпочинку. На сервері використовується стиль сервера.",
   "option.midnightthoughts.hide_well_rested_hud.tooltip": "Повністю прибирає індикатор відпочинку. Сам ефект продовжує працювати.",
   "option.midnightthoughts.hide_sleeping_players_hud.tooltip": "Прибирає список гравців, які зараз у ліжку.",
   "option.midnightthoughts.serene_seasons_integration.tooltip": "Показує календар Serene Seasons при наведенні на плашку дня в підсумку.",
@@ -309,5 +313,7 @@
   "midnightthoughts.comfort.dark": "Темний камінь",
   "midnightthoughts.comfort.calm": "Спокійний сон",
   "midnightthoughts.comfort.nightmare": "Тут сняться кошмари",
-  "midnightthoughts.comfort.blocked": "Занадто незатишно для сну"
+  "midnightthoughts.comfort.blocked": "Занадто незатишно для сну",
+  "multiplayer.midnightthoughts.missing": "Для цього сервера потрібен Midnight Thoughts %s. Встановіть його, щоб увійти.",
+  "multiplayer.midnightthoughts.mismatch": "На сервері стоїть Midnight Thoughts %s, а у вас %s. Встановіть ту саму версію, щоб увійти."
 }

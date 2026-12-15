@@ -177,6 +177,8 @@
   "option.midnightthoughts.hud_position.left": "Linke Seite",
   "option.midnightthoughts.hud_position.bar": "Über der Leiste",
   "option.midnightthoughts.hud_position.right": "Rechte Seite",
+  "option.midnightthoughts.hud_style.moonlight": "Mondlicht",
+  "option.midnightthoughts.hud_style.amber": "Bernstein",
   "option.midnightthoughts.enable_overlay": "Schlaf-Overlay",
   "option.midnightthoughts.enable_image": "Bild anzeigen",
   "option.midnightthoughts.enable_daily_summary": "Tagesübersicht",
@@ -200,6 +202,7 @@
   "option.midnightthoughts.special_slide_chance": "Chance auf seltene Folien",
   "option.midnightthoughts.theme": "Design",
   "option.midnightthoughts.hud_position": "Position der Ausgeruht-Anzeige",
+  "option.midnightthoughts.hud_style": "Stil der Ausgeruht-Anzeige",
   "option.midnightthoughts.hide_well_rested_hud": "Ausgeruht-Anzeige verbergen",
   "option.midnightthoughts.hide_sleeping_players_hud": "Anzeige schlafender Spieler verbergen",
   "option.midnightthoughts.serene_seasons_integration": "Serene-Seasons-Integration",
@@ -261,6 +264,7 @@
   "option.midnightthoughts.special_slide_chance.tooltip": "Wie oft statt einer normalen Folie eine seltene erscheint.",
   "option.midnightthoughts.theme.tooltip": "Das Aussehen der Tagesübersicht und der Anzeige schlafender Spieler. Auf einem Server gilt das Design des Servers.",
   "option.midnightthoughts.hud_position.tooltip": "Wo die Ausgeruht-Anzeige auf dem Bildschirm sitzt.",
+  "option.midnightthoughts.hud_style.tooltip": "Die Farben der Ausgeruht-Anzeige. Auf einem Server wird der Stil des Servers verwendet.",
   "option.midnightthoughts.hide_well_rested_hud.tooltip": "Entfernt die Ausgeruht-Anzeige ganz. Der Effekt wirkt weiterhin.",
   "option.midnightthoughts.hide_sleeping_players_hud.tooltip": "Entfernt die Liste der Spieler, die gerade im Bett liegen.",
   "option.midnightthoughts.serene_seasons_integration.tooltip": "Zeigt den Kalender von Serene Seasons, wenn du in der Tagesübersicht über das Tagesfeld fährst.",
@@ -309,5 +313,7 @@
   "midnightthoughts.comfort.dark": "Dunkler Stein",
   "midnightthoughts.comfort.calm": "Ruhiger Schlaf",
   "midnightthoughts.comfort.nightmare": "Hier gibt es Albträume",
-  "midnightthoughts.comfort.blocked": "Zu ungemütlich zum Schlafen"
+  "midnightthoughts.comfort.blocked": "Zu ungemütlich zum Schlafen",
+  "multiplayer.midnightthoughts.missing": "Dieser Server benötigt Midnight Thoughts %s. Installiere es, um beizutreten.",
+  "multiplayer.midnightthoughts.mismatch": "Dieser Server nutzt Midnight Thoughts %s, du hast aber %s. Installiere dieselbe Version, um beizutreten."
 }

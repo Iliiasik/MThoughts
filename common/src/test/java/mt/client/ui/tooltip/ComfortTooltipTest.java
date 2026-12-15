@@ -1,4 +1,4 @@
-package mt.client.ui;
+package mt.client.ui.tooltip;
 
 import mt.network.packet.ComfortInfoPacket;
 import net.minecraft.core.BlockPos;

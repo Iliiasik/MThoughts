@@ -177,6 +177,8 @@
   "option.midnightthoughts.hud_position.left": "왼쪽",
   "option.midnightthoughts.hud_position.bar": "단축바 위",
   "option.midnightthoughts.hud_position.right": "오른쪽",
+  "option.midnightthoughts.hud_style.moonlight": "달빛",
+  "option.midnightthoughts.hud_style.amber": "호박색",
   "option.midnightthoughts.enable_overlay": "수면 오버레이",
   "option.midnightthoughts.enable_image": "이미지 표시",
   "option.midnightthoughts.enable_daily_summary": "일일 요약 화면",
@@ -200,6 +202,7 @@
   "option.midnightthoughts.special_slide_chance": "희귀 슬라이드 확률",
   "option.midnightthoughts.theme": "테마",
   "option.midnightthoughts.hud_position": "충분한 휴식 HUD 위치",
+  "option.midnightthoughts.hud_style": "충분한 휴식 HUD 스타일",
   "option.midnightthoughts.hide_well_rested_hud": "충분한 휴식 HUD 숨기기",
   "option.midnightthoughts.hide_sleeping_players_hud": "자는 플레이어 HUD 숨기기",
   "option.midnightthoughts.serene_seasons_integration": "Serene Seasons 연동",
@@ -261,6 +264,7 @@
   "option.midnightthoughts.special_slide_chance.tooltip": "평범한 슬라이드 대신 희귀 슬라이드가 나올 빈도입니다.",
   "option.midnightthoughts.theme.tooltip": "요약 화면과 자는 플레이어 HUD의 모양입니다. 서버에서는 서버의 테마가 적용됩니다.",
   "option.midnightthoughts.hud_position.tooltip": "충분한 휴식 표시기가 화면 어디에 놓일지 정합니다.",
+  "option.midnightthoughts.hud_style.tooltip": "충분한 휴식 표시기의 색상입니다. 서버에서는 서버의 스타일이 사용됩니다.",
   "option.midnightthoughts.hide_well_rested_hud.tooltip": "충분한 휴식 표시기를 완전히 없앱니다. 효과 자체는 계속 작동합니다.",
   "option.midnightthoughts.hide_sleeping_players_hud.tooltip": "현재 침대에 있는 플레이어 목록을 없앱니다.",
   "option.midnightthoughts.serene_seasons_integration.tooltip": "요약 화면의 날짜 배지에 마우스를 올리면 Serene Seasons 달력을 보여 줍니다.",
@@ -309,5 +313,7 @@
   "midnightthoughts.comfort.dark": "어두운 돌",
   "midnightthoughts.comfort.calm": "편안한 잠",
   "midnightthoughts.comfort.nightmare": "여기서는 악몽을 꿉니다",
-  "midnightthoughts.comfort.blocked": "잠들기엔 너무 불편합니다"
+  "midnightthoughts.comfort.blocked": "잠들기엔 너무 불편합니다",
+  "multiplayer.midnightthoughts.missing": "이 서버에는 Midnight Thoughts %s이(가) 필요합니다. 설치한 뒤 접속하세요.",
+  "multiplayer.midnightthoughts.mismatch": "이 서버는 Midnight Thoughts %s을(를) 사용하지만 당신은 %s을(를) 사용 중입니다. 같은 버전을 설치한 뒤 접속하세요."
 }

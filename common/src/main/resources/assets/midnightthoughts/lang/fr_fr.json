@@ -177,6 +177,8 @@
   "option.midnightthoughts.hud_position.left": "À gauche",
   "option.midnightthoughts.hud_position.bar": "Au-dessus de la barre",
   "option.midnightthoughts.hud_position.right": "À droite",
+  "option.midnightthoughts.hud_style.moonlight": "Clair de lune",
+  "option.midnightthoughts.hud_style.amber": "Ambre",
   "option.midnightthoughts.enable_overlay": "Surimpression",
   "option.midnightthoughts.enable_image": "Afficher l'image",
   "option.midnightthoughts.enable_daily_summary": "Écran de bilan",
@@ -200,6 +202,7 @@
   "option.midnightthoughts.special_slide_chance": "Chance de diapositive rare",
   "option.midnightthoughts.theme": "Thème",
   "option.midnightthoughts.hud_position": "Position de l'indicateur de repos",
+  "option.midnightthoughts.hud_style": "Style de l'indicateur de repos",
   "option.midnightthoughts.hide_well_rested_hud": "Masquer l'indicateur de repos",
   "option.midnightthoughts.hide_sleeping_players_hud": "Masquer la liste des dormeurs",
   "option.midnightthoughts.serene_seasons_integration": "Intégration Serene Seasons",
@@ -261,6 +264,7 @@
   "option.midnightthoughts.special_slide_chance.tooltip": "La fréquence d'une diapositive rare plutôt qu'ordinaire.",
   "option.midnightthoughts.theme.tooltip": "L'apparence du bilan et de la liste des dormeurs. Sur un serveur, c'est le thème du serveur qui s'applique.",
   "option.midnightthoughts.hud_position.tooltip": "L'emplacement de l'indicateur de repos à l'écran.",
+  "option.midnightthoughts.hud_style.tooltip": "Les couleurs de l'indicateur de repos. Sur un serveur, le style du serveur est utilisé.",
   "option.midnightthoughts.hide_well_rested_hud.tooltip": "Supprime complètement l'indicateur de repos. L'effet continue d'agir.",
   "option.midnightthoughts.hide_sleeping_players_hud.tooltip": "Supprime la liste des joueurs actuellement au lit.",
   "option.midnightthoughts.serene_seasons_integration.tooltip": "Affiche le calendrier de Serene Seasons au survol du badge du jour dans le bilan.",
@@ -309,5 +313,7 @@
   "midnightthoughts.comfort.dark": "Pierre sombre",
   "midnightthoughts.comfort.calm": "Sommeil paisible",
   "midnightthoughts.comfort.nightmare": "Cauchemars ici",
-  "midnightthoughts.comfort.blocked": "Trop inconfortable pour dormir"
+  "midnightthoughts.comfort.blocked": "Trop inconfortable pour dormir",
+  "multiplayer.midnightthoughts.missing": "Ce serveur nécessite Midnight Thoughts %s. Installe-le pour rejoindre.",
+  "multiplayer.midnightthoughts.mismatch": "Ce serveur utilise Midnight Thoughts %s, mais tu as %s. Installe la même version pour rejoindre."
 }

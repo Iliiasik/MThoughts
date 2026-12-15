@@ -33,9 +33,8 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 
 public class NetworkHandler {
-    private static final String PROTOCOL_VERSION = "10";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
-            MTConstants.id("main"), () -> PROTOCOL_VERSION, PROTOCOL_VERSION::equals, PROTOCOL_VERSION::equals);
+            MTConstants.id("main"), () -> Handshake.PROTOCOL, Handshake.PROTOCOL::equals, Handshake.PROTOCOL::equals);
 
     private static int nextId;
 

@@ -1,6 +1,6 @@
 package mt.forge.mixin;
 
-import mt.client.ui.WellRestedHud;
+import mt.client.ui.hud.WellRestedHud;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraftforge.client.gui.overlay.ForgeGui;
 import org.spongepowered.asm.mixin.Mixin;

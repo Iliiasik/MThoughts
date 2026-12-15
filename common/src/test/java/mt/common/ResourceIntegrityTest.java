@@ -5,6 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import mt.client.ui.summary.SummaryConstants;
 import mt.client.ui.summary.SummaryLayout;
+import mt.config.MidnightThoughtsConfig;
 import org.junit.jupiter.api.Test;
 
 import java.awt.image.BufferedImage;
@@ -41,13 +42,16 @@ class ResourceIntegrityTest {
     private static final List<String> PLANCHET_TEXTURES = List.of("badge", "days", "stats_table");
 
     private static final List<String> SHARED_TEXTURES = List.of(
-            "overlay/nightmares/skull", "hud/scale", "hud/fill", "hud/well_rested",
-            "hud/mvp", "icon", "overlay/space/progress", "overlay/nightmares/progress",
+            "overlay/nightmares/skull", "icon", "overlay/space/progress", "overlay/nightmares/progress",
             "config/button", "config/button_hover", "config/slide_area", "config/slider",
             "config/slider_hover", "config/field", "config/field_active", "config/field_hover",
             "config/page_slider", "config/page_slider_hover",
             "config/curseforge", "config/modrinth", "config/menu_title", "config/menu_config", "config/delete", "config/delete_hover",
             "config/control_button", "config/control_button_hover", "config/modal", "config/drop", "config/error", "config/tooltip");
+
+    private static final List<String> HUD_TEXTURES = List.of(
+            "well_rested", "mvp", "scale", "fill",
+            "wr_first_level", "wr_second_level", "wr_third_level", "wr_fourth_level", "wr_fifth_level");
 
     private static final List<String> SPACE_TEXTURES = List.of(
             "blue_giant", "orange_dwarf", "quasi_star",
@@ -142,6 +146,20 @@ class ResourceIntegrityTest {
         for (String name : SHARED_TEXTURES) {
             Path file = assets().resolve("textures/gui/shared/" + name + ".png");
             assertTrue(Files.isRegularFile(file), "missing texture " + file);
+        }
+    }
+
+    @Test
+    void everyHudStyleShipsEveryTexture() throws IOException {
+        for (String style : MidnightThoughtsConfig.HUD_STYLES) {
+            for (String name : HUD_TEXTURES) {
+                Path file = assets().resolve("textures/gui/shared/hud/" + style + "/" + name + ".png");
+                assertTrue(Files.isRegularFile(file), "missing texture " + file);
+                Path moonlight = assets().resolve("textures/gui/shared/hud/" + MidnightThoughtsConfig.HUD_STYLE_MOONLIGHT + "/" + name + ".png");
+                BufferedImage image = ImageIO.read(file.toFile());
+                BufferedImage reference = ImageIO.read(moonlight.toFile());
+                assertEquals(reference.getWidth() + "x" + reference.getHeight(), image.getWidth() + "x" + image.getHeight(), "size of " + file);
+            }
         }
     }
 

@@ -177,6 +177,8 @@
   "option.midnightthoughts.hud_position.left": "Слева",
   "option.midnightthoughts.hud_position.bar": "Над панелью",
   "option.midnightthoughts.hud_position.right": "Справа",
+  "option.midnightthoughts.hud_style.moonlight": "Лунный свет",
+  "option.midnightthoughts.hud_style.amber": "Янтарь",
   "option.midnightthoughts.enable_overlay": "Оверлей сна",
   "option.midnightthoughts.enable_image": "Показывать картинку",
   "option.midnightthoughts.enable_daily_summary": "Экран сводки за день",
@@ -200,6 +202,7 @@
   "option.midnightthoughts.special_slide_chance": "Шанс редкого слайда",
   "option.midnightthoughts.theme": "Тема",
   "option.midnightthoughts.hud_position": "Положение HUD отдыха",
+  "option.midnightthoughts.hud_style": "Стиль HUD отдыха",
   "option.midnightthoughts.hide_well_rested_hud": "Скрыть HUD отдыха",
   "option.midnightthoughts.hide_sleeping_players_hud": "Скрыть список спящих",
   "option.midnightthoughts.serene_seasons_integration": "Интеграция с Serene Seasons",
@@ -261,6 +264,7 @@
   "option.midnightthoughts.special_slide_chance.tooltip": "Как часто вместо обычного слайда выпадает редкий.",
   "option.midnightthoughts.theme.tooltip": "Внешний вид сводки и списка спящих. На сервере используется тема сервера.",
   "option.midnightthoughts.hud_position.tooltip": "Где на экране находится индикатор отдыха.",
+  "option.midnightthoughts.hud_style.tooltip": "Цвета индикатора отдыха. На сервере используется стиль сервера.",
   "option.midnightthoughts.hide_well_rested_hud.tooltip": "Полностью убирает индикатор отдыха. Сам эффект продолжает работать.",
   "option.midnightthoughts.hide_sleeping_players_hud.tooltip": "Убирает список игроков, которые сейчас в кровати.",
   "option.midnightthoughts.serene_seasons_integration.tooltip": "Показывает календарь Serene Seasons при наведении на плашку дня в сводке.",
@@ -309,5 +313,7 @@
   "midnightthoughts.comfort.dark": "Тёмный камень",
   "midnightthoughts.comfort.calm": "Спокойный сон",
   "midnightthoughts.comfort.nightmare": "Здесь снятся кошмары",
-  "midnightthoughts.comfort.blocked": "Слишком неуютно для сна"
+  "midnightthoughts.comfort.blocked": "Слишком неуютно для сна",
+  "multiplayer.midnightthoughts.missing": "Для этого сервера нужен Midnight Thoughts %s. Установите его, чтобы войти.",
+  "multiplayer.midnightthoughts.mismatch": "На сервере стоит Midnight Thoughts %s, а у вас %s. Установите ту же версию, чтобы войти."
 }

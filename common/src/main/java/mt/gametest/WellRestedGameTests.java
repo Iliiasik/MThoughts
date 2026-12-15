@@ -9,8 +9,11 @@ import mt.server.WellRestedEffect;
 import mt.server.WellRestedState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtIo;
+import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.effect.MobEffect;
@@ -66,7 +69,28 @@ final class WellRestedGameTests {
         WellRestedState.of(player.get()).setTicksRemaining(ticks);
     }
 
-    static void storeLikeOldForge(TestContext ctx, UUID uuid) {
+    static boolean savesNoBonus(ServerPlayer player) {
+        ListTag attributes = player.saveWithoutId(new CompoundTag()).getList("Attributes", Tag.TAG_COMPOUND);
+        for (int i = 0; i < attributes.size(); i++) {
+            ListTag modifiers = attributes.getCompound(i).getList("Modifiers", Tag.TAG_COMPOUND);
+            for (int j = 0; j < modifiers.size(); j++) {
+                if (modifiers.getCompound(j).getString("Name").startsWith("midnightthoughts:")) return false;
+            }
+        }
+        return true;
+    }
+
+    static CompoundTag speedBonus(ServerPlayer player) {
+        AttributeInstance instance = player.getAttribute(Attributes.MOVEMENT_SPEED);
+        if (instance != null) {
+            for (AttributeModifier modifier : instance.getModifiers()) {
+                if (modifier.getName().startsWith("midnightthoughts:")) return modifier.save();
+            }
+        }
+        return new CompoundTag();
+    }
+
+    static void storeLikeOldForge(TestContext ctx, UUID uuid, CompoundTag savedSpeedBonus) {
         File file = ctx.server().getWorldPath(LevelResource.PLAYER_DATA_DIR).resolve(uuid + ".dat").toFile();
         try {
             CompoundTag tag = NbtIo.readCompressed(file);
@@ -75,6 +99,15 @@ final class WellRestedGameTests {
             forgeData.putString("othermod_note", "kept");
             tag.remove("midnightthoughts");
             tag.put("ForgeData", forgeData);
+            String speed = String.valueOf(ctx.server().registryAccess().registryOrThrow(Registries.ATTRIBUTE).getKey(Attributes.MOVEMENT_SPEED));
+            ListTag attributes = tag.getList("Attributes", Tag.TAG_COMPOUND);
+            for (int i = 0; i < attributes.size(); i++) {
+                CompoundTag attribute = attributes.getCompound(i);
+                if (!speed.equals(attribute.getString("Name"))) continue;
+                ListTag modifiers = attribute.getList("Modifiers", Tag.TAG_COMPOUND);
+                modifiers.add(savedSpeedBonus);
+                attribute.put("Modifiers", modifiers);
+            }
             NbtIo.writeCompressed(tag, file);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
@@ -222,7 +255,7 @@ final class WellRestedGameTests {
                         before[0] = WellRestedEffect.getTicksRemaining(player[0].get());
                         player[0] = ctx.rejoin(player[0], ctx.at(10, 1, 4));
                     })
-                    .idle(1)
+                    .idle(2)
                     .then(() -> {
                         ServerPlayer back = player[0].get();
                         ctx.check(WellRestedEffect.hasEffect(back), "the effect was lost on relog");
@@ -230,6 +263,36 @@ final class WellRestedGameTests {
                         int left = WellRestedEffect.getTicksRemaining(back);
                         ctx.check(left <= before[0] && left >= before[0] - 5, "time left jumped on relog: " + before[0] + " to " + left);
                         ctx.near(0.16F, bonus(back, Attributes.MOVEMENT_SPEED), "speed bonus after relog");
+                    });
+        }));
+
+        cases.add(new GameTestCase(ID, "bonuses_are_never_saved", "The bonuses live only in the game, so removing the mod leaves nothing on the player", 100, ctx -> {
+            MockPlayer player = ctx.join("Unsaved");
+            ctx.then(() -> WellRestedEffect.applyToPlayer(player.get(), 3))
+                    .idle(2)
+                    .then(() -> {
+                        ctx.near(0.16F, bonus(player.get(), Attributes.MOVEMENT_SPEED), "speed bonus while the effect runs");
+                        ctx.check(savesNoBonus(player.get()), "a bonus is saved with the player");
+                    });
+        }));
+
+        cases.add(new GameTestCase(ID, "relogging_keeps_extra_health", "Relogging keeps the bonus health, also when some of it was lost", 200, ctx -> {
+            MockPlayer[] player = {ctx.join("Healthy")};
+            ctx.then(() -> WellRestedEffect.applyToPlayer(player[0].get(), 3))
+                    .idle(2)
+                    .then(() -> {
+                        player[0].get().getFoodData().setFoodLevel(17);
+                        player[0].get().getFoodData().setSaturation(0.0F);
+                        player[0].get().setHealth(23.0F);
+                        player[0] = ctx.rejoin(player[0], ctx.at(10, 1, 4));
+                    })
+                    .idle(2)
+                    .then(() -> {
+                        ServerPlayer back = player[0].get();
+                        ctx.near(6.0F, bonus(back, Attributes.MAX_HEALTH), "health bonus after relog");
+                        ctx.near(26.0F, back.getMaxHealth(), "max health after relog");
+                        ctx.near(23.0F, back.getHealth(), "health after relog");
+                        ctx.equal(1, speedModifiers(back), "speed bonuses after relog");
                     });
         }));
 
@@ -292,6 +355,25 @@ final class WellRestedGameTests {
                     });
         }));
 
+        cases.add(new GameTestCase(ID, "leaving_the_end_keeps_lost_health", "Leaving the End keeps health that was lost while the bonus was on", 200, ctx -> {
+            MockPlayer player = ctx.join("Wounded");
+            ctx.then(() -> WellRestedEffect.applyToPlayer(player.get(), 3))
+                    .idle(2)
+                    .then(() -> {
+                        player.get().getFoodData().setFoodLevel(17);
+                        player.get().getFoodData().setSaturation(0.0F);
+                        player.get().setHealth(23.0F);
+                        player.respawn(true);
+                        player.moveTo(ctx.level(), ctx.at(10, 1, 4));
+                    })
+                    .idle(2)
+                    .then(() -> {
+                        ServerPlayer back = player.get();
+                        ctx.near(26.0F, back.getMaxHealth(), "max health after leaving the End");
+                        ctx.near(23.0F, back.getHealth(), "health after leaving the End");
+                    });
+        }));
+
         cases.add(new GameTestCase(ID, "plain_respawn_starts_clean", "A respawn without player data starts without the effect", 100, ctx -> {
             MockPlayer player = ctx.join("Restarted");
             ctx.then(() -> WellRestedEffect.applyToPlayer(player.get(), 3))
@@ -312,16 +394,20 @@ final class WellRestedGameTests {
             ctx.then(() -> WellRestedEffect.applyToPlayer(player[0].get(), 3))
                     .idle(5)
                     .then(() -> {
+                        CompoundTag savedSpeedBonus = speedBonus(player[0].get());
+                        ctx.check(!savedSpeedBonus.isEmpty(), "the effect gave no speed bonus");
                         player[0].leave();
-                        storeLikeOldForge(ctx, player[0].uuid());
+                        storeLikeOldForge(ctx, player[0].uuid(), savedSpeedBonus);
                         player[0] = ctx.rejoin(player[0], ctx.at(10, 1, 4));
                     })
-                    .idle(1)
+                    .idle(2)
                     .then(() -> {
                         ServerPlayer back = player[0].get();
                         ctx.check(WellRestedEffect.hasEffect(back), "the effect saved by 1.6.5 was lost");
                         ctx.equal(3, WellRestedEffect.getLevel(back), "level after the update");
                         ctx.near(0.16F, bonus(back, Attributes.MOVEMENT_SPEED), "speed bonus after the update");
+                        ctx.equal(1, speedModifiers(back), "speed bonuses after the update");
+                        ctx.check(savesNoBonus(back), "the bonus saved by 1.6.5 is still saved with the player");
                         CompoundTag saved = back.saveWithoutId(new CompoundTag());
                         CompoundTag forgeData = saved.getCompound("ForgeData");
                         ctx.check(forgeData.getAllKeys().stream().noneMatch(key -> key.startsWith("mt_")), "old keys stayed: " + forgeData.getAllKeys());

@@ -1,4 +1,4 @@
-package mt.client.ui;
+package mt.client.ui.hud;
 
 import org.junit.jupiter.api.Test;
 

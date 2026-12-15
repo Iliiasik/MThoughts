@@ -179,6 +179,64 @@ class WellRestedStateTest {
     }
 
     @Test
+    void loadingARunningEffectAsksToPutItsBonusesBackWithTheSavedHealth() {
+        CompoundTag player = new CompoundTag();
+        running(3, 1200, false).write(player);
+        player.putFloat(WellRestedState.HEALTH, 23.0F);
+
+        WellRestedState loaded = WellRestedState.read(player);
+
+        assertTrue(loaded.takeReattach());
+        assertFalse(loaded.takeReattach());
+        assertEquals(23.0F, loaded.takeHealthToRestore());
+        assertEquals(0.0F, loaded.takeHealthToRestore());
+    }
+
+    @Test
+    void anEffectSavedByOldForgeAlsoPutsItsBonusesBack() {
+        CompoundTag player = new CompoundTag();
+        player.put(WellRestedState.LEGACY_KEY, legacy());
+        player.putFloat(WellRestedState.HEALTH, 18.5F);
+
+        WellRestedState loaded = WellRestedState.read(player);
+
+        assertTrue(loaded.takeReattach());
+        assertEquals(18.5F, loaded.takeHealthToRestore());
+    }
+
+    @Test
+    void loadingWithoutAnEffectPutsNothingBack() {
+        CompoundTag player = new CompoundTag();
+        player.putFloat(WellRestedState.HEALTH, 20.0F);
+
+        WellRestedState loaded = WellRestedState.read(player);
+
+        assertFalse(loaded.takeReattach());
+        assertEquals(0.0F, loaded.takeHealthToRestore());
+    }
+
+    @Test
+    void anEffectThatEndsAfterLoadingPutsNothingBack() {
+        CompoundTag player = new CompoundTag();
+        running(3, 1200, false).write(player);
+        player.putFloat(WellRestedState.HEALTH, 23.0F);
+        WellRestedState loaded = WellRestedState.read(player);
+
+        loaded.stop();
+
+        assertFalse(loaded.takeReattach());
+        assertEquals(0.0F, loaded.takeHealthToRestore());
+    }
+
+    @Test
+    void startingAnEffectNeverAsksToPutBonusesBack() {
+        WellRestedState state = running(3, 1200, false);
+
+        assertFalse(state.takeReattach());
+        assertFalse(state.respawned(26.0F).takeReattach());
+    }
+
+    @Test
     void leavingTheEndCarriesTheEffectAndAsksToReapplyItsBonuses() {
         WellRestedState state = running(3, 900, true);
         state.setPhase(2);

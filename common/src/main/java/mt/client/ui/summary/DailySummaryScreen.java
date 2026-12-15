@@ -1,7 +1,6 @@
-package mt.client.ui;
+package mt.client.ui.summary;
 
 import mt.client.ui.engine.RenderUtils;
-import mt.client.ui.summary.*;
 import mt.config.MidnightThoughtsConfig;
 import mt.network.packet.DailySummaryPacket;
 import net.minecraft.Util;

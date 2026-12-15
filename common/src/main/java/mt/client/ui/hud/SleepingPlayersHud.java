@@ -1,4 +1,4 @@
-package mt.client.ui;
+package mt.client.ui.hud;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import mt.client.ui.engine.RenderUtils;

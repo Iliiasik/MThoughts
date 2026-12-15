@@ -177,6 +177,8 @@
   "option.midnightthoughts.hud_position.left": "Po lewej",
   "option.midnightthoughts.hud_position.bar": "Nad paskiem",
   "option.midnightthoughts.hud_position.right": "Po prawej",
+  "option.midnightthoughts.hud_style.moonlight": "Światło księżyca",
+  "option.midnightthoughts.hud_style.amber": "Bursztyn",
   "option.midnightthoughts.enable_overlay": "Nakładka snu",
   "option.midnightthoughts.enable_image": "Pokaż obraz",
   "option.midnightthoughts.enable_daily_summary": "Ekran podsumowania",
@@ -200,6 +202,7 @@
   "option.midnightthoughts.special_slide_chance": "Szansa na rzadki slajd",
   "option.midnightthoughts.theme": "Motyw",
   "option.midnightthoughts.hud_position": "Pozycja HUD wypoczęcia",
+  "option.midnightthoughts.hud_style": "Styl HUD wypoczęcia",
   "option.midnightthoughts.hide_well_rested_hud": "Ukryj HUD wypoczęcia",
   "option.midnightthoughts.hide_sleeping_players_hud": "Ukryj listę śpiących graczy",
   "option.midnightthoughts.serene_seasons_integration": "Integracja z Serene Seasons",
@@ -261,6 +264,7 @@
   "option.midnightthoughts.special_slide_chance.tooltip": "Jak często zamiast zwykłego slajdu pojawia się rzadki.",
   "option.midnightthoughts.theme.tooltip": "Wygląd podsumowania i listy śpiących graczy. Na serwerze obowiązuje motyw serwera.",
   "option.midnightthoughts.hud_position.tooltip": "Gdzie na ekranie znajduje się wskaźnik wypoczęcia.",
+  "option.midnightthoughts.hud_style.tooltip": "Kolory wskaźnika wypoczęcia. Na serwerze używany jest styl serwera.",
   "option.midnightthoughts.hide_well_rested_hud.tooltip": "Całkowicie usuwa wskaźnik wypoczęcia. Sam efekt nadal działa.",
   "option.midnightthoughts.hide_sleeping_players_hud.tooltip": "Usuwa listę graczy, którzy są w łóżku.",
   "option.midnightthoughts.serene_seasons_integration.tooltip": "Pokazuje kalendarz Serene Seasons po najechaniu na plakietkę dnia w podsumowaniu.",
@@ -309,5 +313,7 @@
   "midnightthoughts.comfort.dark": "Ciemny kamień",
   "midnightthoughts.comfort.calm": "Spokojny sen",
   "midnightthoughts.comfort.nightmare": "Tu śnią się koszmary",
-  "midnightthoughts.comfort.blocked": "Zbyt niewygodnie, by spać"
+  "midnightthoughts.comfort.blocked": "Zbyt niewygodnie, by spać",
+  "multiplayer.midnightthoughts.missing": "Ten serwer wymaga Midnight Thoughts %s. Zainstaluj go, aby dołączyć.",
+  "multiplayer.midnightthoughts.mismatch": "Ten serwer używa Midnight Thoughts %s, a ty masz %s. Zainstaluj tę samą wersję, aby dołączyć."
 }

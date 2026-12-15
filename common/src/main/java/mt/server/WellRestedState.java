@@ -18,6 +18,7 @@ public final class WellRestedState {
     static final String MVP = "mt_well_rested_mvp_flag";
     static final String ATTRIBUTES = "mt_well_rested_attributes";
     static final String EFFECTS = "mt_well_rested_effects";
+    static final String HEALTH = "Health";
     private static final List<String> KEYS = List.of(LEVEL, TICKS, PHASE, MVP, ATTRIBUTES, EFFECTS);
     private static final String SEPARATOR = ";";
 
@@ -29,6 +30,7 @@ public final class WellRestedState {
     private Set<String> attributes = Set.of();
     private Set<String> effects = Set.of();
     private float healthToRestore;
+    private boolean reattach;
 
     public static WellRestedState of(ServerPlayer player) {
         return ((WellRestedHolder) player).midnightthoughts$wellRested();
@@ -38,6 +40,10 @@ public final class WellRestedState {
         CompoundTag legacy = playerTag.getCompound(LEGACY_KEY);
         WellRestedState state = load(playerTag.contains(KEY, Tag.TAG_COMPOUND) ? playerTag.getCompound(KEY) : legacy);
         KEYS.forEach(legacy::remove);
+        if (state.running) {
+            state.reattach = true;
+            state.healthToRestore = playerTag.getFloat(HEALTH);
+        }
         return state;
     }
 
@@ -97,6 +103,7 @@ public final class WellRestedState {
         phase = -1;
         mvp = false;
         healthToRestore = 0;
+        reattach = false;
     }
 
     boolean running() {
@@ -147,6 +154,12 @@ public final class WellRestedState {
         float health = healthToRestore;
         healthToRestore = 0;
         return health;
+    }
+
+    boolean takeReattach() {
+        boolean wanted = reattach;
+        reattach = false;
+        return wanted;
     }
 
     private static Set<String> ids(String joined) {

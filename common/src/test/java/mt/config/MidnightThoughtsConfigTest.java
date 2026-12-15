@@ -291,6 +291,23 @@ class MidnightThoughtsConfigTest {
     }
 
     @Test
+    void unknownHudStyleIsResetToMoonlight() throws IOException {
+        writeConfig("{\"ui\":{\"wellRestedHudStyle\":\"../evil\"}}");
+
+        assertEquals("moonlight", MidnightThoughtsConfig.load().getUi().wellRestedHudStyle);
+    }
+
+    @Test
+    void hudStyleDefaultsToMoonlightAndEveryStyleIsPreserved() throws IOException {
+        writeConfig("{}");
+        assertEquals("moonlight", MidnightThoughtsConfig.load().getUi().wellRestedHudStyle);
+        for (String style : new String[]{"moonlight", "amber"}) {
+            writeConfig("{\"ui\":{\"wellRestedHudStyle\":\"" + style + "\"}}");
+            assertEquals(style, MidnightThoughtsConfig.load().getUi().wellRestedHudStyle);
+        }
+    }
+
+    @Test
     void summaryScaleDefaultsToOne() throws IOException {
         writeConfig("{}");
 
@@ -634,6 +651,7 @@ class MidnightThoughtsConfigTest {
         o.enableSpaceObjects = !o.enableSpaceObjects;
         o.showSlideProgress = !o.showSlideProgress;
         server.getUi().wellRestedHudPosition = MidnightThoughtsConfig.HUD_POSITION_BAR;
+        server.getUi().wellRestedHudStyle = MidnightThoughtsConfig.HUD_STYLE_AMBER;
         server.getUi().hideWellRestedHud = !server.getUi().hideWellRestedHud;
         server.getUi().hideSleepingPlayersHud = !server.getUi().hideSleepingPlayersHud;
         server.getIntegrations().sereneSeasons = !server.getIntegrations().sereneSeasons;
@@ -654,14 +672,14 @@ class MidnightThoughtsConfigTest {
         if (fields) {
             MidnightThoughtsConfig.SleepOverlaySettings o = config.getSleepOverlay();
             MidnightThoughtsConfig.UISettings ui = config.getUi();
-            return List.of(ui.wellRestedHudPosition, o.fadeInDurationMs, o.fadeOutDurationMs, o.overlayFadeInMs,
+            return List.of(ui.wellRestedHudPosition, ui.wellRestedHudStyle, o.fadeInDurationMs, o.fadeOutDurationMs, o.overlayFadeInMs,
                     o.overlayFadeOutMs, o.overlayOpacity, o.textOpacity, o.imageOpacity, o.specialSlideChance,
                     o.enableOverlay, o.enableImage, o.enableDailySummaryScreen, o.userContentReplaces,
                     o.hideChatWhenSleeping, o.hideHudMessagesWhenSleeping, o.textScale, o.imageScale,
                     ui.hideWellRestedHud, ui.hideSleepingPlayersHud, o.enableStarDust, o.enableSpaceObjects,
                     config.getIntegrations().sereneSeasons, config.getIntegrations().eclipticSeasons, o.showSlideProgress);
         }
-        return List.of(config.getWellRestedHudPosition(), config.getFadeInDurationMs(), config.getFadeOutDurationMs(),
+        return List.of(config.getWellRestedHudPosition(), config.getWellRestedHudStyle(), config.getFadeInDurationMs(), config.getFadeOutDurationMs(),
                 config.getOverlayFadeInMs(), config.getOverlayFadeOutMs(), config.getOverlayOpacity(),
                 config.getTextOpacity(), config.getImageOpacity(), config.getSpecialSlideChance(),
                 config.isEnableOverlay(), config.isEnableImage(), config.isEnableDailySummaryScreen(),

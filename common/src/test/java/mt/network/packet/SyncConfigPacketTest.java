@@ -19,6 +19,7 @@ class SyncConfigPacketTest {
             true, false, true, false, true,
             "magic",
             "bar",
+            "amber",
             true, true, false, true, false, 0.75f, 1.25f, true, true, false, 300, 200
     );
 
@@ -49,7 +50,7 @@ class SyncConfigPacketTest {
                 1, 2, 3, 4,
                 0.0f, 0.5f, 1.0f, 0.25f,
                 value, value, value, value, value,
-                "magic", "bar",
+                "magic", "bar", "amber",
                 value, value, value, value, value, 0.75f, 1.25f, value, value, value, 5, 6
         );
     }
@@ -59,7 +60,7 @@ class SyncConfigPacketTest {
                 1000, 2000, 300, 400,
                 0.1f, 0.2f, 0.3f, 0.4f,
                 true, false, true, false, true,
-                theme, "bar",
+                theme, "bar", "amber",
                 true, true, false, true, false, 0.75f, 1.25f, true, true, false, 300, 200
         );
     }
@@ -69,7 +70,17 @@ class SyncConfigPacketTest {
                 1000, 2000, 300, 400,
                 0.1f, 0.2f, 0.3f, 0.4f,
                 true, false, true, false, true,
-                "magic", position,
+                "magic", position, "amber",
+                true, true, false, true, false, 0.75f, 1.25f, true, true, false, 300, 200
+        );
+    }
+
+    private static SyncConfigPacket withHudStyle(String style) {
+        return new SyncConfigPacket(
+                1000, 2000, 300, 400,
+                0.1f, 0.2f, 0.3f, 0.4f,
+                true, false, true, false, true,
+                "magic", "bar", style,
                 true, true, false, true, false, 0.75f, 1.25f, true, true, false, 300, 200
         );
     }
@@ -84,7 +95,7 @@ class SyncConfigPacketTest {
 
     @Test
     void theRecordStillCarriesEveryConfiguredValue() {
-        assertEquals(27, SyncConfigPacket.class.getRecordComponents().length,
+        assertEquals(28, SyncConfigPacket.class.getRecordComponents().length,
                 "a config field was added or removed without updating the wire format");
     }
 
@@ -132,8 +143,9 @@ class SyncConfigPacketTest {
         int thirteenBooleans = 13;
         int theme = 1 + "magic".getBytes(StandardCharsets.UTF_8).length;
         int hudPosition = 1 + "bar".getBytes(StandardCharsets.UTF_8).length;
+        int hudStyle = 1 + "amber".getBytes(StandardCharsets.UTF_8).length;
 
-        assertEquals(sixVarInts + sixFloats + thirteenBooleans + theme + hudPosition,
+        assertEquals(sixVarInts + sixFloats + thirteenBooleans + theme + hudPosition + hudStyle,
                 buf.readableBytes(),
                 "wire format changed, bump the protocol version before shipping this");
     }
@@ -154,7 +166,7 @@ class SyncConfigPacketTest {
                 Integer.MIN_VALUE, Integer.MAX_VALUE, 0, -1,
                 Float.MIN_VALUE, Float.MAX_VALUE, -0.0f, 1.0E-10f,
                 true, false, true, false, true,
-                "classic", "left",
+                "classic", "left", "moonlight",
                 true, true, false, true, false, -0.0f, 1.0E-10f, false, false, true, Integer.MIN_VALUE, Integer.MAX_VALUE
         );
 
@@ -176,9 +188,17 @@ class SyncConfigPacketTest {
     }
 
     @Test
+    void allHudStylesSurviveTheRoundTrip() {
+        for (String style : new String[]{"moonlight", "amber"}) {
+            assertEquals(style, roundTrip(withHudStyle(style)).wellRestedHudStyle());
+        }
+    }
+
+    @Test
     void emptyStringsSurviveTheRoundTrip() {
         assertEquals("", roundTrip(withTheme("")).theme());
         assertEquals("", roundTrip(withHudPosition("")).wellRestedHudPosition());
+        assertEquals("", roundTrip(withHudStyle("")).wellRestedHudStyle());
     }
 
     @Test
@@ -198,6 +218,7 @@ class SyncConfigPacketTest {
         assertEquals(1000, BASE.minSlideDisplayTimeMs());
         assertEquals("magic", BASE.theme());
         assertEquals("bar", BASE.wellRestedHudPosition());
+        assertEquals("amber", BASE.wellRestedHudStyle());
         assertTrue(BASE.enableOverlay());
     }
 }

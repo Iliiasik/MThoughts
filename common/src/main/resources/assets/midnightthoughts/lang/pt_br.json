@@ -177,6 +177,8 @@
   "option.midnightthoughts.hud_position.left": "À esquerda",
   "option.midnightthoughts.hud_position.bar": "Acima da barra",
   "option.midnightthoughts.hud_position.right": "À direita",
+  "option.midnightthoughts.hud_style.moonlight": "Luar",
+  "option.midnightthoughts.hud_style.amber": "Âmbar",
   "option.midnightthoughts.enable_overlay": "Sobreposição",
   "option.midnightthoughts.enable_image": "Mostrar imagem",
   "option.midnightthoughts.enable_daily_summary": "Tela de resumo",
@@ -200,6 +202,7 @@
   "option.midnightthoughts.special_slide_chance": "Chance de slide raro",
   "option.midnightthoughts.theme": "Tema",
   "option.midnightthoughts.hud_position": "Posição do HUD de descanso",
+  "option.midnightthoughts.hud_style": "Estilo do HUD de descanso",
   "option.midnightthoughts.hide_well_rested_hud": "Ocultar o HUD de descanso",
   "option.midnightthoughts.hide_sleeping_players_hud": "Ocultar o HUD de jogadores dormindo",
   "option.midnightthoughts.serene_seasons_integration": "Integração com Serene Seasons",
@@ -261,6 +264,7 @@
   "option.midnightthoughts.special_slide_chance.tooltip": "Com que frequência um slide raro aparece no lugar de um comum.",
   "option.midnightthoughts.theme.tooltip": "A aparência do resumo e do HUD de jogadores dormindo. Em um servidor, vale o tema do servidor.",
   "option.midnightthoughts.hud_position.tooltip": "Onde o indicador de descanso fica na tela.",
+  "option.midnightthoughts.hud_style.tooltip": "As cores do indicador de descanso. Em um servidor, o estilo do servidor é usado.",
   "option.midnightthoughts.hide_well_rested_hud.tooltip": "Remove totalmente o indicador de descanso. O efeito continua ativo.",
   "option.midnightthoughts.hide_sleeping_players_hud.tooltip": "Remove a lista de jogadores que estão na cama.",
   "option.midnightthoughts.serene_seasons_integration.tooltip": "Mostra o calendário do Serene Seasons ao passar o mouse sobre o selo do dia no resumo.",
@@ -309,5 +313,7 @@
   "midnightthoughts.comfort.dark": "Pedra escura",
   "midnightthoughts.comfort.calm": "Sono tranquilo",
   "midnightthoughts.comfort.nightmare": "Aqui há pesadelos",
-  "midnightthoughts.comfort.blocked": "Desconfortável demais para dormir"
+  "midnightthoughts.comfort.blocked": "Desconfortável demais para dormir",
+  "multiplayer.midnightthoughts.missing": "Este servidor requer Midnight Thoughts %s. Instale-o para entrar.",
+  "multiplayer.midnightthoughts.mismatch": "Este servidor usa Midnight Thoughts %s, mas você tem %s. Instale a mesma versão para entrar."
 }

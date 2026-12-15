@@ -1,4 +1,4 @@
-package mt.client.ui;
+package mt.client.ui.hud;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import mt.MTConstants;
@@ -9,19 +9,15 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 
-public class WellRestedHud {
-    private static final ResourceLocation SCALE_TEXTURE = MTConstants.id("textures/gui/shared/hud/scale.png");
-    private static final ResourceLocation FILL_TEXTURE = MTConstants.id("textures/gui/shared/hud/fill.png");
-    private static final ResourceLocation ICON_TEXTURE = MTConstants.id("textures/gui/shared/hud/well_rested.png");
-    private static final ResourceLocation MVP_ICON_TEXTURE = MTConstants.id("textures/gui/shared/hud/mvp.png");
+import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
-    private static final ResourceLocation[] LEVEL_TEXTURES = {
-            MTConstants.id("textures/gui/shared/hud/wr_first_level.png"),
-            MTConstants.id("textures/gui/shared/hud/wr_second_level.png"),
-            MTConstants.id("textures/gui/shared/hud/wr_third_level.png"),
-            MTConstants.id("textures/gui/shared/hud/wr_fourth_level.png"),
-            MTConstants.id("textures/gui/shared/hud/wr_fifth_level.png")
-    };
+public class WellRestedHud {
+    private static final List<String> LEVEL_NAMES = List.of("first", "second", "third", "fourth", "fifth");
+    private static final Map<String, Textures> STYLES = MidnightThoughtsConfig.HUD_STYLES.stream()
+            .collect(Collectors.toMap(Function.identity(), Textures::of));
 
     private static final int TEX_SCALE_W = 54;
     private static final int TEX_SCALE_H = 9;
@@ -62,8 +58,9 @@ public class WellRestedHud {
         int totalTicks = WellRestedClientState.getTotalTicks();
 
         boolean isMvp = WellRestedClientState.isMvp();
-        ResourceLocation activeIcon = isMvp ? MVP_ICON_TEXTURE : ICON_TEXTURE;
-        ResourceLocation levelIcon = levelTexture(level, isMvp);
+        Textures textures = textures(MidnightThoughtsConfig.getInstance().getWellRestedHudStyle());
+        ResourceLocation activeIcon = isMvp ? textures.mvp() : textures.icon();
+        ResourceLocation levelIcon = textures.level(level, isMvp);
 
         String position = MidnightThoughtsConfig.getInstance().getWellRestedHudPosition();
         int levelSpace = levelIcon == null ? 0 : LEVEL_GUI_SIZE + GAP;
@@ -95,22 +92,22 @@ public class WellRestedHud {
                     TEX_LEVEL_SIZE, TEX_LEVEL_SIZE, TEX_LEVEL_SIZE, TEX_LEVEL_SIZE);
         }
 
-        blit(graphics, SCALE_TEXTURE, barX, barY, TEX_SCALE_W, BAR_GUI_H,
+        blit(graphics, textures.scale(), barX, barY, TEX_SCALE_W, BAR_GUI_H,
                 TEX_SCALE_W, TEX_SCALE_H, TEX_SCALE_W, TEX_SCALE_H);
 
         int visibleFillW = fillWidth(ticksRemaining, totalTicks);
         if (visibleFillW > 0) {
             int fillGuiX = barX + FILL_INSET;
             int fillGuiY = barY + (BAR_GUI_H - TEX_FILL_H) / 2;
-            blit(graphics, FILL_TEXTURE, fillGuiX, fillGuiY, visibleFillW, TEX_FILL_H,
+            blit(graphics, textures.fill(), fillGuiX, fillGuiY, visibleFillW, TEX_FILL_H,
                     visibleFillW, TEX_FILL_H, TEX_FILL_W, TEX_FILL_H);
         }
 
         RenderSystem.disableBlend();
     }
 
-    static ResourceLocation levelTexture(int level, boolean mvp) {
-        return !mvp && level >= 1 && level <= LEVEL_TEXTURES.length ? LEVEL_TEXTURES[level - 1] : null;
+    static Textures textures(String style) {
+        return STYLES.getOrDefault(style, STYLES.get(MidnightThoughtsConfig.HUD_STYLE_MOONLIGHT));
     }
 
     static int fillWidth(int ticksRemaining, int totalTicks) {
@@ -123,5 +120,19 @@ public class WellRestedHud {
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         graphics.blit(texture, x, y, guiW, guiH, 0.0f, 0.0f, srcW, srcH, texW, texH);
+    }
+
+    record Textures(ResourceLocation icon, ResourceLocation mvp, ResourceLocation scale, ResourceLocation fill,
+            List<ResourceLocation> levels) {
+        private static Textures of(String style) {
+            String folder = "textures/gui/shared/hud/" + style + "/";
+            return new Textures(MTConstants.id(folder + "well_rested.png"), MTConstants.id(folder + "mvp.png"),
+                    MTConstants.id(folder + "scale.png"), MTConstants.id(folder + "fill.png"),
+                    LEVEL_NAMES.stream().map(name -> MTConstants.id(folder + "wr_" + name + "_level.png")).toList());
+        }
+
+        ResourceLocation level(int level, boolean mvp) {
+            return !mvp && level >= 1 && level <= levels.size() ? levels.get(level - 1) : null;
+        }
     }
 }

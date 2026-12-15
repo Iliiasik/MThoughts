@@ -177,6 +177,8 @@
   "option.midnightthoughts.hud_position.left": "Left side",
   "option.midnightthoughts.hud_position.bar": "Above the hotbar",
   "option.midnightthoughts.hud_position.right": "Right side",
+  "option.midnightthoughts.hud_style.moonlight": "Moonlight",
+  "option.midnightthoughts.hud_style.amber": "Amber",
   "option.midnightthoughts.enable_overlay": "Sleep overlay",
   "option.midnightthoughts.enable_image": "Show image",
   "option.midnightthoughts.enable_daily_summary": "Daily summary screen",
@@ -200,6 +202,7 @@
   "option.midnightthoughts.special_slide_chance": "Rare slide chance",
   "option.midnightthoughts.theme": "Theme",
   "option.midnightthoughts.hud_position": "Well Rested HUD position",
+  "option.midnightthoughts.hud_style": "Well Rested HUD style",
   "option.midnightthoughts.hide_well_rested_hud": "Hide the Well Rested HUD",
   "option.midnightthoughts.hide_sleeping_players_hud": "Hide the sleeping players HUD",
   "option.midnightthoughts.serene_seasons_integration": "Serene Seasons integration",
@@ -261,6 +264,7 @@
   "option.midnightthoughts.special_slide_chance.tooltip": "How often a rare slide is drawn instead of an ordinary one.",
   "option.midnightthoughts.theme.tooltip": "The look of the daily summary and the sleeping players HUD. On a server, the server's theme is used.",
   "option.midnightthoughts.hud_position.tooltip": "Where the Well Rested indicator sits on screen.",
+  "option.midnightthoughts.hud_style.tooltip": "The colors of the Well Rested indicator. On a server, the server's style is used.",
   "option.midnightthoughts.hide_well_rested_hud.tooltip": "Removes the Well Rested indicator entirely. The effect still works.",
   "option.midnightthoughts.hide_sleeping_players_hud.tooltip": "Removes the list of players currently in bed.",
   "option.midnightthoughts.serene_seasons_integration.tooltip": "Shows the Serene Seasons calendar when you hover over the day badge in the summary.",
@@ -309,5 +313,7 @@
   "midnightthoughts.comfort.dark": "Dark stone",
   "midnightthoughts.comfort.calm": "Calm sleep",
   "midnightthoughts.comfort.nightmare": "Nightmares here",
-  "midnightthoughts.comfort.blocked": "Too uncomfortable to sleep"
+  "midnightthoughts.comfort.blocked": "Too uncomfortable to sleep",
+  "multiplayer.midnightthoughts.missing": "This server requires Midnight Thoughts %s. Install it to join.",
+  "multiplayer.midnightthoughts.mismatch": "This server runs Midnight Thoughts %s, but you have %s. Install the same version to join."
 }

@@ -65,12 +65,14 @@ public class WellRestedEffect {
         int phaseTicks = totalTicks / PHASES;
         int phase = phaseTicks > 0 ? Math.min((totalTicks - ticksRemaining) / phaseTicks, PHASES - 1) : 0;
 
+        boolean reattach = state.takeReattach();
         if (state.phase() != phase) {
             state.setPhase(phase);
             WellRestedBuffs.apply(player, level, phase, ticksRemaining, totalTicks);
-            syncAttributes(player);
-            float health = state.takeHealthToRestore();
-            if (health > 0) player.setHealth(Math.min(health, player.getMaxHealth()));
+            settle(player, state);
+        } else if (reattach) {
+            WellRestedBuffs.reattach(player, level, phase);
+            settle(player, state);
         }
 
         if (level.regenBonus > 0 && ticksRemaining % REGEN_INTERVAL_TICKS == 0) {
@@ -79,6 +81,12 @@ public class WellRestedEffect {
                 player.setHealth(Math.min(player.getHealth() + maxHealth * level.regenBonus * 0.5f, maxHealth));
             }
         }
+    }
+
+    private static void settle(ServerPlayer player, WellRestedState state) {
+        syncAttributes(player);
+        float health = state.takeHealthToRestore();
+        if (health > 0) player.setHealth(Math.min(health, player.getMaxHealth()));
     }
 
     private static void expire(ServerPlayer player) {
