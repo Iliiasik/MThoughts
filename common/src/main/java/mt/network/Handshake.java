@@ -21,15 +21,18 @@ public final class Handshake {
     }
 
     public static Optional<Component> rejection(boolean understood, FriendlyByteBuf reply, String serverVersion) {
+        Component server = brand("Midnight Thoughts " + serverVersion);
         if (!understood) {
-            return Optional.of(Component.translatableWithFallback(KEY + "missing",
-                    "This server requires Midnight Thoughts %s. Install it to join.", serverVersion));
+            return Optional.of(Component.translatableWithFallback(KEY + "missing", "This server requires %s. Install it to join.", server));
         }
         String protocol = reply.readUtf();
         String clientVersion = reply.readUtf();
         if (PROTOCOL.equals(protocol)) return Optional.empty();
         return Optional.of(Component.translatableWithFallback(KEY + "mismatch",
-                "This server runs Midnight Thoughts %s, but you have %s. Install the same version to join.", serverVersion,
-                clientVersion));
+                "This server runs %s, but you have %s. Install the same version to join.", server, brand(clientVersion)));
+    }
+
+    private static Component brand(String text) {
+        return Component.literal(text).withStyle(style -> style.withColor(MTConstants.BRAND_COLOR));
     }
 }

@@ -48,6 +48,7 @@
   "screen.midnightthoughts.config.status.loading": "Chargement des réglages du serveur...",
   "screen.midnightthoughts.config.status.operator": "Tu es opérateur : les changements s'appliquent au serveur pour tous les joueurs.",
   "screen.midnightthoughts.config.status.readonly": "Ici, les réglages du serveur sont en lecture seule. Tu peux changer tes réglages personnels.",
+  "screen.midnightthoughts.config.status.unavailable": "Ce serveur n'a pas Midnight Thoughts, ses réglages ne sont donc pas disponibles ici.",
   "screen.midnightthoughts.config.conflict": "Réglages modifiés",
   "screen.midnightthoughts.config.conflict.message": "Les réglages du serveur ont changé après l'ouverture de cette fenêtre.",
   "screen.midnightthoughts.config.overwrite": "Écraser",
@@ -314,6 +315,6 @@
   "midnightthoughts.comfort.calm": "Sommeil paisible",
   "midnightthoughts.comfort.nightmare": "Cauchemars ici",
   "midnightthoughts.comfort.blocked": "Trop inconfortable pour dormir",
-  "multiplayer.midnightthoughts.missing": "Ce serveur nécessite Midnight Thoughts %s. Installe-le pour rejoindre.",
-  "multiplayer.midnightthoughts.mismatch": "Ce serveur utilise Midnight Thoughts %s, mais tu as %s. Installe la même version pour rejoindre."
+  "multiplayer.midnightthoughts.missing": "Ce serveur nécessite %s. Installe-le pour rejoindre.",
+  "multiplayer.midnightthoughts.mismatch": "Ce serveur utilise %s, mais tu as %s. Installe la même version pour rejoindre."
 }

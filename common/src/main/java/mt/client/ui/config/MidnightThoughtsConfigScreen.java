@@ -90,7 +90,7 @@ public class MidnightThoughtsConfigScreen extends Screen {
     private static final long MAIN_OUT_MS = 450;
     private static final long IN_MS = 300;
     private static final ConfigTab[] EDITORS = {ConfigTab.SLIDES, ConfigTab.ACHIEVEMENTS, ConfigTab.WELL_RESTED};
-    private static final String[] STATUSES = {"local", "loading", "singleplayer", "host", "operator", "readonly"};
+    private static final String[] STATUSES = {"local", "loading", "singleplayer", "host", "operator", "readonly", "unavailable"};
 
     private final Screen parent;
     private final NightSky sky = new NightSky();
@@ -132,7 +132,7 @@ public class MidnightThoughtsConfigScreen extends Screen {
         long now = Util.getMillis();
         Dropdown.close();
         sky.reset(now);
-        idMenu.resize(MARGIN, width - MARGIN, height - MARGIN);
+        idMenu.resize(MARGIN, width - MARGIN);
         int y = bottomRow();
         doneButton = new StyledButton(doneX(openTab), y, BUTTON_WIDTH, BUTTON_HEIGHT,
                 CommonComponents.GUI_DONE, button -> onClose()).control();
@@ -381,7 +381,11 @@ public class MidnightThoughtsConfigScreen extends Screen {
             StyledButton button = new StyledButton(x, y, buttonWidth, buttonHeight, tab.title(), b -> switchTo(tab));
             if (!compact && i >= groupStart) button.alignRight();
             else if (!compact) button.alignLeft();
-            button.active = session.mode() != EditSession.Mode.LOADING || tab.personal();
+            button.active = switch (session.mode()) {
+                case LOADING -> tab.personal();
+                case UNAVAILABLE -> false;
+                default -> true;
+            };
             slide.add(button);
             baseX.add(x);
             view.widgets.add(button);
@@ -481,7 +485,7 @@ public class MidnightThoughtsConfigScreen extends Screen {
             ConfigTab editor = EDITORS[i];
             StyledButton open = new StyledButton(0, 0, PageKit.CONTROL_WIDTH, ConfigStyle.FIELD_HEIGHT,
                     Component.translatable(KEY + ".open"), b -> switchTo(editor));
-            open.active = session.mode() != EditSession.Mode.LOADING
+            open.active = session.mode() != EditSession.Mode.LOADING && session.mode() != EditSession.Mode.UNAVAILABLE
                     && (editor == ConfigTab.WELL_RESTED || !session.contentLocked());
             PageKit.option(page.block(PageKit.OPTION_HEIGHT), page.contentWidth(), editor.title(), editor.description(),
                     i < EDITORS.length - 1, open);
@@ -523,6 +527,7 @@ public class MidnightThoughtsConfigScreen extends Screen {
             case LOADING -> "loading";
             case EDIT -> editStatus();
             case READ_ONLY -> "readonly";
+            case UNAVAILABLE -> "unavailable";
         };
         return Component.translatable(KEY + ".status." + status);
     }
@@ -662,9 +667,11 @@ public class MidnightThoughtsConfigScreen extends Screen {
             renderView(graphics, current, in, mx, my, partialTick);
         }
         if (problem != null && problem.tab() == openTab && openTab != null) renderError(graphics, moving ? 0.0f : 1.0f);
+        dropMovedOverlays();
         if (!moving && !confirming) idMenu.render(graphics, suggesting(), mouseX, mouseY);
         Dropdown<?> dropdown = Dropdown.open();
-        if (dropdown != null && !moving && !confirming) dropdown.renderList(graphics, mouseX, mouseY, height);
+        ScrollPage dropdownPage = pageShowing(dropdown);
+        if (dropdownPage != null && !moving && !confirming) dropdown.renderList(graphics, mouseX, mouseY, dropdownPage);
         ConfigStyle.Tooltip tooltip = ConfigStyle.takeTooltip();
         if (tooltip != null && !confirming && !moving) renderTooltip(graphics, tooltip, mouseX, mouseY);
         if (confirming) renderDialog(graphics, mouseX, mouseY, partialTick);
@@ -848,15 +855,33 @@ public class MidnightThoughtsConfigScreen extends Screen {
         graphics.pose().popPose();
     }
 
-    private IdField suggesting() {
+    private void dropMovedOverlays() {
+        Dropdown<?> dropdown = Dropdown.open();
+        if (dropdown != null && dropdown.moved()) Dropdown.close();
         IdField field = IdField.active();
-        return field != null && field == focusedLeaf() && field.editable() ? field : null;
+        if (field != null && field == focusedLeaf() && field.moved()) clearFocus();
+    }
+
+    private IdSuggestionMenu.Target suggesting() {
+        IdField field = IdField.active();
+        if (field == null || field != focusedLeaf() || !field.editable()) return null;
+        ScrollPage page = pageShowing(field);
+        return page == null ? null : new IdSuggestionMenu.Target(field, page);
+    }
+
+    private ScrollPage pageShowing(AbstractWidget widget) {
+        if (widget == null) return null;
+        for (Pane list : current.lists) {
+            if (list instanceof ScrollPage page && page.shows(widget)) return page;
+        }
+        return null;
     }
 
     private boolean overOverlay(double mouseX, double mouseY) {
         if (idMenu.covers(suggesting(), mouseX, mouseY)) return true;
         Dropdown<?> dropdown = Dropdown.open();
-        return dropdown != null && !dropdown.outsideList(mouseX, mouseY, height);
+        ScrollPage page = pageShowing(dropdown);
+        return page != null && !dropdown.outsideList(mouseX, mouseY, page);
     }
 
     private void renderDialog(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
@@ -886,13 +911,13 @@ public class MidnightThoughtsConfigScreen extends Screen {
         }
         Dropdown<?> dropdown = Dropdown.open();
         if (dropdown != null && openDialog == null) {
-            if (button == 0 && dropdown.clickList(mouseX, mouseY, height)) return true;
-            if (!dropdown.isMouseOver(mouseX, mouseY)) {
-                Dropdown.close();
-                return true;
-            }
+            ScrollPage page = pageShowing(dropdown);
+            if (button == 0 && page != null && dropdown.clickList(mouseX, mouseY, page)) return true;
+            if (!dropdown.isMouseOver(mouseX, mouseY)) Dropdown.close();
         }
-        if (openDialog == null && button == 0 && idMenu.click(suggesting(), mouseX, mouseY)) return true;
+        IdSuggestionMenu.Target target = suggesting();
+        if (openDialog == null && button == 0 && idMenu.click(target, mouseX, mouseY)) return true;
+        if (target != null && !target.field().isMouseOver(mouseX, mouseY)) clearFocus();
         GuiEventListener before = focusedLeaf();
         boolean handled = super.mouseClicked(mouseX, mouseY, button);
         if (!handled) clearFocus();
@@ -922,7 +947,8 @@ public class MidnightThoughtsConfigScreen extends Screen {
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
         Dropdown<?> dropdown = Dropdown.open();
-        if (dropdown != null && openDialog == null && dropdown.scrollList(mouseX, mouseY, delta, height)) return true;
+        ScrollPage page = pageShowing(dropdown);
+        if (page != null && openDialog == null && dropdown.scrollList(mouseX, mouseY, delta, page)) return true;
         if (openDialog == null && idMenu.scroll(suggesting(), mouseX, mouseY, delta)) return true;
         return super.mouseScrolled(mouseX, mouseY, delta);
     }
@@ -946,8 +972,9 @@ public class MidnightThoughtsConfigScreen extends Screen {
             if (Dropdown.open() != null) Dropdown.close();
             else if (openDialog != null) {
                 if (!session.saving()) closeDialog();
-            } else if (openTab != null && canLeave()) switchTo(openTab.parent());
-            else onClose();
+            } else if (openTab != null) {
+                if (canLeave()) switchTo(openTab.parent());
+            } else onClose();
             return true;
         }
         return super.keyPressed(keyCode, scanCode, modifiers);
@@ -1022,6 +1049,11 @@ public class MidnightThoughtsConfigScreen extends Screen {
         @Override
         public boolean hostsWorld() {
             return Minecraft.getInstance().hasSingleplayerServer();
+        }
+
+        @Override
+        public boolean serverHasMod() {
+            return MTClientNetwork.serverHasMod();
         }
     }
 }

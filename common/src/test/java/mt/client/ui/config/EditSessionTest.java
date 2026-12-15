@@ -35,6 +35,7 @@ class EditSessionTest {
         int backups;
         boolean host;
         boolean failWrites;
+        boolean serverHasMod = true;
 
         @Override
         public void requestSnapshot() {
@@ -76,6 +77,11 @@ class EditSessionTest {
         @Override
         public boolean hostsWorld() {
             return host;
+        }
+
+        @Override
+        public boolean serverHasMod() {
+            return serverHasMod;
         }
     }
 
@@ -315,6 +321,44 @@ class EditSessionTest {
 
         assertFalse(session.onRevision(2, false));
         assertEquals(2, port.requests);
+    }
+
+    @Test
+    void aServerWithoutTheModIsNeverAskedAndNothingCanBeEdited() {
+        FakePort port = new FakePort();
+        port.serverHasMod = false;
+        EditSession session = new EditSession(port, EditorDraft.of(data()), true);
+
+        session.start();
+
+        assertEquals(EditSession.Mode.UNAVAILABLE, session.mode());
+        assertEquals(0, port.requests);
+        assertFalse(session.canEdit());
+        assertFalse(session.onRevision(2, false));
+        assertEquals(0, port.requests);
+    }
+
+    @Test
+    void theServerCheckOnlyMattersInAWorld() {
+        FakePort port = new FakePort();
+        port.serverHasMod = false;
+
+        assertEquals(EditSession.Mode.LOCAL, local(port).mode());
+        port.serverHasMod = true;
+        assertEquals(EditSession.Mode.LOADING, new EditSession(port, EditorDraft.of(data()), true).mode());
+    }
+
+    @Test
+    void editsTakenBackRefreshSilently() {
+        FakePort port = new FakePort();
+        EditSession session = remote(port, true);
+        toggleServerOption(session);
+        toggleServerOption(session);
+
+        assertFalse(session.onRevision(2, false));
+        assertEquals(2, port.requests);
+        assertEquals(EditSession.Outcome.DONE, session.save(), "nothing left to send");
+        assertTrue(port.uploads.isEmpty());
     }
 
     @Test

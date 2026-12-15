@@ -48,6 +48,7 @@
   "screen.midnightthoughts.config.status.loading": "Sunucu ayarları yükleniyor...",
   "screen.midnightthoughts.config.status.operator": "Operatörsün: değişiklikler sunucuda tüm oyunculara uygulanır.",
   "screen.midnightthoughts.config.status.readonly": "Burada sunucu ayarları salt okunur. Kişisel ayarlarını değiştirebilirsin.",
+  "screen.midnightthoughts.config.status.unavailable": "Bu sunucuda Midnight Thoughts yok, bu yüzden ayarları burada kullanılamaz.",
   "screen.midnightthoughts.config.conflict": "Ayarlar değişti",
   "screen.midnightthoughts.config.conflict.message": "Sunucu ayarları bu pencereyi açtıktan sonra değişti.",
   "screen.midnightthoughts.config.overwrite": "Üzerine yaz",
@@ -314,6 +315,6 @@
   "midnightthoughts.comfort.calm": "Huzurlu uyku",
   "midnightthoughts.comfort.nightmare": "Burada kâbus görülür",
   "midnightthoughts.comfort.blocked": "Uyumak için fazla rahatsız",
-  "multiplayer.midnightthoughts.missing": "Bu sunucu Midnight Thoughts %s gerektiriyor. Katılmak için yükle.",
-  "multiplayer.midnightthoughts.mismatch": "Bu sunucu Midnight Thoughts %s kullanıyor, sende ise %s var. Katılmak için aynı sürümü yükle."
+  "multiplayer.midnightthoughts.missing": "Bu sunucu %s gerektiriyor. Katılmak için yükle.",
+  "multiplayer.midnightthoughts.mismatch": "Bu sunucu %s kullanıyor, sende ise %s var. Katılmak için aynı sürümü yükle."
 }

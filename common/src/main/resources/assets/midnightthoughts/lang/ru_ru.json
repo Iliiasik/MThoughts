@@ -48,6 +48,7 @@
   "screen.midnightthoughts.config.status.loading": "Загрузка настроек сервера...",
   "screen.midnightthoughts.config.status.operator": "Вы оператор: изменения применяются к серверу для всех игроков.",
   "screen.midnightthoughts.config.status.readonly": "Настройки сервера здесь только для чтения. Личные настройки можно менять.",
+  "screen.midnightthoughts.config.status.unavailable": "На этом сервере нет Midnight Thoughts, поэтому его настройки здесь недоступны.",
   "screen.midnightthoughts.config.conflict": "Настройки изменились",
   "screen.midnightthoughts.config.conflict.message": "Настройки на сервере изменились после того, как вы открыли это окно.",
   "screen.midnightthoughts.config.overwrite": "Перезаписать",
@@ -314,6 +315,6 @@
   "midnightthoughts.comfort.calm": "Спокойный сон",
   "midnightthoughts.comfort.nightmare": "Здесь снятся кошмары",
   "midnightthoughts.comfort.blocked": "Слишком неуютно для сна",
-  "multiplayer.midnightthoughts.missing": "Для этого сервера нужен Midnight Thoughts %s. Установите его, чтобы войти.",
-  "multiplayer.midnightthoughts.mismatch": "На сервере стоит Midnight Thoughts %s, а у вас %s. Установите ту же версию, чтобы войти."
+  "multiplayer.midnightthoughts.missing": "Для этого сервера нужен %s. Установите его, чтобы войти.",
+  "multiplayer.midnightthoughts.mismatch": "На сервере стоит %s, а у вас %s. Установите ту же версию, чтобы войти."
 }

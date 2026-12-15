@@ -31,7 +31,7 @@ class StyledEditBox extends EditBox {
 
     void background(GuiGraphics graphics, float shown) {
         if (!flat) {
-            ConfigStyle.panel(graphics, isFocused() ? ConfigStyle.FIELD_HOVER : ConfigStyle.FIELD,
+            ConfigStyle.panel(graphics, ConfigStyle.field(editable && (isFocused() || isHovered())),
                     getX(), getY(), getWidth(), getHeight(), shown);
             return;
         }

@@ -73,6 +73,10 @@ final class ConfigStyle {
 
     private ConfigStyle() {}
 
+    static ResourceLocation field(boolean lit) {
+        return lit ? FIELD_HOVER : FIELD;
+    }
+
     private static ResourceLocation texture(String name) {
         return MTConstants.id("textures/gui/shared/config/" + name + ".png");
     }

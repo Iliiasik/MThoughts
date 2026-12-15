@@ -104,7 +104,7 @@ class StyledTextArea extends MultiLineEditBox {
 
     @Override
     protected void renderBackground(@NotNull GuiGraphics graphics) {
-        ConfigStyle.panel(graphics, isFocused() && editable ? ConfigStyle.FIELD_HOVER : ConfigStyle.FIELD,
+        ConfigStyle.panel(graphics, ConfigStyle.field(editable && (isFocused() || isHovered())),
                 getX(), getY(), getWidth(), getHeight(), ConfigStyle.textAlpha(editable, alpha));
     }
 }

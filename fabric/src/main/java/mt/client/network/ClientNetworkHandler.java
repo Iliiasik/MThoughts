@@ -9,6 +9,7 @@ import mt.network.packet.ConfigSnapshotPacket;
 import mt.network.packet.DailySummaryPacket;
 import mt.network.packet.MoonPhasePacket;
 import mt.network.packet.PlayerSleepStatePacket;
+import mt.network.packet.RequestConfigSnapshotPacket;
 import mt.network.packet.SaveConfigResultPacket;
 import mt.network.packet.SleepingPlayersPacket;
 import mt.network.packet.SyncAchievementsPacket;
@@ -30,6 +31,7 @@ public final class ClientNetworkHandler {
     private ClientNetworkHandler() {}
 
     public static void register() {
+        MTClientNetwork.setServerCheck(() -> ClientPlayNetworking.canSend(RequestConfigSnapshotPacket.ID));
         ClientLoginNetworking.registerGlobalReceiver(Handshake.ID, (client, handler, buf, listenerAdder) -> {
             FriendlyByteBuf reply = PacketByteBufs.create();
             Handshake.writeReply(reply, NetworkHandler.modVersion());

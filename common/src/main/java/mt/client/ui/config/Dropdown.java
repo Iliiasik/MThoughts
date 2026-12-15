@@ -31,6 +31,8 @@ class Dropdown<T> extends AbstractButton {
     private final Runnable changed;
     private int index;
     private int scroll;
+    private boolean centred;
+    private int openedY;
     private final Reveal flip = new Reveal(() -> open == this, FLIP_MS);
     private String[] rowCache;
     private int rowRoom;
@@ -64,20 +66,35 @@ class Dropdown<T> extends AbstractButton {
         }
         open = this;
         rowCache = null;
-        scroll = Mth.clamp(index - MAX_ROWS / 2, 0, maxScroll());
+        centred = false;
+        openedY = getY();
     }
 
-    private int rows() {
-        return Math.min(values.size(), MAX_ROWS);
+    boolean moved() {
+        return getY() != openedY;
     }
 
-    private int maxScroll() {
-        return Math.max(0, values.size() - MAX_ROWS);
+    private int rows(ScrollPage page) {
+        int room = page.popupRoom(getY(), getY() + getHeight()) / ROW;
+        return Mth.clamp(room, 1, Math.min(values.size(), MAX_ROWS));
     }
 
-    private int listTop(int screenHeight) {
-        int below = getY() + getHeight();
-        return below + rows() * ROW <= screenHeight - 4 ? below : getY() - rows() * ROW;
+    private int layout(ScrollPage page) {
+        int rows = rows(page);
+        if (!centred) {
+            scroll = index - rows / 2;
+            centred = true;
+        }
+        scroll = Mth.clamp(scroll, 0, Math.max(0, values.size() - rows));
+        return rows;
+    }
+
+    private int listTop(int rows, ScrollPage page) {
+        return page.popupTop(getY(), getY() + getHeight(), rows * ROW);
+    }
+
+    private boolean outside(double mouseX, double mouseY, int rows, int top) {
+        return mouseX < getX() || mouseX >= getX() + getWidth() || mouseY < top || mouseY >= top + rows * ROW;
     }
 
     private String rowText(Font font, int value, int room) {
@@ -95,21 +112,23 @@ class Dropdown<T> extends AbstractButton {
         setMessage(label.apply(values.get(index)));
     }
 
-    boolean outsideList(double mouseX, double mouseY, int screenHeight) {
-        int top = listTop(screenHeight);
-        return mouseX < getX() || mouseX >= getX() + getWidth() || mouseY < top || mouseY >= top + rows() * ROW;
+    boolean outsideList(double mouseX, double mouseY, ScrollPage page) {
+        int rows = layout(page);
+        return outside(mouseX, mouseY, rows, listTop(rows, page));
     }
 
-    void renderList(GuiGraphics graphics, int mouseX, int mouseY, int screenHeight) {
+    void renderList(GuiGraphics graphics, int mouseX, int mouseY, ScrollPage page) {
         Font font = Minecraft.getInstance().font;
-        int top = listTop(screenHeight);
+        int rows = layout(page);
+        int maxScroll = values.size() - rows;
+        int top = listTop(rows, page);
         int x = getX();
         int w = getWidth();
         graphics.pose().pushPose();
         graphics.pose().translate(0, 0, 400);
-        ConfigStyle.panel(graphics, ConfigStyle.BUTTON, x, top, w, rows() * ROW, 1.0f);
-        int rowRight = maxScroll() > 0 ? x + w - 5 : x + w - 1;
-        for (int i = 0; i < rows(); i++) {
+        ConfigStyle.panel(graphics, ConfigStyle.BUTTON, x, top, w, rows * ROW, 1.0f);
+        int rowRight = maxScroll > 0 ? x + w - 5 : x + w - 1;
+        for (int i = 0; i < rows; i++) {
             int value = scroll + i;
             int rowY = top + i * ROW;
             boolean over = mouseX >= x && mouseX < x + w && mouseY >= rowY && mouseY < rowY + ROW;
@@ -120,18 +139,20 @@ class Dropdown<T> extends AbstractButton {
             ConfigStyle.text(graphics, font, rowText(font, value, w - PADDING * 2), x + PADDING, rowY + (ROW - font.lineHeight) / 2 + 1,
                     value == index ? ConfigStyle.TEXT_ACCENT : ConfigStyle.TEXT, 1.0f);
         }
-        if (maxScroll() > 0) {
-            int track = rows() * ROW - 2;
-            int thumb = Math.max(8, track * MAX_ROWS / values.size());
-            int thumbY = top + 1 + (track - thumb) * scroll / maxScroll();
+        if (maxScroll > 0) {
+            int track = rows * ROW - 2;
+            int thumb = Math.max(8, track * rows / values.size());
+            int thumbY = top + 1 + (track - thumb) * scroll / maxScroll;
             graphics.fill(x + w - 3, thumbY, x + w - 1, thumbY + thumb, ConfigStyle.argb(ConfigStyle.TEXT, 0.5f));
         }
         graphics.pose().popPose();
     }
 
-    boolean clickList(double mouseX, double mouseY, int screenHeight) {
-        if (outsideList(mouseX, mouseY, screenHeight)) return false;
-        int value = scroll + (int) ((mouseY - listTop(screenHeight)) / ROW);
+    boolean clickList(double mouseX, double mouseY, ScrollPage page) {
+        int rows = layout(page);
+        int top = listTop(rows, page);
+        if (outside(mouseX, mouseY, rows, top)) return false;
+        int value = scroll + (int) ((mouseY - top) / ROW);
         open = null;
         if (value != index && value < values.size()) {
             index = value;
@@ -142,9 +163,10 @@ class Dropdown<T> extends AbstractButton {
         return true;
     }
 
-    boolean scrollList(double mouseX, double mouseY, double delta, int screenHeight) {
-        if (outsideList(mouseX, mouseY, screenHeight)) return false;
-        scroll = Mth.clamp(scroll - (int) Math.signum(delta), 0, maxScroll());
+    boolean scrollList(double mouseX, double mouseY, double delta, ScrollPage page) {
+        int rows = layout(page);
+        if (outside(mouseX, mouseY, rows, listTop(rows, page))) return false;
+        scroll = Mth.clamp(scroll - (int) Math.signum(delta), 0, values.size() - rows);
         return true;
     }
 

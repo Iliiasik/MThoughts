@@ -183,6 +183,18 @@ final class ScrollPage extends AbstractContainerEventHandler implements Pane {
         return visible;
     }
 
+    boolean shows(AbstractWidget widget) {
+        return children().contains(widget);
+    }
+
+    int popupRoom(int anchorTop, int anchorBottom) {
+        return Math.max(bottom - anchorBottom, anchorTop - top);
+    }
+
+    int popupTop(int anchorTop, int anchorBottom, int height) {
+        return anchorBottom + height <= bottom || bottom - anchorBottom >= anchorTop - top ? anchorBottom : anchorTop - height;
+    }
+
     @Override
     public boolean isMouseOver(double mouseX, double mouseY) {
         return mouseX >= left && mouseX < right && mouseY >= top && mouseY < bottom;

@@ -48,6 +48,7 @@
   "screen.midnightthoughts.config.status.loading": "サーバー設定を読み込み中...",
   "screen.midnightthoughts.config.status.operator": "あなたはオペレーターです。変更はサーバーの全プレイヤーに適用されます。",
   "screen.midnightthoughts.config.status.readonly": "ここではサーバー設定は読み取り専用です。個人設定は変更できます。",
+  "screen.midnightthoughts.config.status.unavailable": "このサーバーには Midnight Thoughts が入っていないため、ここではサーバーの設定を変更できません。",
   "screen.midnightthoughts.config.conflict": "設定が変更されました",
   "screen.midnightthoughts.config.conflict.message": "このウィンドウを開いた後にサーバーの設定が変更されました。",
   "screen.midnightthoughts.config.overwrite": "上書き",
@@ -314,6 +315,6 @@
   "midnightthoughts.comfort.calm": "穏やかな眠り",
   "midnightthoughts.comfort.nightmare": "ここでは悪夢を見る",
   "midnightthoughts.comfort.blocked": "寝るには居心地が悪すぎる",
-  "multiplayer.midnightthoughts.missing": "このサーバーには Midnight Thoughts %s が必要です。導入してから参加してください。",
-  "multiplayer.midnightthoughts.mismatch": "このサーバーは Midnight Thoughts %s を使っていますが、あなたのバージョンは %s です。同じバージョンを導入してから参加してください。"
+  "multiplayer.midnightthoughts.missing": "このサーバーには %s が必要です。導入してから参加してください。",
+  "multiplayer.midnightthoughts.mismatch": "このサーバーは %s を使っていますが、あなたのバージョンは %s です。同じバージョンを導入してから参加してください。"
 }

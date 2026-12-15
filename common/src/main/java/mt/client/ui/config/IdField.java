@@ -24,6 +24,7 @@ class IdField extends StyledEditBox {
     private String query;
     private List<String> found = List.of();
     private int scroll;
+    private int focusedY;
 
     IdField(int width, Component name, List<String> ids, Function<String, Component> names, String value,
             Consumer<String> setter) {
@@ -93,8 +94,13 @@ class IdField extends StyledEditBox {
     @Override
     public void setFocused(boolean focused) {
         super.setFocused(focused);
+        focusedY = getY();
         if (focused) active = this;
         else if (active == this) active = null;
+    }
+
+    boolean moved() {
+        return getY() != focusedY;
     }
 
     @Override

@@ -4,6 +4,7 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import mt.MTConstants;
 import mt.config.MidnightThoughtsConfig;
 import mt.network.packet.ComfortInfoPacket;
 import mt.network.packet.SyncAchievementsPacket;
@@ -31,7 +32,7 @@ import java.util.Locale;
 
 public final class MidnightThoughtsCommand {
 
-    private static final TextColor BRAND = TextColor.fromRgb(0x4D8EFF);
+    private static final TextColor BRAND = TextColor.fromRgb(MTConstants.BRAND_COLOR);
     private static final ChatFormatting TEXT = ChatFormatting.GRAY;
     private static final ChatFormatting VALUE = ChatFormatting.WHITE;
     private static final ChatFormatting NOTE = ChatFormatting.DARK_GRAY;
@@ -112,20 +113,22 @@ public final class MidnightThoughtsCommand {
     }
 
     private static int comfortDebug(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
-        return reportComfort(ctx.getSource(), ctx.getSource().getPlayerOrException());
+        reportComfort(ctx.getSource(), ctx.getSource().getPlayerOrException());
+        return 1;
     }
 
     private static int comfortDebugTarget(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
-        return reportComfort(ctx.getSource(), EntityArgument.getPlayer(ctx, "target"));
+        reportComfort(ctx.getSource(), EntityArgument.getPlayer(ctx, "target"));
+        return 1;
     }
 
-    private static int reportComfort(CommandSourceStack src, ServerPlayer player) {
+    private static void reportComfort(CommandSourceStack src, ServerPlayer player) {
         ComfortCalculator.ComfortDebug d = ComfortCalculator.debug(player);
         line(src, header("Comfort Report: ", player));
 
         if (!d.enabled()) {
             line(src, warning("Comfort is disabled in the config."));
-            return 1;
+            return;
         }
 
         line(src, field("Scan radius", value(d.scanRadius())));
@@ -137,7 +140,6 @@ public final class MidnightThoughtsCommand {
         line(src, field("Total comfort", signed(d.total()).withStyle(ChatFormatting.BOLD)));
         line(src, statusLine("Nightmares", d.nightmare(), d.nightmareEnabled(), d.nightmareThreshold()));
         line(src, statusLine("Sleep blocked", d.sleepBlocked(), d.sleepBlockEnabled(), d.sleepBlockThreshold()));
-        return 1;
     }
 
     private static MutableComponent categoryLine(ComfortCalculator.ComfortDebug d, int i) {
@@ -197,24 +199,26 @@ public final class MidnightThoughtsCommand {
     }
 
     private static int wellRestedInfo(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
-        return reportWellRested(ctx.getSource(), ctx.getSource().getPlayerOrException());
+        reportWellRested(ctx.getSource(), ctx.getSource().getPlayerOrException());
+        return 1;
     }
 
     private static int wellRestedInfoTarget(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
-        return reportWellRested(ctx.getSource(), EntityArgument.getPlayer(ctx, "target"));
+        reportWellRested(ctx.getSource(), EntityArgument.getPlayer(ctx, "target"));
+        return 1;
     }
 
-    private static int reportWellRested(CommandSourceStack src, ServerPlayer player) {
+    private static void reportWellRested(CommandSourceStack src, ServerPlayer player) {
         line(src, header("Well Rested: ", player));
 
         if (!MidnightThoughtsConfig.getInstance().getWellRested().enabled) {
             line(src, warning("Well Rested is disabled in the config."));
-            return 1;
+            return;
         }
 
         if (!WellRestedEffect.hasEffect(player)) {
             line(src, Component.literal(INDENT).append(note("No active effect.")));
-            return 1;
+            return;
         }
 
         int ticksRemaining = WellRestedEffect.getTicksRemaining(player);
@@ -230,7 +234,6 @@ public final class MidnightThoughtsCommand {
         if (ticksRemaining > totalTicks) {
             line(src, warning("Time left exceeds the duration, it will be trimmed next tick."));
         }
-        return 1;
     }
 
     private static String formatTicks(int ticks) {

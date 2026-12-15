@@ -18,7 +18,7 @@ import java.util.Map;
 
 final class EditSession {
 
-    enum Mode { LOCAL, LOADING, EDIT, READ_ONLY }
+    enum Mode { LOCAL, LOADING, EDIT, READ_ONLY, UNAVAILABLE }
 
     enum Outcome { IGNORED, DONE, SENT, CLOSE, WRITE_FAILED, TOO_LARGE, CONFLICT, DENIED, INVALID }
 
@@ -38,6 +38,8 @@ final class EditSession {
         MidnightThoughtsConfig localConfig();
 
         boolean hostsWorld();
+
+        boolean serverHasMod();
     }
 
     private static int uploads;
@@ -55,7 +57,8 @@ final class EditSession {
     EditSession(Port port, EditorDraft draft, boolean inWorld) {
         this.port = port;
         this.draft = draft;
-        this.mode = inWorld ? Mode.LOADING : Mode.LOCAL;
+        this.mode = !inWorld ? Mode.LOCAL
+                : port.serverHasMod() ? Mode.LOADING : Mode.UNAVAILABLE;
     }
 
     Mode mode() {
@@ -166,7 +169,7 @@ final class EditSession {
         return switch (mode) {
             case LOCAL -> finish(saveLocal());
             case EDIT -> finish(saveRemote(false));
-            case LOADING, READ_ONLY -> {
+            case LOADING, READ_ONLY, UNAVAILABLE -> {
                 savePersonal();
                 draft.markSaved();
                 yield finish(Outcome.DONE);

@@ -13,25 +13,28 @@ final class IdSuggestionMenu {
     private static final int PADDING = 6;
     private static final int ROWS = 6;
     private static final int Z = 400;
+    private static final int GAP = 2;
+    private static final int INSET = 2;
 
     private int left;
     private int right;
-    private int bottom;
     private Shown shown;
 
-    void resize(int left, int right, int bottom) {
+    record Target(IdField field, ScrollPage page) {}
+
+    void resize(int left, int right) {
         this.left = left;
         this.right = right;
-        this.bottom = bottom;
         shown = null;
     }
 
-    void render(GuiGraphics graphics, IdField field, int mouseX, int mouseY) {
-        Shown menu = menu(field);
+    void render(GuiGraphics graphics, Target target, int mouseX, int mouseY) {
+        Shown menu = menu(target);
         if (menu == null) return;
+        IdField field = target.field();
         Font font = Minecraft.getInstance().font;
         int total = menu.found().size();
-        int rows = Math.min(total, ROWS);
+        int rows = menu.rows();
         int first = field.scroll(total, rows);
         graphics.pose().pushPose();
         graphics.pose().translate(0, 0, Z);
@@ -39,10 +42,10 @@ final class IdSuggestionMenu {
         int rowRight = menu.x() + menu.width() - (total > rows ? 6 : 2);
         for (int row = 0; row < rows; row++) {
             int i = first + row;
-            int top = menu.y() + 2 + row * ROW_HEIGHT;
+            int top = menu.y() + INSET + row * ROW_HEIGHT;
             boolean over = mouseX >= menu.x() && mouseX < menu.x() + menu.width() && mouseY >= top && mouseY < top + ROW_HEIGHT;
             if (over) {
-                graphics.fill(menu.x() + 2, top, rowRight, top + ROW_HEIGHT,
+                graphics.fill(menu.x() + INSET, top, rowRight, top + ROW_HEIGHT,
                         ConfigStyle.argb(ConfigStyle.TEXT, 0.12f));
             }
             ConfigStyle.text(graphics, font, menu.names().get(i), menu.x() + PADDING, top + 2, ConfigStyle.TEXT, 1.0f);
@@ -50,21 +53,22 @@ final class IdSuggestionMenu {
                     ConfigStyle.TEXT_ACCENT, 0.8f);
         }
         if (total > rows) {
-            int track = menu.height() - 4;
+            int track = menu.height() - INSET * 2;
             int thumb = Math.max(8, track * rows / total);
-            int thumbY = menu.y() + 2 + (track - thumb) * first / (total - rows);
+            int thumbY = menu.y() + INSET + (track - thumb) * first / (total - rows);
             graphics.fill(menu.x() + menu.width() - 4, thumbY, menu.x() + menu.width() - 2, thumbY + thumb,
                     ConfigStyle.argb(ConfigStyle.TEXT, 0.5f));
         }
         graphics.pose().popPose();
     }
 
-    boolean click(IdField field, double mouseX, double mouseY) {
-        Shown menu = menu(field);
+    boolean click(Target target, double mouseX, double mouseY) {
+        Shown menu = menu(target);
         if (menu == null) return false;
-        int top = menu.y() + 2;
+        IdField field = target.field();
+        int top = menu.y() + INSET;
         int total = menu.found().size();
-        int rows = Math.min(total, ROWS);
+        int rows = menu.rows();
         if (mouseX < menu.x() || mouseX >= menu.x() + menu.width() || mouseY < top || mouseY >= top + rows * ROW_HEIGHT) {
             return false;
         }
@@ -72,30 +76,31 @@ final class IdSuggestionMenu {
         return true;
     }
 
-    boolean scroll(IdField field, double mouseX, double mouseY, double delta) {
-        if (!covers(field, mouseX, mouseY)) return false;
-        field.scrollBy(-(int) Math.signum(delta));
+    boolean scroll(Target target, double mouseX, double mouseY, double delta) {
+        if (!covers(target, mouseX, mouseY)) return false;
+        target.field().scrollBy(-(int) Math.signum(delta));
         return true;
     }
 
-    boolean covers(IdField field, double mouseX, double mouseY) {
-        Shown menu = menu(field);
+    boolean covers(Target target, double mouseX, double mouseY) {
+        Shown menu = menu(target);
         return menu != null && mouseX >= menu.x() && mouseX < menu.x() + menu.width()
                 && mouseY >= menu.y() && mouseY < menu.y() + menu.height();
     }
 
-    private Shown menu(IdField field) {
-        if (field == null) return null;
+    private Shown menu(Target target) {
+        if (target == null) return null;
+        IdField field = target.field();
         List<String> found = field.suggestions();
         if (found.isEmpty()) return null;
         if (shown == null || shown.field() != field || shown.found() != found
                 || shown.fieldX() != field.getX() || shown.fieldY() != field.getY()) {
-            shown = build(field, found);
+            shown = build(field, found, target.page());
         }
         return shown;
     }
 
-    private Shown build(IdField field, List<String> found) {
+    private Shown build(IdField field, List<String> found, ScrollPage page) {
         Font font = Minecraft.getInstance().font;
         int width = field.getWidth();
         for (String id : found) {
@@ -109,13 +114,16 @@ final class IdSuggestionMenu {
             names.add(RenderUtils.truncateWithEllipsis(font, field.name(id), textWidth));
             ids.add(RenderUtils.truncateWithEllipsis(font, id, textWidth));
         }
-        int height = Math.min(found.size(), ROWS) * ROW_HEIGHT + 4;
+        int anchorTop = field.getY() - GAP;
+        int anchorBottom = field.getY() + field.getHeight() + GAP;
+        int room = page.popupRoom(anchorTop, anchorBottom) - INSET * 2;
+        int rows = Math.max(1, Math.min(Math.min(found.size(), ROWS), room / ROW_HEIGHT));
+        int height = rows * ROW_HEIGHT + INSET * 2;
         int x = Math.max(left, Math.min(field.getX(), right - width));
-        int below = field.getY() + field.getHeight() + 2;
-        int y = below + height <= bottom ? below : field.getY() - 2 - height;
-        return new Shown(field, found, field.getX(), field.getY(), x, y, width, height, names, ids);
+        int y = page.popupTop(anchorTop, anchorBottom, height);
+        return new Shown(field, found, field.getX(), field.getY(), x, y, width, height, rows, names, ids);
     }
 
     private record Shown(IdField field, List<String> found, int fieldX, int fieldY, int x, int y, int width, int height,
-            List<String> names, List<String> ids) {}
+            int rows, List<String> names, List<String> ids) {}
 }
