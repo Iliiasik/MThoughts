@@ -1,6 +1,6 @@
 package mt.neoforge.mixin;
 
-import mt.client.ui.WellRestedHud;
+import mt.client.ui.hud.WellRestedHud;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiGraphics;
 import org.spongepowered.asm.mixin.Mixin;
@@ -21,4 +21,4 @@ public abstract class GuiAirBubblesMixin {
     private void midnightthoughts$restoreAirBubbles(GuiGraphics guiGraphics, CallbackInfo ci) {
         guiGraphics.pose().popPose();
     }
-}
+}

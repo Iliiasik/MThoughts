@@ -27,6 +27,90 @@
     {
       "text": "Riposare è impossibile in questo luogo tetro.",
       "rarity": 1.0
+    },
+    {
+      "text": "Il letto è freddo, come se qualcuno se ne fosse appena alzato.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Senti passi che si fermano ogni volta che trattieni il respiro.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Da qualche parte cigola una porta, anche se le hai chiuse tutte.",
+      "rarity": 1.0
+    },
+    {
+      "text": "La luce della torcia tremola, e le ombre si avvicinano.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Qualcosa gratta piano sotto il pavimento.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Qualcuno sussurra il tuo nome dall'angolo più lontano della stanza.",
+      "rarity": 0.9
+    },
+    {
+      "text": "Le pareti sembrano più vicine di quanto fossero al tramonto.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Sogni un lungo corridoio senza nemmeno una porta.",
+      "rarity": 0.9
+    },
+    {
+      "text": "Nel buio, il soffitto sembra respirare.",
+      "rarity": 0.8
+    },
+    {
+      "text": "Uno spiffero freddo ti sfiora il viso, ma la finestra è chiusa.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Ti svegli dentro il sogno, e la stanza è sbagliata.",
+      "rarity": 0.8
+    },
+    {
+      "text": "Il silenzio è così forte che ti ronza nelle orecchie.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Da qualche parte sotto, una pietra si sposta nel buio.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Una lanterna forse terrebbe lontani questi sogni.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Qui le ombre non si muovono con la luce.",
+      "rarity": 0.9
+    },
+    {
+      "text": "Conti gli angoli della stanza e ogni volta ottieni un numero diverso.",
+      "rarity": 0.7
+    },
+    {
+      "text": "Qualcosa bussa tre volte, poi aspetta.",
+      "rarity": 0.8
+    },
+    {
+      "text": "Provi a correre, ma il terreno diventa morbido come la lana.",
+      "rarity": 1.0
+    },
+    {
+      "text": "La luna è sparita, e al suo posto guardano le stelle.",
+      "rarity": 0.8
+    },
+    {
+      "text": "Una stanza più calda renderebbe la notte più gentile.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Senti uno sguardo alle spalle, paziente e senza battere ciglio.",
+      "rarity": 0.9
     }
   ]
 }

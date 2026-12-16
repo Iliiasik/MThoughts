@@ -17,8 +17,8 @@ class DailySummaryPacketTest {
 
     private static DailySummaryPacket roundTrip(DailySummaryPacket packet) {
         FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
-        DailySummaryPacket.CODEC.encode(buf, packet);
-        DailySummaryPacket decoded = DailySummaryPacket.CODEC.decode(buf);
+        packet.write(buf);
+        DailySummaryPacket decoded = DailySummaryPacket.read(buf);
         assertEquals(0, buf.readableBytes(),
                 "decode did not consume the whole buffer, encode and decode are out of sync");
         return decoded;

@@ -1,11 +1,13 @@
 package mt.gametest;
 
 import mt.common.SupportedLanguages;
+import mt.common.UserSlide;
 import mt.config.MidnightThoughtsConfig;
 import mt.network.packet.UserContentPacket;
 import mt.server.UserContentInitializer;
 
 import java.nio.file.Path;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -31,7 +33,10 @@ final class ContentGameTests {
     }
 
     static Map<String, List<String>> lastContent(TestContext ctx, MockPlayer player) {
-        return ctx.lastSent(player, UserContentPacket.class).content();
+        Map<String, List<String>> texts = new HashMap<>();
+        ctx.lastSent(player, UserContentPacket.class).content()
+                .forEach((key, slides) -> texts.put(key, slides.stream().map(UserSlide::text).toList()));
+        return texts;
     }
 
     static void register(List<TestCatalog.Category> categories, List<GameTestCase> cases) {

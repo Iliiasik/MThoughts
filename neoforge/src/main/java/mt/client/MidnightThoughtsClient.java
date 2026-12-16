@@ -21,10 +21,9 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 public final class MidnightThoughtsClient {
-    public static final Logger LOGGER = LoggerFactory.getLogger("MidnightThoughts");
+    public static final Logger LOGGER = MTConstants.LOGGER;
 
     private MidnightThoughtsClient() {}
 
@@ -66,10 +65,11 @@ public final class MidnightThoughtsClient {
                 (graphics, deltaTracker) -> MTClient.renderSleepOverlay(graphics));
         event.registerBelow(VanillaGuiLayers.CHAT, layerId("sleeping_players_hud"),
                 (graphics, deltaTracker) -> MTClient.renderSleepingPlayersHud(graphics));
+        event.registerAbove(VanillaGuiLayers.CROSSHAIR, layerId("comfort_tooltip"), (graphics, deltaTracker) -> MTClient.renderComfortTooltip(graphics));
     }
 
     private static ResourceLocation layerId(String name) {
-        return ResourceLocation.fromNamespaceAndPath(MTConstants.MOD_ID, name);
+        return MTConstants.id(name);
     }
 
     private static class NeoForgeClientEvents {

@@ -1,79 +1,1058 @@
 package mt.client.ui.config;
 
-import net.minecraft.ChatFormatting;
+import com.mojang.blaze3d.platform.InputConstants;
+import mt.client.render.OverlayRect;
+import mt.client.ui.engine.RenderUtils;
+import mt.common.UserSlide;
+import mt.config.MidnightThoughtsConfig;
+import mt.network.packet.ConfigSnapshotPacket;
+import mt.network.packet.EditorUploadPacket;
+import mt.network.packet.RequestConfigSnapshotPacket;
+import mt.network.packet.SaveConfigResultPacket;
+import mt.platform.MTClientNetwork;
+import mt.server.AchievementDefinition;
+import mt.server.AchievementLoader;
+import mt.server.UserContentInitializer;
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.MultiLineEditBox;
+import net.minecraft.client.gui.components.events.ContainerEventHandler;
+import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
 import org.jetbrains.annotations.NotNull;
 
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 
 public class MidnightThoughtsConfigScreen extends Screen {
+    private static final String KEY = "screen.midnightthoughts.config";
+    private static final String CURSEFORGE_URL = "https://www.curseforge.com/minecraft/mc-mods/midnight-thoughts";
+    private static final String MODRINTH_URL = "https://modrinth.com/mod/midnight-thoughts";
 
-    private static final int BUTTON_WIDTH = 200;
+    private static final int MARGIN = 20;
+    private static final int TITLE_SCALE = 2;
+    private static final int GRID_GAP = 8;
+    private static final float DESIGN_WIDTH = 640.0f;
+    private static final float DESIGN_HEIGHT = 360.0f;
+    private static final int STATUS_WIDTH = 200;
+    private static final float TITLE_TEXEL = 2.1f;
+    private static final int TITLE_GLYPH_TOP = 4;
+    private static final int TITLE_GLYPH_BOTTOM = 19;
+    private static final int MENU_STEP = 24;
+    private static final int MENU_ROOMY_STEP = 25;
+    private static final int MENU_TOP_GAP = 12;
+    private static final int STATUS_GAP = 4;
+    private static final int MENU_ROOMY_HEIGHT = 22;
+    private static final int MENU_GROUP_GAP = 8;
+    private static final int MENU_HEADER = 14;
+    private static final int MENU_HEADER_GAP = 6;
+    private static final float MENU_HEADER_LINE = 0.32f;
+    private static final int MENU_COLUMN_GAP = 16;
+    private static final float MENU_STAGGER = 0.1f;
+    private static final float MAIN_LIFT = 70.0f;
+    private static final int BUTTON_WIDTH = 90;
     private static final int BUTTON_HEIGHT = 20;
-    private static final int BUTTON_SPACING = 23;
-    private static final int FIRST_BUTTON_TOP = 34;
-    private static final int DONE_BOTTOM = 32;
-    private static final int TITLE_TOP = 14;
-    private static final int NOTE_GAP = 8;
-    private static final int ICON_GAP = 8;
-    private static final int NOTE_COLOR = 0xA0A0A0;
+    private static final int BUTTON_GAP = 4;
+    private static final int LINK_GAP = 6;
+    private static final int LIST_GAP = 10;
+    private static final int PREVIEW_GAP = 36;
+    private static final int TITLE_BAR_WIDTH = 6;
+    private static final int ERROR_PADDING = 8;
+    private static final int ERROR_MIN_WIDTH = 60;
+    private static final float WAVE_MS = 700.0f;
+    private static final float WAVE_SPREAD = 18.0f;
+    private static final int TOOLTIP_PADDING = 5;
+    private static final int TOOLTIP_LINE = 10;
+    private static final int TOOLTIP_FIRST_GAP = 2;
+    private static final float TOOLTIP_DESCRIPTION = 0.7f;
+    private static final int TOOLTIP_OFFSET = 12;
+    private static final int TOOLTIP_EDGE = 4;
+    private static final int TOOLTIP_Z = 500;
+    private static final int DIALOG_WIDTH = 280;
+    private static final int DIALOG_PADDING = 14;
+    private static final float DIALOG_DIM = 0.6f;
+    private static final int DIALOG_Z = 400;
+    private static final int PREVIEW_DIM_Z = 10;
+    private static final long OUT_MS = 220;
+    private static final long MAIN_OUT_MS = 450;
+    private static final long IN_MS = 300;
+    private static final ConfigTab[] EDITORS = {ConfigTab.SLIDES, ConfigTab.ACHIEVEMENTS, ConfigTab.WELL_RESTED};
+    private static final String[] STATUSES = {"local", "loading", "singleplayer", "host", "operator", "readonly", "unavailable"};
 
     private final Screen parent;
-    private List<ConfigSection> sections = List.of();
+    private final NightSky sky = new NightSky();
+    private final OverlayPreview preview = new OverlayPreview(false);
+    private final OverlayPreview nightmarePreview = new OverlayPreview(true);
+    private final SlidesEditor slidesEditor = new SlidesEditor();
+    private final AchievementsEditor achievementsEditor = new AchievementsEditor();
+    private final WellRestedEditor wellRestedEditor = new WellRestedEditor();
+    private final Set<Object> invalid = new HashSet<>();
+    private final EditSession session;
+    private boolean rebuildPending;
+    private Problem problem;
+    private boolean waving;
+    private long waveStart;
+
+    private ConfigView current;
+    private ConfigView previous;
+    private long transitionStart;
+    private long outMs = OUT_MS;
+    private ConfigTab openTab;
+
+    private StyledButton saveButton;
+    private StyledButton doneButton;
+    private final List<AbstractWidget> dialog = new ArrayList<>();
+    private Dialog openDialog;
+    private List<FormattedCharSequence> dialogLines = List.of();
+    private String dialogTitle = "";
+    private final IdSuggestionMenu idMenu = new IdSuggestionMenu();
+    private final ConfigStyle.Fit errorFit = new ConfigStyle.Fit();
 
     public MidnightThoughtsConfigScreen(Screen parent) {
-        super(Component.translatable(ConfigScreenAssets.TITLE_KEY).withStyle(ChatFormatting.BOLD));
+        super(Component.translatable(KEY));
         this.parent = parent;
+        this.session = new EditSession(new GamePort(), EditorDraft.local(), Minecraft.getInstance().level != null);
     }
 
     @Override
     protected void init() {
-        int x = this.width / 2 - BUTTON_WIDTH / 2;
-        sections = ConfigSection.shown(ConfigScreenAssets.editable());
-        for (int i = 0; i < sections.size(); i++) {
-            ConfigSection section = sections.get(i);
-            addRenderableWidget(Button.builder(section.title(),
-                            button -> Minecraft.getInstance().setScreen(new ConfigSectionScreen(this, section)))
-                    .bounds(x, FIRST_BUTTON_TOP + i * BUTTON_SPACING, BUTTON_WIDTH, BUTTON_HEIGHT)
-                    .build());
+        long now = Util.getMillis();
+        Dropdown.close();
+        sky.reset(now);
+        idMenu.resize(MARGIN, width - MARGIN);
+        int y = bottomRow();
+        doneButton = new StyledButton(doneX(openTab), y, BUTTON_WIDTH, BUTTON_HEIGHT,
+                CommonComponents.GUI_DONE, button -> onClose()).control();
+        saveButton = new StyledButton(saveX(openTab), y, BUTTON_WIDTH, BUTTON_HEIGHT,
+                Component.translatable(KEY + ".save"), button -> save()).control();
+        previous = null;
+        invalid.clear();
+        current = build(openTab);
+        if (openDialog != null) showDialog(openDialog);
+        else attach();
+        session.start();
+    }
+
+    public void onSnapshot(ConfigSnapshotPacket packet) {
+        boolean wasLocked = session.contentLocked();
+        if (!session.onSnapshot(packet)) return;
+        if (session.contentLocked() && (openTab == ConfigTab.SLIDES || openTab == ConfigTab.ACHIEVEMENTS)) {
+            openTab = ConfigTab.EDITOR;
         }
-        addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> onClose())
-                .bounds(x, this.height - DONE_BOTTOM, BUTTON_WIDTH, BUTTON_HEIGHT)
-                .build());
+        rebuild();
+        if (session.contentLocked() && !wasLocked) notice(KEY + ".content_too_large");
+    }
+
+    public void onRevision(int latest) {
+        if (!session.onRevision(latest, openDialog != null)) return;
+        showDialog(new Dialog(KEY + ".changed", List.of(
+                new Choice(Component.translatable(KEY + ".reload"), () -> {
+                    closeDialog();
+                    session.refresh();
+                }),
+                new Choice(Component.translatable(KEY + ".keep"), this::closeDialog))));
+    }
+
+    public void onSaveResult(SaveConfigResultPacket packet) {
+        if (!react(session.onSaveResult(packet))) onChanged();
+    }
+
+    private boolean react(EditSession.Outcome outcome) {
+        switch (outcome) {
+            case CLOSE -> {
+                close();
+                return true;
+            }
+            case CONFLICT -> showDialog(new Dialog(KEY + ".conflict", List.of(
+                    new Choice(Component.translatable(KEY + ".overwrite"), () -> {
+                        closeDialog();
+                        if (!react(session.overwrite())) onChanged();
+                    }),
+                    new Choice(Component.translatable(KEY + ".reload"), () -> {
+                        closeDialog();
+                        reload();
+                    }),
+                    new Choice(CommonComponents.GUI_CANCEL, this::closeDialog))));
+            case DENIED -> {
+                rebuild();
+                notice(KEY + ".denied");
+            }
+            case INVALID -> notice(KEY + ".invalid");
+            case WRITE_FAILED -> notice(KEY + ".write_failed");
+            case TOO_LARGE -> notice(KEY + ".too_large");
+            default -> {
+            }
+        }
+        return false;
+    }
+
+    private void notice(String key) {
+        showDialog(new Dialog(key, List.of(new Choice(CommonComponents.GUI_OK, this::closeDialog))));
+    }
+
+    private void changed() {
+        session.draft().touch();
+        onChanged();
+    }
+
+    private void rebuild() {
+        rebuildPending = true;
+    }
+
+    private final ConfigView.Host host = new ConfigView.Host() {
+        @Override
+        public EditorDraft draft() {
+            return session.draft();
+        }
+
+        @Override
+        public boolean canEdit() {
+            return session.canEdit();
+        }
+
+        @Override
+        public void changed() {
+            MidnightThoughtsConfigScreen.this.changed();
+        }
+
+        @Override
+        public void invalid(Object field, boolean value) {
+            if (value) invalid.add(field);
+            else invalid.remove(field);
+            onChanged();
+        }
+
+        @Override
+        public void rebuild() {
+            MidnightThoughtsConfigScreen.this.rebuild();
+        }
+
+        @Override
+        public void announce() {
+            MidnightThoughtsConfigScreen.this.announce();
+        }
+    };
+
+    private void announce() {
+        waving = true;
+        waveStart = Util.getMillis();
+    }
+
+    private void reload() {
+        session.reload();
+        rebuild();
+    }
+
+    private void rebuildNow() {
+        rebuildPending = false;
+        Dropdown.close();
+        List<Double> scroll = new ArrayList<>();
+        for (Pane list : current.lists) scroll.add(list.getScrollAmount());
+        invalid.clear();
+        previous = null;
+        current = build(openTab);
+        for (int i = 0; i < Math.min(scroll.size(), current.lists.size()); i++) {
+            current.lists.get(i).setScrollAmount(scroll.get(i));
+        }
+        releaseFocus();
+        if (openDialog == null) attach();
+    }
+
+    private boolean editable(ConfigTab tab) {
+        return session.canEdit() || tab.personal();
+    }
+
+    private int bottomRow() {
+        return height - MARGIN - BUTTON_HEIGHT;
+    }
+
+    private void attach() {
+        clearWidgets();
+        current.widgets.forEach(this::addWidget);
+        current.lists.forEach(this::addWidget);
+        onChanged();
+        addWidget(saveButton);
+        addWidget(doneButton);
+    }
+
+    private int doneX(ConfigTab tab) {
+        return tab == null ? MARGIN + (BUTTON_WIDTH + BUTTON_GAP) * 2 : width - MARGIN - BUTTON_WIDTH;
+    }
+
+    private int saveX(ConfigTab tab) {
+        return tab == null ? MARGIN + BUTTON_WIDTH + BUTTON_GAP : width - MARGIN - BUTTON_WIDTH * 2 - BUTTON_GAP;
+    }
+
+    private void switchTo(ConfigTab tab) {
+        if (transitioning()) return;
+        Dropdown.close();
+        outMs = openTab == null && !current.main.compact() ? MAIN_OUT_MS : OUT_MS;
+        openTab = tab;
+        waving = false;
+        invalid.clear();
+        if (tab == ConfigTab.OVERLAY) {
+            preview.restart();
+            nightmarePreview.restart();
+        }
+        previous = current;
+        current = build(tab);
+        releaseFocus();
+        attach();
+        transitionStart = Util.getMillis();
+    }
+
+    private ConfigView build(ConfigTab tab) {
+        return tab == null ? buildMain() : buildTab(tab);
+    }
+
+    private ConfigView buildMain() {
+        ConfigView view = new ConfigView(null);
+        ConfigTab[] tabs = Arrays.stream(ConfigTab.values()).filter(tab -> tab.parent() == null).toArray(ConfigTab[]::new);
+        float unit = Math.min(width / DESIGN_WIDTH, height / DESIGN_HEIGHT);
+        float titleScale = Math.min(TITLE_TEXEL * unit, (width - MARGIN * 2) / (float) ConfigStyle.MENU_TITLE_WIDTH);
+        float titleTexel = ConfigStyle.pixelWidth(1, titleScale);
+        float titleY = MARGIN - TITLE_GLYPH_TOP * titleTexel;
+        int titleRight = Math.round(MARGIN + ConfigStyle.MENU_TITLE_WIDTH * titleTexel);
+        int headerBottom = Math.round(titleY + TITLE_GLYPH_BOTTOM * titleTexel);
+
+        int linkX = doneX(null) + BUTTON_WIDTH + GRID_GAP * 2;
+        int bottomRight = linkX + ConfigStyle.LINK_WIDTH * 2 + LINK_GAP;
+        float configX = width - MARGIN - ConfigStyle.MENU_CONFIG_WIDTH * titleTexel;
+        float configY = height - MARGIN - TITLE_GLYPH_BOTTOM * titleTexel;
+        List<FormattedCharSequence> status = font.split(statusText(), STATUS_WIDTH);
+        int statusLeft = width - MARGIN;
+        for (FormattedCharSequence line : status) statusLeft = Math.min(statusLeft, width - MARGIN - font.width(line));
+        int widestLines = 0;
+        int widest = 0;
+        for (String key : STATUSES) {
+            List<FormattedCharSequence> lines = font.split(Component.translatable(KEY + ".status." + key), STATUS_WIDTH);
+            widestLines = Math.max(widestLines, lines.size());
+            for (FormattedCharSequence line : lines) widest = Math.max(widest, font.width(line));
+        }
+        boolean statusBeside = width - MARGIN - widest >= titleRight + MARGIN * 2;
+        int statusY = statusBeside ? MARGIN : headerBottom + STATUS_GAP;
+        int statusBottom = statusY + widestLines * font.lineHeight;
+        if (!statusBeside) headerBottom = statusBottom;
+        boolean configShown = configX >= bottomRight + MARGIN;
+
+        int menuTop = headerBottom + MENU_TOP_GAP;
+        int menuBottom = bottomRow() - GRID_GAP;
+        int groupStart = Arrays.asList(tabs).indexOf(ConfigTab.EDITOR);
+        int roomyHeight = tabs.length * MENU_ROOMY_STEP - (MENU_ROOMY_STEP - MENU_ROOMY_HEIGHT) + MENU_GROUP_GAP
+                + MENU_HEADER * 2;
+        boolean compact = menuBottom - menuTop < roomyHeight;
+        int columns = compact ? 2 : 1;
+        int rows = (tabs.length + columns - 1) / columns;
+        int step = compact ? MENU_STEP : MENU_ROOMY_STEP;
+        int buttonHeight = compact ? BUTTON_HEIGHT : MENU_ROOMY_HEIGHT;
+        int menuHeight = compact ? rows * step - (step - buttonHeight) : roomyHeight;
+        int centered = compact ? headerBottom + (bottomRow() - headerBottom - menuHeight) / 2 : (height - menuHeight) / 2;
+        int top = Math.clamp(centered, menuTop, Math.max(menuTop, menuBottom - menuHeight));
+        int footerWidth = BUTTON_WIDTH * 3 + BUTTON_GAP * 2;
+        int buttonWidth = compact ? Math.min(footerWidth, (width - MARGIN * 2 - MENU_COLUMN_GAP) / 2) : footerWidth;
+        int left = compact ? (width - columns * buttonWidth - (columns - 1) * MENU_COLUMN_GAP) / 2 : MARGIN;
+
+        List<AbstractWidget> slide = new ArrayList<>();
+        List<Integer> baseX = new ArrayList<>();
+        List<MenuHeader> headers = new ArrayList<>();
+        if (!compact) {
+            headers.add(new MenuHeader(header(KEY + ".menu.settings"), left, top, buttonWidth, false, 0));
+            headers.add(new MenuHeader(header(KEY + ".menu.more"), left,
+                    top + MENU_HEADER + groupStart * step + MENU_GROUP_GAP, buttonWidth, true, groupStart));
+        }
+        for (int i = 0; i < tabs.length; i++) {
+            ConfigTab tab = tabs[i];
+            int x = left + (i / rows) * (buttonWidth + MENU_COLUMN_GAP);
+            int y = compact ? top + (i % rows) * step
+                    : top + MENU_HEADER + i * step + (i >= groupStart ? MENU_GROUP_GAP + MENU_HEADER : 0);
+            StyledButton button = new StyledButton(x, y, buttonWidth, buttonHeight, tab.title(), b -> switchTo(tab));
+            if (!compact && i >= groupStart) button.alignRight();
+            else if (!compact) button.alignLeft();
+            button.active = switch (session.mode()) {
+                case LOADING -> tab.personal();
+                case UNAVAILABLE -> false;
+                default -> true;
+            };
+            slide.add(button);
+            baseX.add(x);
+            view.widgets.add(button);
+        }
+        int buttons = slide.size();
+
+        StyledButton resetAll = new StyledButton(MARGIN, bottomRow(), BUTTON_WIDTH, BUTTON_HEIGHT,
+                Component.translatable(KEY + ".reset_all"), b -> confirmResetAll()).control();
+        resetAll.active = session.canEdit();
+        int linkY = bottomRow() + (BUTTON_HEIGHT - ConfigStyle.LINK_HEIGHT) / 2;
+        LinkButton curseforge = new LinkButton(linkX, linkY, ConfigStyle.CURSEFORGE, Component.literal("CurseForge"), CURSEFORGE_URL);
+        LinkButton modrinth = new LinkButton(linkX + ConfigStyle.LINK_WIDTH + LINK_GAP, linkY, ConfigStyle.MODRINTH,
+                Component.literal("Modrinth"), MODRINTH_URL);
+        for (AbstractWidget widget : List.of(resetAll, curseforge, modrinth)) {
+            slide.add(widget);
+            baseX.add(widget.getX());
+            view.widgets.add(widget);
+        }
+
+        view.main = new MainLayout(compact, unit, titleScale, titleY, status, statusBeside, statusY,
+                configShown ? titleScale : 0, configX, configY, slide, baseX, new float[slide.size()], buttons, bottomRight, headers);
+        view.zones.add(new OverlayRect(0, 0, titleRight, headerBottom));
+        view.zones.add(statusBeside ? new OverlayRect(statusLeft, statusY, width, statusBottom)
+                : new OverlayRect(MARGIN, statusY, width - MARGIN, statusBottom));
+        if (configShown) {
+            view.zones.add(new OverlayRect(Math.round(configX), Math.round(configY + TITLE_GLYPH_TOP * titleTexel), width, height));
+        }
+        view.zones.add(new OverlayRect(left, top, left + columns * (buttonWidth + MENU_COLUMN_GAP), top + menuHeight));
+        return view;
+    }
+
+    private ConfigView buildTab(ConfigTab tab) {
+        ConfigView view = new ConfigView(tab);
+        view.title = tab.title().getString();
+        view.back = new StyledButton(saveX(tab) - BUTTON_GAP - BUTTON_WIDTH, bottomRow(),
+                BUTTON_WIDTH, BUTTON_HEIGHT, CommonComponents.GUI_BACK, b -> switchTo(tab.parent())).control();
+        view.widgets.add(view.back);
+        if (tab.section() != null) {
+            StyledButton reset = new StyledButton(MARGIN, bottomRow(), BUTTON_WIDTH, BUTTON_HEIGHT,
+                    Component.translatable(KEY + ".reset"), b -> confirmReset(tab)).control();
+            reset.active = editable(tab);
+            view.reset = reset;
+            view.widgets.add(reset);
+        }
+        ConfigView.Area area = new ConfigView.Area(MARGIN, MARGIN + font.lineHeight * TITLE_SCALE + LIST_GAP,
+                width - MARGIN, bottomRow() - LIST_GAP);
+        if (area.height() <= 0) return view;
+        switch (tab) {
+            case SLIDES -> slidesEditor.build(view, area, host);
+            case ACHIEVEMENTS -> achievementsEditor.build(view, area, host);
+            case WELL_RESTED -> wellRestedEditor.build(view, area, host);
+            case EDITOR -> view.lists.add(editorMenu(area));
+            default -> view.lists.add(options(view, tab, area));
+        }
+        return view;
+    }
+
+    private ScrollPage options(ConfigView view, ConfigTab tab, ConfigView.Area area) {
+        boolean preview = tab == ConfigTab.OVERLAY && width >= OverlayPreview.MIN_SCREEN_WIDTH;
+        int right = preview ? area.left() + area.width() / 2 : area.right();
+        ScrollPage page = new ScrollPage(area.left(), area.top(), right + ScrollPage.GUTTER, area.bottom());
+        Runnable show = preview ? () -> {
+            this.preview.show();
+            nightmarePreview.show();
+        } : null;
+        ConfigOptions.fill(page, tab, session.draft().config, editable(tab), this::changed, show);
+        if (preview) addPreview(view, right + PREVIEW_GAP, area);
+        return page;
+    }
+
+    private void addPreview(ConfigView view, int left, ConfigView.Area area) {
+        int columnWidth = area.right() - left;
+        int column = area.height();
+        int previewHeight = Math.min(columnWidth * 9 / 16, (column - GRID_GAP) / 2);
+        if (previewHeight < 40) return;
+        int previewWidth = Math.min(columnWidth, previewHeight * 16 / 9);
+        int x = left + (columnWidth - previewWidth) / 2;
+        int top = area.top() + Math.max(0, (column - previewHeight * 2 - GRID_GAP) / 2);
+        MidnightThoughtsConfig.SleepOverlaySettings overlay = session.draft().config.getSleepOverlay();
+        Reveal lit = new Reveal(() -> overlay.enableOverlay, ConfigStyle.DIM_MS);
+        int lower = top + previewHeight + GRID_GAP;
+        view.painters.add((graphics, mouseX, mouseY, alpha) -> {
+            int dim = ConfigStyle.argb(ConfigStyle.SKY_DEEP, alpha * (1.0f - ConfigStyle.DISABLED) * (1.0f - (float) lit.getAsDouble()));
+            preview.paint(graphics, overlay, x, top, previewWidth, previewHeight, alpha);
+            nightmarePreview.paint(graphics, overlay, x, lower, previewWidth, previewHeight, alpha);
+            graphics.pose().pushPose();
+            graphics.pose().translate(0, 0, PREVIEW_DIM_Z);
+            graphics.fill(x, top, x + previewWidth, top + previewHeight, dim);
+            graphics.fill(x, lower, x + previewWidth, lower + previewHeight, dim);
+            graphics.pose().popPose();
+        });
+    }
+
+    private ScrollPage editorMenu(ConfigView.Area area) {
+        ScrollPage page = new ScrollPage(area.left(), area.top(), area.right() + ScrollPage.GUTTER, area.bottom());
+        for (int i = 0; i < EDITORS.length; i++) {
+            ConfigTab editor = EDITORS[i];
+            StyledButton open = new StyledButton(0, 0, PageKit.CONTROL_WIDTH, ConfigStyle.FIELD_HEIGHT,
+                    Component.translatable(KEY + ".open"), b -> switchTo(editor));
+            open.active = session.mode() != EditSession.Mode.LOADING && session.mode() != EditSession.Mode.UNAVAILABLE
+                    && (editor == ConfigTab.WELL_RESTED || !session.contentLocked());
+            PageKit.option(page.block(PageKit.OPTION_HEIGHT), page.contentWidth(), editor.title(), editor.description(),
+                    i < EDITORS.length - 1, open);
+        }
+        return page;
+    }
+
+    private void confirmReset(ConfigTab tab) {
+        showDialog(new Dialog(KEY + ".reset_tab", List.of(
+                new Choice(Component.translatable(KEY + ".reset"), () -> {
+                    session.draft().config.resetSection(tab.section());
+                    session.draft().touch();
+                    closeDialog();
+                    rebuildNow();
+                    announce();
+                }),
+                new Choice(CommonComponents.GUI_CANCEL, this::closeDialog))));
+    }
+
+    private void confirmResetAll() {
+        showDialog(new Dialog(KEY + ".reset_all", List.of(
+                new Choice(Component.translatable(KEY + ".reset"), () -> {
+                    session.resetAll();
+                    closeDialog();
+                    rebuildNow();
+                }),
+                new Choice(CommonComponents.GUI_CANCEL, this::closeDialog))));
+    }
+
+    private static String editStatus() {
+        IntegratedServer host = Minecraft.getInstance().getSingleplayerServer();
+        if (host == null) return "operator";
+        return host.isPublished() ? "host" : "singleplayer";
+    }
+
+    private Component statusText() {
+        String status = switch (session.mode()) {
+            case LOCAL -> "local";
+            case LOADING -> "loading";
+            case EDIT -> editStatus();
+            case READ_ONLY -> "readonly";
+            case UNAVAILABLE -> "unavailable";
+        };
+        return Component.translatable(KEY + ".status." + status);
+    }
+
+    private boolean valid() {
+        return problem == null;
+    }
+
+    private Problem findProblem() {
+        if (!session.canEdit()) return null;
+        if (!invalid.isEmpty()) {
+            return new Problem(openTab == null ? ConfigTab.EDITOR : openTab,
+                    Component.translatable(KEY + ".editor.error.values"));
+        }
+        MidnightThoughtsConfig.SleepOverlaySettings overlay = session.draft().config.getSleepOverlay();
+        if (overlay.minSlideDisplayTimeMs > overlay.maxSlideDisplayTimeMs) {
+            return new Problem(ConfigTab.OVERLAY, Component.translatable(KEY + ".editor.error.slide_time"));
+        }
+        Component achievement = AchievementsEditor.firstProblem(session.draft().achievements);
+        if (achievement != null) return new Problem(ConfigTab.ACHIEVEMENTS, achievement);
+        return null;
+    }
+
+    private boolean canLeave() {
+        return problem == null || problem.tab() != openTab;
+    }
+
+    private void onChanged() {
+        problem = findProblem();
+        if (saveButton != null) saveButton.active = session.canSave(valid());
+        if (current != null && current.back != null) current.back.active = canLeave();
+    }
+
+    private void save() {
+        if (!valid()) return;
+        react(session.save());
+        onChanged();
+    }
+
+    private void saveAndClose() {
+        EditSession.Outcome outcome = valid() ? session.saveAndClose() : EditSession.Outcome.IGNORED;
+        switch (outcome) {
+            case SENT -> {
+                onChanged();
+                for (AbstractWidget widget : dialog) widget.active = false;
+            }
+            case DONE, IGNORED -> close();
+            default -> {
+                react(outcome);
+                onChanged();
+            }
+        }
+    }
+
+    private void close() {
+        Minecraft.getInstance().setScreen(parent);
+    }
+
+    private void showDialog(Dialog shown) {
+        Dropdown.close();
+        openDialog = shown;
+        dialogTitle = Component.translatable(shown.key()).getString();
+        dialogLines = font.split(Component.translatable(shown.key() + ".message"), DIALOG_WIDTH - DIALOG_PADDING * 2);
+        dialog.clear();
+        int count = shown.choices().size();
+        int rowY = dialogTop() + dialogHeight() - DIALOG_PADDING - BUTTON_HEIGHT;
+        int buttonWidth = (DIALOG_WIDTH - DIALOG_PADDING * 2 - BUTTON_GAP * (count - 1)) / count;
+        int x = (width - DIALOG_WIDTH) / 2 + DIALOG_PADDING;
+        for (int i = 0; i < count; i++) {
+            Choice choice = shown.choices().get(i);
+            dialog.add(new StyledButton(x + i * (buttonWidth + BUTTON_GAP), rowY, buttonWidth, BUTTON_HEIGHT,
+                    choice.label(), b -> choice.action().run()).control());
+        }
+        releaseFocus();
+        clearWidgets();
+        dialog.forEach(this::addWidget);
+    }
+
+    private void closeDialog() {
+        openDialog = null;
+        dialog.clear();
+        releaseFocus();
+        attach();
+    }
+
+    private int dialogHeight() {
+        return DIALOG_PADDING * 3 + font.lineHeight * (2 + dialogLines.size()) + BUTTON_HEIGHT;
+    }
+
+    private boolean overDialog(double mouseX, double mouseY) {
+        int x = (width - DIALOG_WIDTH) / 2;
+        int y = dialogTop();
+        return mouseX >= x && mouseX < x + DIALOG_WIDTH && mouseY >= y && mouseY < y + dialogHeight();
+    }
+
+    private int dialogTop() {
+        return (height - dialogHeight()) / 2;
+    }
+
+    private boolean transitioning() {
+        return previous != null && Util.getMillis() - transitionStart < outMs + IN_MS;
+    }
+
+    @Override
+    public void tick() {
+        long now = Util.getMillis();
+        sky.tick(now);
+        preview.tick(now);
+        nightmarePreview.tick(now);
+    }
+
+    @Override
+    public void renderBackground(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        sky.render(graphics, width, height, current.zones);
     }
 
     @Override
     public void render(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        super.render(graphics, mouseX, mouseY, partialTick);
-        graphics.drawCenteredString(this.font, this.title, this.width / 2, TITLE_TOP, 0xFFFFFF);
-
-        List<String> notes = ConfigScreenAssets.editable()
-                ? List.of(ConfigScreenAssets.NOTE_WELL_RESTED_KEY, ConfigScreenAssets.NOTE_SERVER_FILE_KEY)
-                : List.of(ConfigScreenAssets.NOTE_SERVER_OTHER_KEY);
-        int lastNote = this.height - DONE_BOTTOM - NOTE_GAP - this.font.lineHeight;
-        int firstNote = lastNote - (notes.size() - 1) * (this.font.lineHeight + 2);
-        for (int i = 0; i < notes.size(); i++) {
-            graphics.drawCenteredString(this.font, Component.translatable(notes.get(i)),
-                    this.width / 2, firstNote + i * (this.font.lineHeight + 2), NOTE_COLOR);
+        if (rebuildPending) rebuildNow();
+        ConfigStyle.takeTooltip();
+        renderBackground(graphics, mouseX, mouseY, partialTick);
+        boolean confirming = !dialog.isEmpty();
+        long elapsed = Util.getMillis() - transitionStart;
+        if (previous != null && elapsed >= outMs + IN_MS) previous = null;
+        ConfigView leaving = previous;
+        boolean moving = leaving != null;
+        boolean covered = !confirming && overOverlay(mouseX, mouseY);
+        int mx = moving || confirming || covered ? -1 : mouseX;
+        int my = moving || confirming || covered ? -1 : mouseY;
+        if (moving && elapsed < outMs) {
+            renderView(graphics, leaving, 1.0f - RenderUtils.easeInOut(elapsed / (float) outMs), mx, my, partialTick);
+        } else {
+            float in = moving ? RenderUtils.easeInOut((elapsed - outMs) / (float) IN_MS) : 1.0f;
+            renderView(graphics, current, in, mx, my, partialTick);
         }
-
-        renderIconAboveNotes(graphics, firstNote);
+        if (problem != null && problem.tab() == openTab && openTab != null) renderError(graphics, moving ? 0.0f : 1.0f, mx, my);
+        dropMovedOverlays();
+        if (!moving && !confirming) idMenu.render(graphics, suggesting(), mouseX, mouseY);
+        Dropdown<?> dropdown = Dropdown.open();
+        ScrollPage dropdownPage = pageShowing(dropdown);
+        if (dropdownPage != null && !moving && !confirming) dropdown.renderList(graphics, mouseX, mouseY, dropdownPage);
+        ConfigStyle.Tooltip tooltip = ConfigStyle.takeTooltip();
+        if (tooltip != null && !confirming && !moving) renderTooltip(graphics, tooltip, mouseX, mouseY);
+        if (confirming) renderDialog(graphics, mouseX, mouseY, partialTick);
     }
 
-    private void renderIconAboveNotes(GuiGraphics graphics, int firstNote) {
-        int contentBottom = FIRST_BUTTON_TOP + (sections.size() - 1) * BUTTON_SPACING + BUTTON_HEIGHT;
-        int y = firstNote - ICON_GAP - ConfigScreenAssets.ICON_SIZE;
-        if (y < contentBottom + ICON_GAP) return;
-        ConfigScreenAssets.drawIcon(graphics, this.width / 2 - ConfigScreenAssets.ICON_SIZE / 2, y);
+    private void renderError(GuiGraphics graphics, float alpha, int mouseX, int mouseY) {
+        if (alpha <= 0.01f) return;
+        int from = MARGIN + BUTTON_WIDTH + GRID_GAP;
+        int to = saveX(openTab) - BUTTON_GAP - BUTTON_WIDTH - GRID_GAP;
+        if (to - from < ERROR_MIN_WIDTH) return;
+        errorFit.update(font, problem.message(), to - from - ERROR_PADDING * 2);
+        int boxWidth = errorFit.width() + ERROR_PADDING * 2;
+        int x = to - boxWidth;
+        int y = bottomRow();
+        ConfigStyle.panel(graphics, ConfigStyle.ERROR, x, y, boxWidth, BUTTON_HEIGHT, alpha);
+        ConfigStyle.text(graphics, font, errorFit.text(), x + ERROR_PADDING, y + (BUTTON_HEIGHT - font.lineHeight) / 2 + 1,
+                ConfigStyle.TEXT, alpha);
+        boolean over = mouseX >= x && mouseX < x + boxWidth && mouseY >= y && mouseY < y + BUTTON_HEIGHT;
+        if (over && errorFit.cut()) ConfigStyle.requestTooltip(problem.message());
+    }
+
+    private void renderTooltip(GuiGraphics graphics, ConfigStyle.Tooltip tooltip, int mouseX, int mouseY) {
+        List<FormattedCharSequence> lines = tooltip.lines();
+        int titleLines = tooltip.titleLines();
+        boolean described = lines.size() > titleLines;
+        int textWidth = 0;
+        for (FormattedCharSequence line : lines) textWidth = Math.max(textWidth, font.width(line));
+        int boxWidth = textWidth + TOOLTIP_PADDING * 2;
+        int boxHeight = lines.size() * TOOLTIP_LINE + (described ? TOOLTIP_FIRST_GAP : 0) - 1 + TOOLTIP_PADDING * 2;
+        int x = mouseX + TOOLTIP_OFFSET;
+        if (x + boxWidth > width - TOOLTIP_EDGE) x = mouseX - TOOLTIP_OFFSET - boxWidth;
+        x = Math.max(TOOLTIP_EDGE, x);
+        int y = Math.clamp(mouseY - TOOLTIP_OFFSET, TOOLTIP_EDGE, Math.max(TOOLTIP_EDGE, height - TOOLTIP_EDGE - boxHeight));
+        graphics.pose().pushPose();
+        graphics.pose().translate(0, 0, TOOLTIP_Z);
+        ConfigStyle.panel(graphics, ConfigStyle.TOOLTIP, x, y, boxWidth, boxHeight, 1.0f);
+        int lineY = y + TOOLTIP_PADDING;
+        for (int i = 0; i < lines.size(); i++) {
+            ConfigStyle.text(graphics, font, lines.get(i), x + TOOLTIP_PADDING, lineY, i < titleLines ? 1.0f : TOOLTIP_DESCRIPTION);
+            lineY += TOOLTIP_LINE + (i == titleLines - 1 && described ? TOOLTIP_FIRST_GAP : 0);
+        }
+        graphics.pose().popPose();
+    }
+
+    private void renderView(GuiGraphics graphics, ConfigView view, float alpha, int mouseX, int mouseY,
+            float partialTick) {
+        boolean steady = previous != null && previous.tab != null && current.tab != null;
+        if (alpha <= 0.01f && !steady) return;
+        if (view.tab == null) {
+            renderMain(graphics, view.main, alpha);
+        } else {
+            graphics.fill(0, MARGIN - 3, MARGIN - TITLE_BAR_WIDTH, MARGIN + font.lineHeight * TITLE_SCALE - 1,
+                    ConfigStyle.argb(ConfigStyle.TITLE_BAR, alpha));
+            renderLarge(graphics, view.title, alpha);
+        }
+        for (ConfigView.Painter painter : view.painters) painter.paint(graphics, mouseX, mouseY, alpha);
+        for (Pane list : view.lists) {
+            list.setAlpha(alpha);
+            list.render(graphics, mouseX, mouseY, partialTick);
+        }
+        boolean bothReset = steady && previous.reset != null && current.reset != null;
+        for (AbstractWidget widget : view.widgets) {
+            boolean kept = steady && widget == view.back || bothReset && widget == view.reset;
+            widget.setAlpha(kept ? 1.0f : alpha);
+            int slot = view.main == null ? -1 : view.main.slide().indexOf(widget);
+            renderNudged(graphics, widget, slot < 0 ? 0.0f : view.main.nudge()[slot], mouseX, mouseY, partialTick);
+        }
+        float shift = view.tab == null && !view.main.compact() ? mainShift(view.main, alpha) : 0.0f;
+        int whole = (int) Math.floor(shift);
+        saveButton.setX(saveX(view.tab) + whole);
+        doneButton.setX(doneX(view.tab) + whole);
+        saveButton.setAlpha(steady ? 1.0f : alpha);
+        doneButton.setAlpha(steady ? 1.0f : alpha);
+        renderNudged(graphics, saveButton, shift - whole, mouseX, mouseY, partialTick);
+        renderNudged(graphics, doneButton, shift - whole, mouseX, mouseY, partialTick);
+    }
+
+    private static void renderNudged(GuiGraphics graphics, AbstractWidget widget, float nudge, int mouseX, int mouseY,
+            float partialTick) {
+        if (nudge == 0.0f) {
+            widget.render(graphics, mouseX, mouseY, partialTick);
+            return;
+        }
+        graphics.pose().pushPose();
+        graphics.pose().translate(nudge, 0, 0);
+        widget.render(graphics, mouseX, mouseY, partialTick);
+        graphics.pose().popPose();
+    }
+
+    private void renderMain(GuiGraphics graphics, MainLayout layout, float alpha) {
+        float unit = layout.unit();
+        float motion = layout.compact() ? 1.0f : alpha;
+        float shown = ease(motion);
+        float lift = (1.0f - shown) * MAIN_LIFT * unit;
+
+        graphics.pose().pushPose();
+        graphics.pose().translate(0, -lift, 0);
+        ConfigStyle.pixelArt(graphics, ConfigStyle.MENU_TITLE, MARGIN, layout.titleY(),
+                ConfigStyle.MENU_TITLE_WIDTH, ConfigStyle.MENU_TEXT_HEIGHT, layout.titleScale(), alpha);
+        graphics.pose().popPose();
+
+        int y = layout.statusY();
+        for (FormattedCharSequence line : layout.status()) {
+            int lineX = layout.statusBeside() ? width - MARGIN - font.width(line) : MARGIN;
+            graphics.pose().pushPose();
+            graphics.pose().translate(lineX, y - lift, 0);
+            ConfigStyle.text(graphics, font, line, 0, 0, alpha * 0.8f);
+            graphics.pose().popPose();
+            y += font.lineHeight;
+        }
+
+        if (layout.configScale() > 0.0f) {
+            float drop = (1.0f - shown) * (height - layout.configY());
+            ConfigStyle.pixelArt(graphics, ConfigStyle.MENU_CONFIG, layout.configX(), layout.configY() + drop,
+                    ConfigStyle.MENU_CONFIG_WIDTH, ConfigStyle.MENU_TEXT_HEIGHT, layout.configScale(), alpha);
+        }
+
+        List<AbstractWidget> slide = layout.slide();
+        int count = layout.buttons();
+        for (MenuHeader header : layout.headers()) {
+            float local = Math.clamp(motion * (1.0f + MENU_STAGGER * count) - MENU_STAGGER * header.order(), 0.0f, 1.0f);
+            float shift = -(1.0f - ease(local)) * (header.width() + header.x() + MARGIN);
+            graphics.pose().pushPose();
+            graphics.pose().translate(shift, 0, 0);
+            renderMenuHeader(graphics, header, header.x(), alpha);
+            graphics.pose().popPose();
+        }
+        for (int i = 0; i < slide.size(); i++) {
+            AbstractWidget widget = slide.get(i);
+            int order = Math.min(i, count);
+            float local = Math.clamp(motion * (1.0f + MENU_STAGGER * count) - MENU_STAGGER * order, 0.0f, 1.0f);
+            int away = widget.getWidth() + layout.baseX().get(i) + MARGIN;
+            float x = layout.baseX().get(i) - (1.0f - ease(local)) * away;
+            int whole = (int) Math.floor(x);
+            widget.setX(whole);
+            layout.nudge()[i] = x - whole;
+        }
+    }
+
+    private void renderMenuHeader(GuiGraphics graphics, MenuHeader header, int x, float alpha) {
+        String text = header.text();
+        int textWidth = font.width(text);
+        int textY = header.y() + (MENU_HEADER - font.lineHeight) / 2;
+        int lineY = textY + font.lineHeight / 2 - 1;
+        int line = ConfigStyle.argb(ConfigStyle.TEXT, alpha * MENU_HEADER_LINE);
+        int textX = header.right() ? x + header.width() - StyledButton.TEXT_PADDING - textWidth : x + StyledButton.TEXT_PADDING;
+        if (header.right()) graphics.fill(x, lineY, textX - MENU_HEADER_GAP, lineY + 2, line);
+        else graphics.fill(textX + textWidth + MENU_HEADER_GAP, lineY, x + header.width(), lineY + 2, line);
+        ConfigStyle.text(graphics, font, text, textX, textY, ConfigStyle.TEXT, alpha);
+    }
+
+    private float mainShift(MainLayout layout, float alpha) {
+        int count = layout.buttons();
+        float local = Math.clamp(alpha * (1.0f + MENU_STAGGER * count) - MENU_STAGGER * count, 0.0f, 1.0f);
+        return -(1.0f - ease(local)) * (layout.bottomRight() + MARGIN);
+    }
+
+    private static float ease(float t) {
+        return 1.0f - (1.0f - t) * (1.0f - t) * (1.0f - t);
+    }
+
+    private void renderLarge(GuiGraphics graphics, String text, float alpha) {
+        graphics.pose().pushPose();
+        graphics.pose().translate(MARGIN, MARGIN, 0);
+        graphics.pose().scale(TITLE_SCALE, TITLE_SCALE, 1.0f);
+        float wave = waving ? (Util.getMillis() - waveStart) / WAVE_MS : 1.0f;
+        if (wave >= 1.0f) {
+            waving = false;
+            ConfigStyle.text(graphics, font, text, 0, 0, ConfigStyle.TEXT, alpha);
+        } else {
+            float front = -WAVE_SPREAD + (font.width(text) + WAVE_SPREAD * 2) * RenderUtils.easeInOut(wave);
+            int x = 0;
+            for (int i = 0; i < text.length();) {
+                int point = text.codePointAt(i);
+                String glyph = new String(Character.toChars(point));
+                int glyphWidth = font.width(glyph);
+                float near = Math.max(0.0f, 1.0f - Math.abs(x + glyphWidth / 2.0f - front) / WAVE_SPREAD);
+                ConfigStyle.text(graphics, font, glyph, x, 0, ConfigStyle.waveColor(near), alpha);
+                x += glyphWidth;
+                i += Character.charCount(point);
+            }
+        }
+        graphics.pose().popPose();
+    }
+
+    private void dropMovedOverlays() {
+        Dropdown<?> dropdown = Dropdown.open();
+        if (dropdown != null && dropdown.moved()) Dropdown.close();
+        IdField field = IdField.active();
+        if (field != null && field == focusedLeaf() && field.moved()) releaseFocus();
+    }
+
+    private IdSuggestionMenu.Target suggesting() {
+        IdField field = IdField.active();
+        if (field == null || field != focusedLeaf() || !field.editable()) return null;
+        ScrollPage page = pageShowing(field);
+        return page == null ? null : new IdSuggestionMenu.Target(field, page);
+    }
+
+    private ScrollPage pageShowing(AbstractWidget widget) {
+        if (widget == null) return null;
+        for (Pane list : current.lists) {
+            if (list instanceof ScrollPage page && page.shows(widget)) return page;
+        }
+        return null;
+    }
+
+    private boolean overOverlay(double mouseX, double mouseY) {
+        if (idMenu.covers(suggesting(), mouseX, mouseY)) return true;
+        Dropdown<?> dropdown = Dropdown.open();
+        ScrollPage page = pageShowing(dropdown);
+        return page != null && !dropdown.outsideList(mouseX, mouseY, page);
+    }
+
+    private void renderDialog(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        graphics.pose().pushPose();
+        graphics.pose().translate(0, 0, DIALOG_Z);
+        graphics.fill(0, 0, width, height, ConfigStyle.argb(ConfigStyle.DIM, DIALOG_DIM));
+        int x = (width - DIALOG_WIDTH) / 2;
+        int y = dialogTop();
+        ConfigStyle.panel(graphics, ConfigStyle.MODAL, x, y, DIALOG_WIDTH, dialogHeight(), 1.0f);
+        int textY = y + DIALOG_PADDING;
+        ConfigStyle.text(graphics, font, dialogTitle, x + DIALOG_PADDING, textY, ConfigStyle.TEXT, 1.0f);
+        textY += font.lineHeight * 2;
+        for (FormattedCharSequence line : dialogLines) {
+            ConfigStyle.text(graphics, font, line, x + DIALOG_PADDING, textY, ConfigStyle.QUIET);
+            textY += font.lineHeight;
+        }
+        for (AbstractWidget widget : dialog) widget.render(graphics, mouseX, mouseY, partialTick);
+        graphics.pose().popPose();
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (transitioning()) return true;
+        if (openDialog != null && !overDialog(mouseX, mouseY)) {
+            if (!session.saving()) closeDialog();
+            return true;
+        }
+        Dropdown<?> dropdown = Dropdown.open();
+        if (dropdown != null && openDialog == null) {
+            ScrollPage page = pageShowing(dropdown);
+            if (button == 0 && page != null && dropdown.clickList(mouseX, mouseY, page)) return true;
+            if (!dropdown.isMouseOver(mouseX, mouseY)) Dropdown.close();
+        }
+        IdSuggestionMenu.Target target = suggesting();
+        if (openDialog == null && button == 0 && idMenu.click(target, mouseX, mouseY)) return true;
+        if (target != null && !target.field().isMouseOver(mouseX, mouseY)) releaseFocus();
+        GuiEventListener before = focusedLeaf();
+        boolean handled = super.mouseClicked(mouseX, mouseY, button);
+        if (!handled) releaseFocus();
+        else if (before != null && before != focusedLeaf()) before.setFocused(false);
+        return handled;
+    }
+
+    private GuiEventListener focusedLeaf() {
+        GuiEventListener focused = getFocused();
+        while (focused instanceof ContainerEventHandler container && container.getFocused() != null) {
+            focused = container.getFocused();
+        }
+        return focused;
+    }
+
+    private void releaseFocus() {
+        GuiEventListener focused = getFocused();
+        while (focused instanceof ContainerEventHandler container && container.getFocused() != null) {
+            GuiEventListener inner = container.getFocused();
+            container.setFocused(null);
+            focused = inner;
+        }
+        if (focused != null) focused.setFocused(false);
+        setFocused(null);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double delta) {
+        Dropdown<?> dropdown = Dropdown.open();
+        ScrollPage page = pageShowing(dropdown);
+        if (page != null && openDialog == null && dropdown.scrollList(mouseX, mouseY, delta, page)) return true;
+        if (openDialog == null && idMenu.scroll(suggesting(), mouseX, mouseY, delta)) return true;
+        return super.mouseScrolled(mouseX, mouseY, scrollX, delta);
+    }
+
+    @Override
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        for (Pane list : current.lists) list.release(button);
+        return super.mouseReleased(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        GuiEventListener leaf = focusedLeaf();
+        boolean typing = leaf instanceof EditBox || leaf instanceof MultiLineEditBox;
+        if (typing && (keyCode == InputConstants.KEY_ESCAPE
+                || keyCode == InputConstants.KEY_RETURN && leaf instanceof EditBox)) {
+            releaseFocus();
+            return true;
+        }
+        if (keyCode == InputConstants.KEY_ESCAPE) {
+            if (Dropdown.open() != null) Dropdown.close();
+            else if (openDialog != null) {
+                if (!session.saving()) closeDialog();
+            } else if (openTab != null) {
+                if (canLeave()) switchTo(openTab.parent());
+            } else onClose();
+            return true;
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
     }
 
     @Override
     public void onClose() {
-        Minecraft.getInstance().setScreen(parent);
+        if (!session.hasUnsavedChanges()) {
+            close();
+            return;
+        }
+        List<Choice> choices = new ArrayList<>();
+        if (valid()) choices.add(new Choice(Component.translatable(KEY + ".save"), this::saveAndClose));
+        choices.add(new Choice(Component.translatable(KEY + ".discard"), this::close));
+        choices.add(new Choice(CommonComponents.GUI_CANCEL, this::closeDialog));
+        showDialog(new Dialog(KEY + ".unsaved", choices));
+    }
+
+    record MainLayout(boolean compact, float unit, float titleScale, float titleY,
+            List<FormattedCharSequence> status, boolean statusBeside, int statusY, float configScale, float configX, float configY,
+            List<AbstractWidget> slide, List<Integer> baseX, float[] nudge, int buttons, int bottomRight,
+            List<MenuHeader> headers) {}
+
+    record MenuHeader(String text, int x, int y, int width, boolean right, int order) {}
+
+    private static String header(String key) {
+        return Component.translatable(key).getString().toUpperCase(Locale.ROOT);
+    }
+
+    private record Choice(Component label, Runnable action) {}
+
+    private record Problem(ConfigTab tab, Component message) {}
+
+    private record Dialog(String key, List<Choice> choices) {}
+
+    private static final class GamePort implements EditSession.Port {
+        @Override
+        public void requestSnapshot() {
+            MTClientNetwork.sendToServer(new RequestConfigSnapshotPacket());
+        }
+
+        @Override
+        public void upload(EditorUploadPacket packet) {
+            MTClientNetwork.sendToServer(packet);
+        }
+
+        @Override
+        public void writeSlides(Map<String, Map<String, List<UserSlide>>> slides) throws IOException {
+            UserContentInitializer.writeAll(slides);
+        }
+
+        @Override
+        public void writeAchievements(List<AchievementDefinition> achievements) throws IOException {
+            AchievementLoader.save(achievements);
+        }
+
+        @Override
+        public void backupConfig() {
+            MidnightThoughtsConfig.backupCurrent();
+        }
+
+        @Override
+        public void applyConfig(MidnightThoughtsConfig config) {
+            MidnightThoughtsConfig.applyEdited(config);
+        }
+
+        @Override
+        public MidnightThoughtsConfig localConfig() {
+            return MidnightThoughtsConfig.getInstance();
+        }
+
+        @Override
+        public boolean hostsWorld() {
+            return Minecraft.getInstance().hasSingleplayerServer();
+        }
+
+        @Override
+        public boolean serverHasMod() {
+            return MTClientNetwork.serverHasMod();
+        }
     }
 }

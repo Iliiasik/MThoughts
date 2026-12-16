@@ -2,17 +2,16 @@ package mt.client;
 
 import mt.cache.ClientAchievementCache;
 import mt.cache.ServerConfigCache;
-import mt.client.api.UselessFactsApiClient;
 import mt.client.manager.SleepStateManager;
 import mt.client.manager.WellRestedClientState;
 import mt.client.render.SleepOverlayRenderer;
 import mt.client.repository.SlideRepository;
-import mt.client.service.FactProvider;
 import mt.client.service.SlideService;
 import mt.client.service.UserContentLoader;
-import mt.client.ui.DailySummaryScreen;
-import mt.client.ui.SleepingPlayersHud;
-import mt.client.ui.WellRestedHud;
+import mt.client.ui.hud.SleepingPlayersHud;
+import mt.client.ui.hud.WellRestedHud;
+import mt.client.ui.summary.DailySummaryScreen;
+import mt.client.ui.tooltip.ComfortTooltip;
 import mt.config.MidnightThoughtsConfig;
 import mt.network.packet.DailySummaryPacket;
 import net.minecraft.client.Minecraft;
@@ -37,9 +36,7 @@ public final class MTClient {
         slideRepository = new SlideRepository();
         userContentLoader = new UserContentLoader();
 
-        UselessFactsApiClient apiClient = new UselessFactsApiClient();
-        FactProvider factProvider = new FactProvider(apiClient, slideRepository, userContentLoader);
-        SlideService slideService = new SlideService(slideRepository, config, factProvider);
+        SlideService slideService = new SlideService(slideRepository, userContentLoader, config);
         sleepStateManager = new SleepStateManager();
         overlayRenderer = new SleepOverlayRenderer(sleepStateManager, slideService, config);
     }
@@ -58,10 +55,12 @@ public final class MTClient {
 
     public static void tick(LocalPlayer player) {
         if (player == null || sleepStateManager == null) return;
-        sleepStateManager.tick(player);
+        sleepStateManager.tick(player.isSleeping());
         overlayRenderer.tick();
-        if (pendingSummary != null && !player.isSleeping()) {
-            Minecraft.getInstance().setScreen(new DailySummaryScreen(pendingSummary));
+        ComfortTooltip.tick();
+        Minecraft minecraft = Minecraft.getInstance();
+        if (pendingSummary != null && !player.isSleeping() && minecraft.screen == null) {
+            minecraft.setScreen(new DailySummaryScreen(pendingSummary));
             pendingSummary = null;
         }
     }
@@ -81,6 +80,11 @@ public final class MTClient {
         SleepingPlayersHud.render(graphics, graphics.guiWidth(), graphics.guiHeight());
     }
 
+    public static void renderComfortTooltip(GuiGraphics graphics) {
+        if (isHudHidden()) return;
+        ComfortTooltip.render(graphics);
+    }
+
     private static boolean isHudHidden() {
         Minecraft minecraft = Minecraft.getInstance();
         return minecraft.player == null || minecraft.options.hideGui;
@@ -98,6 +102,7 @@ public final class MTClient {
         ClientAchievementCache.clear();
         WellRestedClientState.reset();
         SleepingPlayersHud.reset();
+        ComfortTooltip.reset();
         if (userContentLoader != null) {
             userContentLoader.clearServerContent();
         }

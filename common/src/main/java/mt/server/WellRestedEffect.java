@@ -2,21 +2,14 @@ package mt.server;
 
 import mt.config.MidnightThoughtsConfig;
 import mt.platform.MTEvents;
-import mt.platform.MTPlatform;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundUpdateAttributesPacket;
 import net.minecraft.server.level.ServerPlayer;
 
 public class WellRestedEffect {
     private static final MidnightThoughtsConfig CONFIG = MidnightThoughtsConfig.getInstance();
 
-    private static final String LEVEL_KEY = "mt_well_rested_level";
-    private static final String TICKS_KEY = "mt_well_rested_ticks_remaining";
-    private static final String PHASE_KEY = "mt_well_rested_phase";
-    private static final String MVP_KEY = "mt_well_rested_mvp_flag";
-
-    private static final int MAX_LEVEL = 5;
-    private static final int PHASES = 3;
+    public static final int MAX_LEVEL = 5;
+    static final int PHASES = 3;
     private static final int REGEN_INTERVAL_TICKS = 100;
 
     public static int levelFor(int comfortLevel, boolean mvp) {
@@ -39,12 +32,9 @@ public class WellRestedEffect {
         if (!CONFIG.getWellRested().enabled) return;
         remove(player);
 
-        CompoundTag data = MTPlatform.persistentData(player);
-        data.putInt(LEVEL_KEY, level);
-        data.putInt(TICKS_KEY, durationTicks);
-        if (mvp) data.putInt(MVP_KEY, 1);
+        WellRestedState.of(player).start(level, durationTicks, mvp);
 
-        WellRestedBuffs.apply(player, CONFIG.getWellRested().getLevel(level), 0, durationTicks);
+        WellRestedBuffs.apply(player, CONFIG.getWellRested().getLevel(level), 0, durationTicks, durationTicks);
         player.setHealth(player.getMaxHealth());
         MTEvents.wellRestedApplied(player, level, mvp, durationTicks);
     }
@@ -52,11 +42,12 @@ public class WellRestedEffect {
     public static void clear(ServerPlayer player) {
         boolean had = hasEffect(player);
         remove(player);
+        syncAttributes(player);
         if (had) MTEvents.wellRestedExpired(player);
     }
 
     public static void tick(ServerPlayer player) {
-        if (!MTPlatform.persistentData(player).contains(TICKS_KEY)) return;
+        if (isClear(player)) return;
 
         int totalTicks = getTotalDurationTicksForPlayer(player);
         int ticksRemaining = Math.min(getTicksRemaining(player), totalTicks);
@@ -66,16 +57,21 @@ public class WellRestedEffect {
         }
 
         ticksRemaining--;
-        MTPlatform.persistentData(player).putInt(TICKS_KEY, ticksRemaining);
+        WellRestedState state = WellRestedState.of(player);
+        state.setTicksRemaining(ticksRemaining);
 
         MidnightThoughtsConfig.WellRestedLevel level = CONFIG.getWellRested().getLevel(getLevel(player));
         int phaseTicks = totalTicks / PHASES;
         int phase = phaseTicks > 0 ? Math.min((totalTicks - ticksRemaining) / phaseTicks, PHASES - 1) : 0;
 
-        if (getInt(player, PHASE_KEY, -1) != phase) {
-            MTPlatform.persistentData(player).putInt(PHASE_KEY, phase);
-            WellRestedBuffs.apply(player, level, phase, ticksRemaining);
-            syncAttributes(player);
+        boolean reattach = state.takeReattach();
+        if (state.phase() != phase) {
+            state.setPhase(phase);
+            WellRestedBuffs.apply(player, level, phase, ticksRemaining, totalTicks);
+            settle(player, state);
+        } else if (reattach) {
+            WellRestedBuffs.reattach(player, level, phase);
+            settle(player, state);
         }
 
         if (level.regenBonus > 0 && ticksRemaining % REGEN_INTERVAL_TICKS == 0) {
@@ -86,6 +82,12 @@ public class WellRestedEffect {
         }
     }
 
+    private static void settle(ServerPlayer player, WellRestedState state) {
+        syncAttributes(player);
+        float health = state.takeHealthToRestore();
+        if (health > 0) player.setHealth(Math.min(health, player.getMaxHealth()));
+    }
+
     private static void expire(ServerPlayer player) {
         remove(player);
         syncAttributes(player);
@@ -93,11 +95,7 @@ public class WellRestedEffect {
     }
 
     private static void remove(ServerPlayer player) {
-        CompoundTag data = MTPlatform.persistentData(player);
-        data.remove(LEVEL_KEY);
-        data.remove(TICKS_KEY);
-        data.remove(PHASE_KEY);
-        data.remove(MVP_KEY);
+        WellRestedState.of(player).stop();
         WellRestedBuffs.removeAll(player);
     }
 
@@ -122,13 +120,12 @@ public class WellRestedEffect {
         return minutes * 60 * 20;
     }
 
-    private static int getInt(ServerPlayer player, String key, int fallback) {
-        CompoundTag data = MTPlatform.persistentData(player);
-        return data.contains(key) ? data.getInt(key) : fallback;
-    }
-
     public static int getTotalDurationTicksForPlayer(ServerPlayer player) {
         return isMvp(player) ? mvpDurationTicks() : durationTicks(Math.clamp(getLevel(player), 1, MAX_LEVEL));
+    }
+
+    public static boolean isClear(ServerPlayer player) {
+        return !WellRestedState.of(player).running();
     }
 
     public static boolean hasEffect(ServerPlayer player) {
@@ -136,18 +133,18 @@ public class WellRestedEffect {
     }
 
     public static boolean isMvp(ServerPlayer player) {
-        return getInt(player, MVP_KEY, 0) == 1;
+        return WellRestedState.of(player).mvp();
     }
 
     public static int getTicksRemaining(ServerPlayer player) {
-        return getInt(player, TICKS_KEY, 0);
+        return WellRestedState.of(player).ticksRemaining();
     }
 
     public static int getLevel(ServerPlayer player) {
-        return getInt(player, LEVEL_KEY, 0);
+        return WellRestedState.of(player).level();
     }
 
     public static int getCurrentPhase(ServerPlayer player) {
-        return getInt(player, PHASE_KEY, 0);
+        return Math.max(0, WellRestedState.of(player).phase());
     }
 }

@@ -1,15 +1,27 @@
 package mt.client.ui.summary;
 
 import mt.cache.ServerConfigCache;
+import mt.client.ui.engine.RenderUtils;
 import mt.config.MidnightThoughtsConfig;
 import mt.config.MidnightThoughtsConfigValidation;
 import mt.network.packet.SyncConfigPacket;
 
 public class ThemeColors {
 
-    public static boolean tableStyle() {
-        return MidnightThoughtsConfig.SUMMARY_STYLE_TABLE.equals(
-                MidnightThoughtsConfig.getInstance().getUi().summaryStyle);
+    private static final ThemeColor VANILLA = uniform(TextStyle.shadowed(0xFFFFFF));
+    private static final ThemeColor CLASSIC = uniform(TextStyle.flat(0x4F391F));
+    private static final ThemeColor TECH = uniform(TextStyle.shadowed(0xFFFFFF));
+    private static final ThemeColor MAGIC = uniform(TextStyle.flat(0x2C0D26));
+    private static final ThemeColor FALLBACK = new ThemeColor(
+            TextStyle.flat(0x1a1a1a),
+            TextStyle.flat(0x1a1a1a),
+            TextStyle.flat(0x1a1a1a),
+            TextStyle.flat(0x5a3a1a),
+            TextStyle.flat(0x1a1a1a)
+    );
+
+    private static ThemeColor uniform(TextStyle style) {
+        return new ThemeColor(style, style, style, style, style);
     }
 
     public static String currentTheme() {
@@ -26,46 +38,15 @@ public class ThemeColors {
 
     public static ThemeColor getThemeColors(String theme) {
         return switch (theme) {
-            case "vanilla" -> new ThemeColor(
-                    TextStyle.shadowed(0xFFFFFF),
-                    TextStyle.shadowed(0xFFFFFF),
-                    TextStyle.shadowed(0xFFFFFF),
-                    TextStyle.shadowed(0xFFFFFF),
-                    TextStyle.shadowed(0xFFFFFF)
-            );
-            case "classic" -> new ThemeColor(
-                    TextStyle.shadowed(0xF2E6CE),
-                    TextStyle.shadowed(0xF2E6CE),
-                    TextStyle.shadowed(0xF2E6CE),
-                    TextStyle.shadowed(0xFFFFFF),
-                    TextStyle.flat(0x4F391F)
-            );
-            case "tech" -> new ThemeColor(
-                    TextStyle.shadowed(0xFFFFFF),
-                    TextStyle.shadowed(0xFFFFFF),
-                    TextStyle.shadowed(0xFFFFFF),
-                    TextStyle.shadowed(0xFFFFFF),
-                    TextStyle.shadowed(0xFFFFFF)
-            );
-            case "magic" -> new ThemeColor(
-                    TextStyle.flat(0xFFFFFF),
-                    TextStyle.flat(0xFFFFFF),
-                    TextStyle.shadowed(0xFFFFFF),
-                    TextStyle.flat(0xFFFFFF),
-                    TextStyle.flat(0x2C0D26)
-            );
-            default -> new ThemeColor(
-                    TextStyle.flat(0x1a1a1a),
-                    TextStyle.flat(0x1a1a1a),
-                    TextStyle.flat(0x1a1a1a),
-                    TextStyle.flat(0x5a3a1a),
-                    TextStyle.flat(0x1a1a1a)
-            );
+            case "vanilla" -> VANILLA;
+            case "classic" -> CLASSIC;
+            case "tech" -> TECH;
+            case "magic" -> MAGIC;
+            default -> FALLBACK;
         };
     }
 
     public record TextStyle(int color, boolean shadow) {
-        private static final int MIN_FONT_ALPHA = 4;
 
         public static TextStyle shadowed(int color) {
             return new TextStyle(color, true);
@@ -76,7 +57,7 @@ public class ThemeColors {
         }
 
         public int argb(float alpha) {
-            return (Math.max(MIN_FONT_ALPHA, (int) (alpha * 255)) << 24) | color;
+            return (Math.max(RenderUtils.MIN_FONT_ALPHA, (int) (alpha * 255)) << 24) | color;
         }
     }
 

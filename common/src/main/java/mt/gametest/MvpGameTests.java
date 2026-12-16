@@ -120,11 +120,11 @@ final class MvpGameTests {
     }
 
     private static void night(TestContext ctx, String what, Day day,
-                              MockPlayer first, Bed firstBed, MockPlayer second, Bed secondBed) {
+            MockPlayer first, Bed firstBed, MockPlayer second, Bed secondBed) {
         ctx.then(() -> {
-                    day.activity().accept(first.get(), second.get());
-                    ctx.night();
-                })
+            day.activity().accept(first.get(), second.get());
+            ctx.night();
+        })
                 .idle(2)
                 .then(() -> {
                     ctx.sleepOrFail(first, firstBed);

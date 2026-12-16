@@ -3,8 +3,12 @@ package mt.common;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import mt.client.ui.summary.SummaryConstants;
+import mt.client.ui.summary.SummaryLayout;
+import mt.config.MidnightThoughtsConfig;
 import org.junit.jupiter.api.Test;
 
+import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -16,6 +20,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import javax.imageio.ImageIO;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -28,12 +33,25 @@ class ResourceIntegrityTest {
     private static final List<String> THEMES = List.of("classic", "magic", "tech", "vanilla");
 
     private static final List<String> THEMED_TEXTURES = List.of(
-            "frame", "info", "info_mvp", "badge", "days", "stats_panel",
-            "achievement_badge", "tooltip", "button_left", "button_right", "sleeping_hud");
+            "frame", "info", "clock",
+            "achievement_badge", "tooltip", "button_left", "button_right", "sleeping_hud",
+            "comfort_achieved", "comfort_locked");
+
+    private static final List<String> BOOK_TEXTURES = List.of("underline");
+
+    private static final List<String> PLANCHET_TEXTURES = List.of("badge", "days", "stats_table");
 
     private static final List<String> SHARED_TEXTURES = List.of(
-            "overlay/nightmares/skull", "hud/scale", "hud/fill", "hud/well_rested",
-            "hud/mvp", "icon");
+            "overlay/nightmares/skull", "icon", "overlay/space/progress", "overlay/nightmares/progress",
+            "config/button", "config/button_hover", "config/slide_area", "config/slider",
+            "config/slider_hover", "config/field", "config/field_active", "config/field_hover",
+            "config/page_slider", "config/page_slider_hover",
+            "config/curseforge", "config/modrinth", "config/menu_title", "config/menu_config", "config/delete", "config/delete_hover",
+            "config/control_button", "config/control_button_hover", "config/modal", "config/drop", "config/error", "config/tooltip");
+
+    private static final List<String> HUD_TEXTURES = List.of(
+            "well_rested", "mvp", "scale", "fill",
+            "wr_first_level", "wr_second_level", "wr_third_level", "wr_fourth_level", "wr_fifth_level");
 
     private static final List<String> SPACE_TEXTURES = List.of(
             "blue_giant", "orange_dwarf", "quasi_star",
@@ -89,12 +107,38 @@ class ResourceIntegrityTest {
     @Test
     void everyThemeShipsEveryTexture() {
         for (String theme : THEMES) {
-            for (String name : THEMED_TEXTURES) {
+            boolean book = SummaryLayout.View.of(theme) == SummaryLayout.View.BOOK;
+            List<String> names = new ArrayList<>(THEMED_TEXTURES);
+            names.addAll(book ? BOOK_TEXTURES : PLANCHET_TEXTURES);
+            for (String name : names) {
                 Path file = assets().resolve("textures/gui/" + theme + "/" + name + ".png");
                 assertTrue(Files.isRegularFile(file), "missing texture " + file);
                 assertTrue(file.toFile().length() > 0, "empty texture " + file);
             }
+            for (String name : book ? PLANCHET_TEXTURES : BOOK_TEXTURES) {
+                Path file = assets().resolve("textures/gui/" + theme + "/" + name + ".png");
+                assertFalse(Files.exists(file), "texture the " + theme + " view never draws: " + file);
+            }
         }
+    }
+
+    @Test
+    void summaryTexturesMatchTheirView() throws IOException {
+        for (String theme : THEMES) {
+            boolean book = SummaryLayout.View.of(theme) == SummaryLayout.View.BOOK;
+            assertSize(theme, "clock", book ? SummaryConstants.BOOK_CLOCK_TEXTURE_WIDTH
+                    : SummaryConstants.PLANCHET_CLOCK_TEXTURE_WIDTH, SummaryConstants.CLOCK_TEXTURE_HEIGHT);
+            if (book) {
+                assertSize(theme, "underline", SummaryConstants.UNDERLINE_TEXTURE_WIDTH,
+                        SummaryConstants.UNDERLINE_TEXTURE_HEIGHT);
+            }
+        }
+    }
+
+    private static void assertSize(String theme, String name, int width, int height) throws IOException {
+        Path file = assets().resolve("textures/gui/" + theme + "/" + name + ".png");
+        BufferedImage image = ImageIO.read(file.toFile());
+        assertEquals(width + "x" + height, image.getWidth() + "x" + image.getHeight(), "size of " + file);
     }
 
     @Test
@@ -102,6 +146,20 @@ class ResourceIntegrityTest {
         for (String name : SHARED_TEXTURES) {
             Path file = assets().resolve("textures/gui/shared/" + name + ".png");
             assertTrue(Files.isRegularFile(file), "missing texture " + file);
+        }
+    }
+
+    @Test
+    void everyHudStyleShipsEveryTexture() throws IOException {
+        for (String style : MidnightThoughtsConfig.HUD_STYLES) {
+            for (String name : HUD_TEXTURES) {
+                Path file = assets().resolve("textures/gui/shared/hud/" + style + "/" + name + ".png");
+                assertTrue(Files.isRegularFile(file), "missing texture " + file);
+                Path moonlight = assets().resolve("textures/gui/shared/hud/" + MidnightThoughtsConfig.HUD_STYLE_MOONLIGHT + "/" + name + ".png");
+                BufferedImage image = ImageIO.read(file.toFile());
+                BufferedImage reference = ImageIO.read(moonlight.toFile());
+                assertEquals(reference.getWidth() + "x" + reference.getHeight(), image.getWidth() + "x" + image.getHeight(), "size of " + file);
+            }
         }
     }
 

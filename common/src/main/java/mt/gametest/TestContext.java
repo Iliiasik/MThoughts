@@ -4,6 +4,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.datafixers.util.Either;
 import mt.MTConstants;
 import mt.config.MidnightThoughtsConfig;
+import mt.network.MTPacket;
 import mt.network.packet.DailySummaryPacket;
 import mt.server.ComfortCalculator;
 import mt.server.DailyStatsManager;
@@ -15,13 +16,12 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Unit;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
@@ -29,8 +29,11 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 
@@ -91,9 +94,9 @@ public final class TestContext {
     private static final int ARENA_HEIGHT = 8;
     private static final int TERRAIN_MARGIN = 8;
     private static final List<TagKey<Block>> COMFORT_TAGS = Stream.of(
-                    "comfort_lighting", "comfort_carpet", "comfort_furniture", "comfort_decoration",
-                    "comfort_structure", "comfort_negative_macabre", "comfort_negative_hostile", "comfort_negative_dark")
-            .map(name -> TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(MTConstants.MOD_ID, name)))
+            "comfort_lighting", "comfort_carpet", "comfort_furniture", "comfort_decoration",
+            "comfort_structure", "comfort_negative_macabre", "comfort_negative_hostile", "comfort_negative_dark")
+            .map(name -> TagKey.create(Registries.BLOCK, MTConstants.id(name)))
             .toList();
 
     private final GameTestHelper helper;
@@ -127,22 +130,79 @@ public final class TestContext {
         return helper.absolutePos(new BlockPos(x, y + 1, z));
     }
 
-    void neutralizeTerrain() {
+    void prepareArena() {
         ServerLevel level = level();
         for (int x = -TERRAIN_MARGIN; x < ARENA_WIDTH + TERRAIN_MARGIN; x++) {
             for (int z = -TERRAIN_MARGIN; z < ARENA_WIDTH + TERRAIN_MARGIN; z++) {
                 for (int y = -TERRAIN_MARGIN; y < ARENA_HEIGHT + TERRAIN_MARGIN; y++) {
                     boolean inArena = x >= 0 && x < ARENA_WIDTH && z >= 0 && z < ARENA_WIDTH
                             && y >= 0 && y < ARENA_HEIGHT;
-                    if (inArena) continue;
                     BlockPos pos = at(x, y, z);
                     BlockState state = level.getBlockState(pos);
+                    if (inArena) {
+                        if (state.getBlock() instanceof FallingBlock) level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                        continue;
+                    }
                     if (COMFORT_TAGS.stream().noneMatch(state::is)) continue;
-                    Block replacement = y < 0 ? Blocks.STONE : Blocks.AIR;
+                    Block replacement = y < 0 || state.getBlock() instanceof FallingBlock ? Blocks.STONE : Blocks.AIR;
                     level.setBlock(pos, replacement.defaultBlockState(), Block.UPDATE_CLIENTS);
+                }
+                stabilizeColumn(level, at(x, ARENA_HEIGHT, z));
+            }
+        }
+        enclose(level);
+        BlockPos corner = at(ARENA_WIDTH + TERRAIN_MARGIN, 0, ARENA_WIDTH + TERRAIN_MARGIN);
+        AABB area = AABB.encapsulatingFullBlocks(at(-TERRAIN_MARGIN, -TERRAIN_MARGIN, -TERRAIN_MARGIN),
+                new BlockPos(corner.getX(), level.getMaxBuildHeight(), corner.getZ()));
+        level.getEntities((Entity) null, area, entity -> !(entity instanceof Player)).forEach(Entity::discard);
+    }
+
+    private void enclose(ServerLevel level) {
+        BlockState shell = Blocks.BARRIER.defaultBlockState();
+        for (int x = -1; x <= ARENA_WIDTH; x++) {
+            for (int z = -1; z <= ARENA_WIDTH; z++) {
+                boolean wall = x < 0 || x == ARENA_WIDTH || z < 0 || z == ARENA_WIDTH;
+                for (int y = wall ? -1 : ARENA_HEIGHT; y <= ARENA_HEIGHT; y++) {
+                    level.setBlock(at(x, y, z), shell, Block.UPDATE_CLIENTS);
                 }
             }
         }
+    }
+
+    private static void stabilizeColumn(ServerLevel level, BlockPos bottom) {
+        int top = level.getHeight(Heightmap.Types.WORLD_SURFACE, bottom.getX(), bottom.getZ());
+        BlockPos.MutableBlockPos pos = bottom.mutable();
+        for (int y = bottom.getY(); y < top; y++) {
+            pos.setY(y);
+            if (level.getBlockState(pos).getBlock() instanceof FallingBlock) {
+                level.setBlock(pos, Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
+            }
+        }
+    }
+
+    public String comfortBreakdown(Bed bed) {
+        int radius = Math.clamp(config().getComfort().scanRadius, 0, 8);
+        BlockPos origin = at(0, 0, 0);
+        StringBuilder found = new StringBuilder();
+        for (TagKey<Block> tag : COMFORT_TAGS) {
+            BlockPos hit = firstInRadius(bed.head(), radius, tag);
+            if (hit == null) continue;
+            BlockPos relative = hit.subtract(origin);
+            if (!found.isEmpty()) found.append(", ");
+            found.append(tag.location().getPath()).append(' ')
+                    .append(level().getBlockState(hit).getBlock().getDescriptionId())
+                    .append(" at ").append(relative.getX()).append(' ')
+                    .append(relative.getY()).append(' ').append(relative.getZ());
+        }
+        return found.isEmpty() ? "nothing" : found.toString();
+    }
+
+    private BlockPos firstInRadius(BlockPos center, int radius, TagKey<Block> tag) {
+        for (BlockPos pos : BlockPos.betweenClosed(center.offset(-radius, -radius, -radius),
+                center.offset(radius, radius, radius))) {
+            if (level().getBlockState(pos).is(tag)) return pos.immutable();
+        }
+        return null;
     }
 
     public void place(BlockPos absolute, Block block) {
@@ -330,11 +390,11 @@ public final class TestContext {
         }
     }
 
-    public <T extends CustomPacketPayload> List<T> sent(MockPlayer player, Class<T> type) {
+    public <T extends MTPacket> List<T> sent(MockPlayer player, Class<T> type) {
         return PacketLog.sentTo(player.uuid(), type);
     }
 
-    public <T extends CustomPacketPayload> T lastSent(MockPlayer player, Class<T> type) {
+    public <T extends MTPacket> T lastSent(MockPlayer player, Class<T> type) {
         List<T> sent = sent(player, type);
         if (sent.isEmpty()) fail(player.name() + " never received " + type.getSimpleName());
         return sent.getLast();
@@ -371,8 +431,19 @@ public final class TestContext {
         }
     }
 
+    public void within(int expected, int actual, int tolerance, String what) {
+        if (Math.abs(expected - actual) > tolerance) {
+            fail(what + ": expected " + expected + " give or take " + tolerance + ", got " + actual);
+        }
+    }
+
     public void fail(String message) {
         throw new GameTestAssertException(message);
+    }
+
+    public <T> T notNull(T value, String what) {
+        if (value == null) fail(what + " is missing");
+        return value;
     }
 
     public TestContext then(Runnable action) {

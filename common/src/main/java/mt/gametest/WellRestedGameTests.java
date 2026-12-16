@@ -5,11 +5,16 @@ import mt.gametest.TestContext.Bed;
 import mt.gametest.TestContext.Decor;
 import mt.network.packet.DailySummaryPacket;
 import mt.network.packet.PlayerSleepStatePacket;
-import mt.platform.MTPlatform;
 import mt.server.WellRestedEffect;
+import mt.server.WellRestedState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtAccounter;
+import net.minecraft.nbt.NbtIo;
+import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.effect.MobEffect;
@@ -20,14 +25,18 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.storage.LevelResource;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Path;
 import java.util.List;
+import java.util.UUID;
 
 @SuppressWarnings("resource")
 final class WellRestedGameTests {
 
     private static final String ID = "well_rested";
-    private static final String TICKS_KEY = "mt_well_rested_ticks_remaining";
 
     private WellRestedGameTests() {}
 
@@ -58,12 +67,71 @@ final class WellRestedGameTests {
     }
 
     static void setTicksLeft(MockPlayer player, int ticks) {
-        MTPlatform.persistentData(player.get()).putInt(TICKS_KEY, ticks);
+        WellRestedState.of(player.get()).setTicksRemaining(ticks);
+    }
+
+    static boolean savesNoBonus(ServerPlayer player) {
+        ListTag attributes = player.saveWithoutId(new CompoundTag()).getList("attributes", Tag.TAG_COMPOUND);
+        for (int i = 0; i < attributes.size(); i++) {
+            ListTag modifiers = attributes.getCompound(i).getList("modifiers", Tag.TAG_COMPOUND);
+            for (int j = 0; j < modifiers.size(); j++) {
+                if (modifiers.getCompound(j).getString("id").startsWith("midnightthoughts:")) return false;
+            }
+        }
+        return true;
+    }
+
+    static CompoundTag speedBonus(ServerPlayer player) {
+        AttributeInstance instance = player.getAttribute(Attributes.MOVEMENT_SPEED);
+        if (instance != null) {
+            for (AttributeModifier modifier : instance.getModifiers()) {
+                if (modifier.id().getNamespace().equals("midnightthoughts")) return modifier.save();
+            }
+        }
+        return new CompoundTag();
+    }
+
+    static void storeLikeOldNeoForge(TestContext ctx, UUID uuid, CompoundTag savedSpeedBonus) {
+        Path file = ctx.server().getWorldPath(LevelResource.PLAYER_DATA_DIR).resolve(uuid + ".dat");
+        try {
+            CompoundTag tag = NbtIo.readCompressed(file, NbtAccounter.unlimitedHeap());
+            CompoundTag neoForgeData = tag.getCompound("NeoForgeData");
+            neoForgeData.merge(tag.getCompound("midnightthoughts"));
+            neoForgeData.putString("othermod_note", "kept");
+            tag.remove("midnightthoughts");
+            tag.put("NeoForgeData", neoForgeData);
+            String speed = Attributes.MOVEMENT_SPEED.unwrapKey().orElseThrow().location().toString();
+            ListTag attributes = tag.getList("attributes", Tag.TAG_COMPOUND);
+            for (int i = 0; i < attributes.size(); i++) {
+                CompoundTag attribute = attributes.getCompound(i);
+                if (!speed.equals(attribute.getString("id"))) continue;
+                ListTag modifiers = attribute.getList("modifiers", Tag.TAG_COMPOUND);
+                modifiers.add(savedSpeedBonus);
+                attribute.put("modifiers", modifiers);
+            }
+            NbtIo.writeCompressed(tag, file);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     static int amplifier(ServerPlayer player, Holder<MobEffect> effect) {
         MobEffectInstance instance = player.getEffect(effect);
         return instance == null ? -1 : instance.getAmplifier();
+    }
+
+    static int duration(ServerPlayer player, Holder<MobEffect> effect) {
+        MobEffectInstance instance = player.getEffect(effect);
+        return instance == null ? -1 : instance.getDuration();
+    }
+
+    static MidnightThoughtsConfig.EffectBonus effect(String id, int first, int second, int third) {
+        MidnightThoughtsConfig.EffectBonus bonus = new MidnightThoughtsConfig.EffectBonus();
+        bonus.id = id;
+        bonus.phase1 = first;
+        bonus.phase2 = second;
+        bonus.phase3 = third;
+        return bonus;
     }
 
     static MidnightThoughtsConfig.WellRestedLevel levelOne(TestContext ctx) {
@@ -74,14 +142,19 @@ final class WellRestedGameTests {
         categories.add(new TestCatalog.Category(ID, "Well Rested and MVP", List.of(
                 "comfort 1 to 5 gives levels 1 to 5, above 5 gives 5, 0 or less gives nothing",
                 "the effect runs in three phases with weaker bonuses and ends cleanly",
+                "clearing the effect or the end of an MVP effect reaches the HUD at once",
                 "shortening the duration on the fly restarts the HUD at full strength",
                 "the effect survives relogging, ends on death and never leaks between profiles",
                 "the effect keeps running with its bonuses while the player travels to the nether and back",
+                "leaving the End keeps the effect, its bonuses and the extra health, a respawn without player data does not",
+                "an effect saved by 1.6.5 on NeoForge carries on after the update and its bonuses still end cleanly",
                 "a new night replaces the running effect instead of stacking a second set of bonuses",
                 "yesterday's MVP who loses the title gets a plain effect with the plain duration",
                 "the MVP gets the MVP effect, every on and off mix of MVP and Well Rested behaves",
                 "custom attributes and effects can be added, removed and tuned, unknown ids are skipped",
-                "health is topped up when the effect starts and the regeneration bonus heals")));
+                "an effect lasts until the end of the last phase it keeps its strength in, not the whole rest",
+                "health is topped up when the effect starts and the regeneration bonus heals",
+                "clearing the effect takes the extra health away the same way its end does")));
 
         cases.add(new GameTestCase(ID, "comfort_to_level", "Comfort 1 to 5 gives levels 1 to 5, the rest is clamped", 100, ctx -> {
             MockPlayer player = ctx.join("Rested");
@@ -123,6 +196,38 @@ final class WellRestedGameTests {
             });
         }));
 
+        cases.add(new GameTestCase(ID, "cleared_effect_reaches_hud", "The HUD learns at once when the effect starts and when it is cleared", 100, ctx -> {
+            MockPlayer player = ctx.join("Cleared");
+            ctx.idle(2)
+                    .then(() -> {
+                        ctx.check(!ctx.lastSent(player, PlayerSleepStatePacket.class).active(), "the HUD showed an effect before it started");
+                        WellRestedEffect.applyToPlayer(player.get(), 2);
+                    })
+                    .idle(2)
+                    .then(() -> {
+                        ctx.check(ctx.lastSent(player, PlayerSleepStatePacket.class).active(), "the HUD was not told about the effect");
+                        WellRestedEffect.clear(player.get());
+                    })
+                    .idle(2)
+                    .then(() -> ctx.check(!ctx.lastSent(player, PlayerSleepStatePacket.class).active(), "the HUD was not told the effect was cleared"));
+        }));
+
+        cases.add(new GameTestCase(ID, "ended_mvp_reaches_hud", "When the MVP effect ends the HUD drops the MVP mark", 100, ctx -> {
+            MockPlayer player = ctx.join("Champion");
+            ctx.then(() -> WellRestedEffect.applyMvpToPlayer(player.get()))
+                    .idle(2)
+                    .then(() -> {
+                        ctx.check(ctx.lastSent(player, PlayerSleepStatePacket.class).mvp(), "the HUD was not told about the MVP effect");
+                        setTicksLeft(player, 1);
+                    })
+                    .idle(4)
+                    .then(() -> {
+                        PlayerSleepStatePacket hud = ctx.lastSent(player, PlayerSleepStatePacket.class);
+                        ctx.check(!hud.active(), "the HUD was not told the effect ended");
+                        ctx.check(!hud.mvp(), "the HUD kept the MVP mark after the effect ended");
+                    });
+        }));
+
         cases.add(new GameTestCase(ID, "shorter_duration_on_the_fly", "Shortening the duration restarts the HUD at full strength", 200, ctx -> {
             MockPlayer player = ctx.join("Adjusted");
             ctx.then(() -> {
@@ -151,7 +256,7 @@ final class WellRestedGameTests {
                         before[0] = WellRestedEffect.getTicksRemaining(player[0].get());
                         player[0] = ctx.rejoin(player[0], ctx.at(10, 1, 4));
                     })
-                    .idle(1)
+                    .idle(2)
                     .then(() -> {
                         ServerPlayer back = player[0].get();
                         ctx.check(WellRestedEffect.hasEffect(back), "the effect was lost on relog");
@@ -159,6 +264,36 @@ final class WellRestedGameTests {
                         int left = WellRestedEffect.getTicksRemaining(back);
                         ctx.check(left <= before[0] && left >= before[0] - 5, "time left jumped on relog: " + before[0] + " to " + left);
                         ctx.near(0.16F, bonus(back, Attributes.MOVEMENT_SPEED), "speed bonus after relog");
+                    });
+        }));
+
+        cases.add(new GameTestCase(ID, "bonuses_are_never_saved", "The bonuses live only in the game, so removing the mod leaves nothing on the player", 100, ctx -> {
+            MockPlayer player = ctx.join("Unsaved");
+            ctx.then(() -> WellRestedEffect.applyToPlayer(player.get(), 3))
+                    .idle(2)
+                    .then(() -> {
+                        ctx.near(0.16F, bonus(player.get(), Attributes.MOVEMENT_SPEED), "speed bonus while the effect runs");
+                        ctx.check(savesNoBonus(player.get()), "a bonus is saved with the player");
+                    });
+        }));
+
+        cases.add(new GameTestCase(ID, "relogging_keeps_extra_health", "Relogging keeps the bonus health, also when some of it was lost", 200, ctx -> {
+            MockPlayer[] player = {ctx.join("Healthy")};
+            ctx.then(() -> WellRestedEffect.applyToPlayer(player[0].get(), 3))
+                    .idle(2)
+                    .then(() -> {
+                        player[0].get().getFoodData().setFoodLevel(17);
+                        player[0].get().getFoodData().setSaturation(0.0F);
+                        player[0].get().setHealth(23.0F);
+                        player[0] = ctx.rejoin(player[0], ctx.at(10, 1, 4));
+                    })
+                    .idle(2)
+                    .then(() -> {
+                        ServerPlayer back = player[0].get();
+                        ctx.near(6.0F, bonus(back, Attributes.MAX_HEALTH), "health bonus after relog");
+                        ctx.near(26.0F, back.getMaxHealth(), "max health after relog");
+                        ctx.near(23.0F, back.getHealth(), "health after relog");
+                        ctx.equal(1, speedModifiers(back), "speed bonuses after relog");
                     });
         }));
 
@@ -181,6 +316,107 @@ final class WellRestedGameTests {
                 ctx.equal(3, WellRestedEffect.getLevel(player.get()), "level after the trip");
                 ctx.near(0.16F, bonus(player.get(), Attributes.MOVEMENT_SPEED), "speed bonus after the trip");
             });
+        }));
+
+        cases.add(new GameTestCase(ID, "clearing_trims_extra_health", "Clearing the effect takes the extra health away", 100, ctx -> {
+            MockPlayer player = ctx.join("Trimmed");
+            ctx.then(() -> {
+                WellRestedEffect.applyToPlayer(player.get(), 3);
+                ctx.check(player.get().getHealth() > 20, "the effect gave no extra health: " + player.get().getHealth());
+                WellRestedEffect.clear(player.get());
+                ctx.near(20.0F, player.get().getMaxHealth(), "max health after clearing");
+                ctx.near(20.0F, player.get().getHealth(), "health after clearing");
+            });
+        }));
+
+        cases.add(new GameTestCase(ID, "survives_leaving_the_end", "Leaving the End keeps the effect, its bonuses and the extra health", 200, ctx -> {
+            MockPlayer player = ctx.join("Dragonslayer");
+            float[] health = new float[1];
+            int[] ticks = new int[1];
+            ctx.then(() -> WellRestedEffect.applyToPlayer(player.get(), 3))
+                    .idle(2)
+                    .then(() -> {
+                        health[0] = player.get().getHealth();
+                        ticks[0] = WellRestedEffect.getTicksRemaining(player.get());
+                        ctx.check(health[0] > 20, "the effect gave no extra health: " + health[0]);
+                        player.respawn(true);
+                        player.moveTo(ctx.level(), ctx.at(10, 1, 4));
+                    })
+                    .idle(2)
+                    .then(() -> {
+                        ServerPlayer back = player.get();
+                        ctx.check(WellRestedEffect.hasEffect(back), "the effect was lost on leaving the End");
+                        ctx.equal(3, WellRestedEffect.getLevel(back), "level after leaving the End");
+                        int left = WellRestedEffect.getTicksRemaining(back);
+                        ctx.check(left < ticks[0] && left >= ticks[0] - 5, "time left jumped on leaving the End: " + ticks[0] + " to " + left);
+                        ctx.near(0.16F, bonus(back, Attributes.MOVEMENT_SPEED), "speed bonus after leaving the End");
+                        ctx.near(6.0F, bonus(back, Attributes.MAX_HEALTH), "health bonus after leaving the End");
+                        ctx.near(health[0], back.getHealth(), "health after leaving the End");
+                        ctx.check(ctx.lastSent(player, PlayerSleepStatePacket.class).active(), "the HUD lost the effect on leaving the End");
+                    });
+        }));
+
+        cases.add(new GameTestCase(ID, "leaving_the_end_keeps_lost_health", "Leaving the End keeps health that was lost while the bonus was on", 200, ctx -> {
+            MockPlayer player = ctx.join("Wounded");
+            ctx.then(() -> WellRestedEffect.applyToPlayer(player.get(), 3))
+                    .idle(2)
+                    .then(() -> {
+                        player.get().getFoodData().setFoodLevel(17);
+                        player.get().getFoodData().setSaturation(0.0F);
+                        player.get().setHealth(23.0F);
+                        player.respawn(true);
+                        player.moveTo(ctx.level(), ctx.at(10, 1, 4));
+                    })
+                    .idle(2)
+                    .then(() -> {
+                        ServerPlayer back = player.get();
+                        ctx.near(26.0F, back.getMaxHealth(), "max health after leaving the End");
+                        ctx.near(23.0F, back.getHealth(), "health after leaving the End");
+                    });
+        }));
+
+        cases.add(new GameTestCase(ID, "plain_respawn_starts_clean", "A respawn without player data starts without the effect", 100, ctx -> {
+            MockPlayer player = ctx.join("Restarted");
+            ctx.then(() -> WellRestedEffect.applyToPlayer(player.get(), 3))
+                    .idle(2)
+                    .then(() -> {
+                        player.respawn(false);
+                        player.moveTo(ctx.level(), ctx.at(10, 1, 4));
+                    })
+                    .idle(2)
+                    .then(() -> {
+                        ctx.check(!WellRestedEffect.hasEffect(player.get()), "the effect came through a respawn without player data");
+                        ctx.check(hasNoBonus(player.get()), "a bonus came through a respawn without player data");
+                    });
+        }));
+
+        cases.add(new GameTestCase(ID, "upgrades_old_neoforge_data", "An effect saved by 1.6.5 on NeoForge carries on and ends cleanly", 200, ctx -> {
+            MockPlayer[] player = {ctx.join("Upgraded")};
+            ctx.then(() -> WellRestedEffect.applyToPlayer(player[0].get(), 3))
+                    .idle(5)
+                    .then(() -> {
+                        CompoundTag savedSpeedBonus = speedBonus(player[0].get());
+                        ctx.check(!savedSpeedBonus.isEmpty(), "the effect gave no speed bonus");
+                        player[0].leave();
+                        storeLikeOldNeoForge(ctx, player[0].uuid(), savedSpeedBonus);
+                        player[0] = ctx.rejoin(player[0], ctx.at(10, 1, 4));
+                    })
+                    .idle(2)
+                    .then(() -> {
+                        ServerPlayer back = player[0].get();
+                        ctx.check(WellRestedEffect.hasEffect(back), "the effect saved by 1.6.5 was lost");
+                        ctx.equal(3, WellRestedEffect.getLevel(back), "level after the update");
+                        ctx.near(0.16F, bonus(back, Attributes.MOVEMENT_SPEED), "speed bonus after the update");
+                        ctx.equal(1, speedModifiers(back), "speed bonuses after the update");
+                        ctx.check(savesNoBonus(back), "the bonus saved by 1.6.5 is still saved with the player");
+                        CompoundTag saved = back.saveWithoutId(new CompoundTag());
+                        CompoundTag neoForgeData = saved.getCompound("NeoForgeData");
+                        ctx.check(neoForgeData.getAllKeys().stream().noneMatch(key -> key.startsWith("mt_")), "old keys stayed: " + neoForgeData.getAllKeys());
+                        ctx.check(!saved.contains("NeoForgeData") || neoForgeData.contains("othermod_note"), "the data of another mod was removed");
+                        ctx.check(saved.contains("midnightthoughts"), "the effect is not saved in the new place");
+                        WellRestedEffect.clear(back);
+                        ctx.check(hasNoBonus(back), "a bonus from before the update stayed after the effect ended");
+                    });
         }));
 
         cases.add(new GameTestCase(ID, "new_night_replaces_effect", "A new night replaces the running effect", 1200, ctx -> {
@@ -219,9 +455,9 @@ final class WellRestedGameTests {
             first.get().awardStat(Stats.BLOCK_MINED.get(Blocks.STONE), 4);
             ctx.night();
             ctx.idle(2).then(() -> {
-                        ctx.sleepOrFail(first, firstBed);
-                        ctx.sleepOrFail(second, secondBed);
-                    })
+                ctx.sleepOrFail(first, firstBed);
+                ctx.sleepOrFail(second, secondBed);
+            })
                     .sleepThroughTheNight("the first night", first)
                     .then(() -> {
                         ctx.check(WellRestedEffect.isMvp(first.get()), "Former did not get the MVP effect");
@@ -236,7 +472,8 @@ final class WellRestedGameTests {
                     .sleepThroughTheNight("the second night", first)
                     .then(() -> {
                         ctx.check(WellRestedEffect.isMvp(second.get()), "Current did not get the MVP effect");
-                        ctx.check(!WellRestedEffect.isMvp(first.get()), "Former kept the MVP effect");
+                        ctx.check(!WellRestedEffect.isMvp(first.get()),
+                                "Former kept the MVP effect, comfort blocks around the bed: " + ctx.comfortBreakdown(firstBed));
                         ctx.equal(1, WellRestedEffect.getLevel(first.get()), "level of Former");
                         ctx.equal(3 * 1200, WellRestedEffect.getTotalDurationTicksForPlayer(first.get()), "duration of Former");
                         ctx.check(!ctx.lastSent(first, PlayerSleepStatePacket.class).mvp(), "the HUD of Former still shows MVP");
@@ -287,6 +524,7 @@ final class WellRestedGameTests {
                 ctx.check(WellRestedEffect.isMvp(mvp[0].get()), "the MVP flag is missing");
                 ctx.equal(5, WellRestedEffect.getLevel(mvp[0].get()), "MVP level");
                 ctx.equal(21 * 1200, WellRestedEffect.getTotalDurationTicksForPlayer(mvp[0].get()), "MVP duration");
+                ctx.equal(21 * 1200, WellRestedEffect.getTicksRemaining(mvp[0].get()), "MVP time left at the start");
                 mvp[0].leave();
                 other[0] = ctx.join("Bystander");
             }).idle(1).then(() -> {
@@ -418,6 +656,33 @@ final class WellRestedGameTests {
                 setTicksLeft(player, 3501);
             }).idle(2).then(() -> ctx.check(player.get().getHealth() > health[0],
                     "regeneration did not heal: " + player.get().getHealth()));
+        }));
+
+        cases.add(new GameTestCase(ID, "effect_duration_follows_phases", "An effect lasts as long as its phases, not the whole effect", 200, ctx -> {
+            MidnightThoughtsConfig.WellRestedLevel level = levelOne(ctx);
+            level.effects.add(effect("minecraft:night_vision", 0, 0, -1));
+            level.effects.add(effect("minecraft:luck", 2, 1, 0));
+            level.effects.add(effect("minecraft:haste", 0, -1, -1));
+            level.effects.add(effect("minecraft:strength", 0, 0, 0));
+            MockPlayer player = ctx.join("Timed");
+            int total = level.durationMinutes * 1200;
+            int phase = total / 3;
+            ctx.then(() -> {
+                WellRestedEffect.applyToPlayer(player.get(), 1);
+                ctx.within(phase * 2, duration(player.get(), MobEffects.NIGHT_VISION), 2, "night vision for two phases");
+                ctx.within(phase, duration(player.get(), MobEffects.LUCK), 2, "luck until its strength changes");
+                ctx.within(phase, duration(player.get(), MobEffects.DIG_SPEED), 2, "haste for one phase");
+                ctx.within(total, duration(player.get(), MobEffects.DAMAGE_BOOST), 2, "strength for the whole effect");
+                setTicksLeft(player, total - phase - 1);
+            }).idle(2).then(() -> {
+                int left = WellRestedEffect.getTicksRemaining(player.get());
+                int phaseEnd = phase * 2 - (total - left);
+                ctx.equal(1, amplifier(player.get(), MobEffects.LUCK), "luck in phase 2");
+                ctx.within(phaseEnd, duration(player.get(), MobEffects.LUCK), 2, "luck in phase 2 until phase 3");
+                ctx.within(phaseEnd, duration(player.get(), MobEffects.NIGHT_VISION), 2, "night vision until phase 3");
+                ctx.equal(-1, amplifier(player.get(), MobEffects.DIG_SPEED), "haste after its phase");
+                ctx.within(left, duration(player.get(), MobEffects.DAMAGE_BOOST), 2, "strength until the end");
+            });
         }));
     }
 

@@ -27,6 +27,90 @@
     {
       "text": "Descansar é impossível neste ambiente sombrio.",
       "rarity": 1.0
+    },
+    {
+      "text": "A cama está fria, como se alguém tivesse acabado de levantar.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Você ouve passos que param sempre que você prende a respiração.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Uma porta range em algum lugar, embora você tenha fechado todas.",
+      "rarity": 1.0
+    },
+    {
+      "text": "A luz da tocha tremula, e as sombras chegam mais perto.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Algo arranha devagar sob o chão.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Alguém sussurra seu nome do canto mais distante do quarto.",
+      "rarity": 0.9
+    },
+    {
+      "text": "As paredes parecem mais perto do que no pôr do sol.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Você sonha com um corredor comprido sem porta nenhuma.",
+      "rarity": 0.9
+    },
+    {
+      "text": "No escuro, o teto parece respirar.",
+      "rarity": 0.8
+    },
+    {
+      "text": "Um vento frio roça seu rosto, mas a janela está fechada.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Você acorda dentro do sonho, e o quarto está errado.",
+      "rarity": 0.8
+    },
+    {
+      "text": "O silêncio é tão alto que zumbe nos ouvidos.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Em algum lugar lá embaixo, uma pedra se mexe no escuro.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Uma lanterna talvez afastasse esses sonhos.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Aqui as sombras não se movem com a luz.",
+      "rarity": 0.9
+    },
+    {
+      "text": "Você conta os cantos do quarto e sempre dá um número diferente.",
+      "rarity": 0.7
+    },
+    {
+      "text": "Algo bate três vezes e depois espera.",
+      "rarity": 0.8
+    },
+    {
+      "text": "Você tenta correr, mas o chão fica macio como lã.",
+      "rarity": 1.0
+    },
+    {
+      "text": "A lua sumiu, e as estrelas estão olhando no lugar dela.",
+      "rarity": 0.8
+    },
+    {
+      "text": "Um quarto mais quente deixaria a noite mais gentil.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Você sente um olhar nas costas, paciente e sem piscar.",
+      "rarity": 0.9
     }
   ]
 }

@@ -1,7 +1,7 @@
 package mt.gametest;
 
+import mt.network.MTPacket;
 import mt.platform.MTNetwork;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.util.ArrayList;
@@ -10,7 +10,7 @@ import java.util.UUID;
 
 public final class PacketLog implements MTNetwork.Bridge {
 
-    private record Sent(UUID player, CustomPacketPayload payload) {}
+    private record Sent(UUID player, MTPacket payload) {}
 
     private static final List<Sent> SENT = new ArrayList<>();
 
@@ -21,11 +21,11 @@ public final class PacketLog implements MTNetwork.Bridge {
     }
 
     @Override
-    public void sendToPlayer(ServerPlayer player, CustomPacketPayload payload) {
+    public void sendToPlayer(ServerPlayer player, MTPacket payload) {
         SENT.add(new Sent(player.getUUID(), payload));
     }
 
-    public static <T extends CustomPacketPayload> List<T> sentTo(UUID player, Class<T> type) {
+    public static <T extends MTPacket> List<T> sentTo(UUID player, Class<T> type) {
         List<T> result = new ArrayList<>();
         for (Sent sent : SENT) {
             if (sent.player().equals(player) && type.isInstance(sent.payload())) {

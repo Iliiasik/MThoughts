@@ -1,45 +1,44 @@
 package mt.network.packet;
 
+import mt.network.MTPacket;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public record DailySummaryPacket(List<PlayerDailySummary> summaries) implements CustomPacketPayload {
-    public static final ResourceLocation ID_LOC = ResourceLocation.fromNamespaceAndPath("midnightthoughts", "daily_summary");
-    public static final CustomPacketPayload.Type<DailySummaryPacket> TYPE = new CustomPacketPayload.Type<>(ID_LOC);
+public record DailySummaryPacket(List<PlayerDailySummary> summaries) implements MTPacket {
+    public static final Type<DailySummaryPacket> TYPE = MTPacket.type("daily_summary");
+    public static final StreamCodec<FriendlyByteBuf, DailySummaryPacket> CODEC = MTPacket.codec(DailySummaryPacket::read);
 
-    public static final StreamCodec<FriendlyByteBuf, DailySummaryPacket> CODEC = StreamCodec.of(
-            (buf, packet) -> {
-                buf.writeVarInt(packet.summaries().size());
-                for (PlayerDailySummary summary : packet.summaries()) {
-                    PlayerDailySummary.encode(buf, summary);
-                }
-            },
-            buf -> {
-                int size = buf.readVarInt();
-                List<PlayerDailySummary> summaries = new ArrayList<>(size);
-                for (int i = 0; i < size; i++) {
-                    summaries.add(PlayerDailySummary.decode(buf));
-                }
-                return new DailySummaryPacket(summaries);
-            }
-    );
+    public static DailySummaryPacket read(FriendlyByteBuf buf) {
+        int size = buf.readVarInt();
+        List<PlayerDailySummary> summaries = new ArrayList<>(size);
+        for (int i = 0; i < size; i++) {
+            summaries.add(PlayerDailySummary.decode(buf));
+        }
+        return new DailySummaryPacket(summaries);
+    }
 
     @Override
-    public @NotNull Type<? extends CustomPacketPayload> type() {
+    public void write(FriendlyByteBuf buf) {
+        buf.writeVarInt(summaries().size());
+        for (PlayerDailySummary summary : summaries()) {
+            PlayerDailySummary.encode(buf, summary);
+        }
+    }
+
+    @Override
+    public @NotNull Type<DailySummaryPacket> type() {
         return TYPE;
     }
 
     public record PlayerDailySummary(String playerName, int blocksDestroyed, int distanceWalked,
-                                     int mobsKilled, int deaths, int jumps, int damageDealt,
-                                     int day, boolean isMvp,
-                                     List<String> achievements,
-                                     int experience, int wellRestedLevel) {
+            int mobsKilled, int deaths, int jumps, int damageDealt,
+            int day, boolean isMvp,
+            List<String> achievements,
+            int experience, int wellRestedLevel) {
 
         public static PlayerDailySummary decode(FriendlyByteBuf buf) {
             String playerName = buf.readUtf();

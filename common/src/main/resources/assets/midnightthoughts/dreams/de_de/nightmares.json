@@ -1,11 +1,116 @@
 {
   "entries": [
-    {"text": "Du kannst an einem so furchterregenden Ort nicht schlafen.", "rarity": 1.0},
-    {"text": "Ein Schauer läuft dir über den Rücken.", "rarity": 1.0},
-    {"text": "Alpträume verfolgen dich.", "rarity": 1.0},
-    {"text": "Mache deinen Schlafplatz behaglicher.", "rarity": 1.0},
-    {"text": "Etwas beobachtet dich aus den Schatten.", "rarity": 0.8},
-    {"text": "Die Dunkelheit fühlt sich heute Nacht erdrückend an.", "rarity": 0.9},
-    {"text": "In dieser düsteren Umgebung ist Ruhe unmöglich.", "rarity": 1.0}
+    {
+      "text": "Du kannst an einem so furchterregenden Ort nicht schlafen.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Ein Schauer läuft dir über den Rücken.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Alpträume verfolgen dich.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Mache deinen Schlafplatz behaglicher.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Etwas beobachtet dich aus den Schatten.",
+      "rarity": 0.8
+    },
+    {
+      "text": "Die Dunkelheit fühlt sich heute Nacht erdrückend an.",
+      "rarity": 0.9
+    },
+    {
+      "text": "In dieser düsteren Umgebung ist Ruhe unmöglich.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Das Bett ist kalt, als wäre gerade jemand anderes aufgestanden.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Du hörst Schritte, die verstummen, sobald du den Atem anhältst.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Irgendwo knarrt eine Tür, obwohl du alle geschlossen hast.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Das Fackellicht flackert, und die Schatten rücken näher.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Etwas kratzt leise unter dem Boden.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Aus der fernen Zimmerecke flüstert jemand deinen Namen.",
+      "rarity": 0.9
+    },
+    {
+      "text": "Die Wände wirken näher als noch bei Sonnenuntergang.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Du träumst von einem langen Gang ganz ohne Türen.",
+      "rarity": 0.9
+    },
+    {
+      "text": "Im Dunkeln scheint die Decke zu atmen.",
+      "rarity": 0.8
+    },
+    {
+      "text": "Ein kalter Hauch streift dein Gesicht, doch das Fenster ist zu.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Du erwachst im Traum, und das Zimmer stimmt nicht.",
+      "rarity": 0.8
+    },
+    {
+      "text": "Die Stille ist so laut, dass sie in deinen Ohren summt.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Irgendwo unten verschiebt sich im Dunkeln ein Stein.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Eine Laterne könnte diese Träume vertreiben.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Die Schatten hier bewegen sich nicht mit dem Licht.",
+      "rarity": 0.9
+    },
+    {
+      "text": "Du zählst die Ecken des Zimmers und kommst jedes Mal auf eine andere Zahl.",
+      "rarity": 0.7
+    },
+    {
+      "text": "Etwas klopft dreimal und wartet dann.",
+      "rarity": 0.8
+    },
+    {
+      "text": "Du willst rennen, doch der Boden wird weich wie Wolle.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Der Mond ist fort, und stattdessen schauen die Sterne.",
+      "rarity": 0.8
+    },
+    {
+      "text": "Ein wärmeres Zimmer würde die Nacht gnädiger machen.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Du spürst einen Blick im Rücken, geduldig und ohne zu blinzeln.",
+      "rarity": 0.9
+    }
   ]
 }

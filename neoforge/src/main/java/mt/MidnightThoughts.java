@@ -23,11 +23,10 @@ import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 @Mod(MTConstants.MOD_ID)
 public class MidnightThoughts {
-    public static final Logger LOGGER = LoggerFactory.getLogger("MidnightThoughts");
+    public static final Logger LOGGER = MTConstants.LOGGER;
 
     public MidnightThoughts(IEventBus modEventBus, ModContainer container) {
         NeoForgeBridges.install();

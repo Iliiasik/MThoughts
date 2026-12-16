@@ -25,10 +25,6 @@
       "rarity": 0.8
     },
     {
-      "text": "Ein besonderes Schlüsselbein lässt Katzen immer auf den Pfoten landen.",
-      "rarity": 1.0
-    },
-    {
       "text": "Der Nasenabdruck einer Katze ist einzigartig wie ein Fingerabdruck.",
       "rarity": 1.0
     },
@@ -73,10 +69,6 @@
       "rarity": 0.7
     },
     {
-      "text": "In den größten bekannten Stern UY Scuti passten 5 Milliarden Sonnen.",
-      "rarity": 0.6
-    },
-    {
       "text": "Der Olympus Mons auf dem Mars ist der größte Vulkan des Sonnensystems.",
       "rarity": 1.0
     },
@@ -113,10 +105,6 @@
       "rarity": 1.0
     },
     {
-      "text": "Der Erfinder der Pringles-Dose wurde in einer solchen bestattet.",
-      "rarity": 0.8
-    },
-    {
       "text": "Eine Wolke kann über 500 Tonnen wiegen.",
       "rarity": 1.0
     },
@@ -137,10 +125,6 @@
       "rarity": 1.0
     },
     {
-      "text": "Elefanten sind die einzigen Tiere, die nicht springen können.",
-      "rarity": 1.0
-    },
-    {
       "text": "Das Fell des Eisbären ist nicht weiß, sondern durchsichtig.",
       "rarity": 0.9
     },
@@ -151,10 +135,6 @@
     {
       "text": "Der kürzeste Krieg der Geschichte dauerte 38 bis 45 Minuten.",
       "rarity": 0.7
-    },
-    {
-      "text": "Die ersten Orangen waren nicht orange, sondern grün.",
-      "rarity": 0.9
     },
     {
       "text": "Dein Gehirn verbraucht etwa 20% deiner gesamten Energie.",
@@ -177,20 +157,12 @@
       "rarity": 0.8
     },
     {
-      "text": "Menschen teilen 60% ihrer DNA mit Bananen.",
-      "rarity": 1.0
-    },
-    {
       "text": "Der längste Schluckauf dauerte 68 Jahre.",
       "rarity": 0.6
     },
     {
       "text": "Die Venus ist der einzige Planet, der sich im Uhrzeigersinn dreht.",
       "rarity": 1.0
-    },
-    {
-      "text": "Ein einziger Blitz könnte 150.000 Haushalte eine Minute versorgen.",
-      "rarity": 0.8
     },
     {
       "text": "Die Chinesische Mauer ist mit bloßem Auge nicht aus dem All sichtbar.",
@@ -229,10 +201,6 @@
       "rarity": 0.9
     },
     {
-      "text": "Ein Krake passt durch jede Lücke, die größer als sein Auge ist.",
-      "rarity": 1.0
-    },
-    {
       "text": "Die Mona Lisa hat keine Augenbrauen.",
       "rarity": 1.0
     },
@@ -245,16 +213,8 @@
       "rarity": 1.0
     },
     {
-      "text": "Schweine können physisch nicht in den Himmel schauen.",
-      "rarity": 1.0
-    },
-    {
       "text": "'Sixth sick sheik's sixth sheep's sick' gilt als schwerster englischer Zungenbrecher.",
       "rarity": 0.7
-    },
-    {
-      "text": "Ratten vermehren sich so schnell, dass zwei in 18 Monaten über eine Million Nachkommen hätten.",
-      "rarity": 0.8
     },
     {
       "text": "Die Augenstellung erlaubt einem Esel, alle vier Hufe gleichzeitig zu sehen.",
@@ -269,36 +229,8 @@
       "rarity": 1.0
     },
     {
-      "text": "Ein Floh springt das 350-Fache seiner Körperlänge.",
-      "rarity": 1.0
-    },
-    {
-      "text": "Ein Krokodil kann die Zunge nicht bewegen und nicht kauen.",
-      "rarity": 1.0
-    },
-    {
-      "text": "Das Herz eines Blauwals ist so groß, dass ein Mensch durch die Arterien schwimmen könnte.",
-      "rarity": 0.8
-    },
-    {
       "text": "Der älteste Kaugummi der Welt ist 9.000 Jahre alt.",
       "rarity": 0.7
-    },
-    {
-      "text": "Eine Kakerlake überlebt Wochen ohne Kopf.",
-      "rarity": 1.0
-    },
-    {
-      "text": "Libellen haben sechs Beine, können aber nicht laufen.",
-      "rarity": 0.9
-    },
-    {
-      "text": "Alle Kontinente enden im Englischen auf denselben Buchstaben, mit dem sie beginnen.",
-      "rarity": 0.8
-    },
-    {
-      "text": "Das menschliche Gehirn fasst mehr als vier Terabyte an Erinnerungen.",
-      "rarity": 1.0
     },
     {
       "text": "Man wird mit 300 Knochen geboren, als Erwachsener bleiben 206.",
@@ -309,31 +241,7 @@
       "rarity": 1.0
     },
     {
-      "text": "Der stärkste Muskel des Körpers ist die Zunge.",
-      "rarity": 1.0
-    },
-    {
-      "text": "Der häufigste Name der Welt ist Mohammed.",
-      "rarity": 1.0
-    },
-    {
-      "text": "Kohlenmonoxid kann einen Menschen in unter 15 Minuten töten.",
-      "rarity": 1.0
-    },
-    {
-      "text": "Im Schnitt schläft ein Mensch in sieben Minuten ein.",
-      "rarity": 1.0
-    },
-    {
-      "text": "Nachts ist das Gehirn aktiver als tagsüber.",
-      "rarity": 1.0
-    },
-    {
       "text": "Es ist unmöglich zu summen, wenn man sich die Nase zuhält.",
-      "rarity": 1.0
-    },
-    {
-      "text": "Ein Niesen erreicht etwa 160 Kilometer pro Stunde.",
       "rarity": 1.0
     },
     {
@@ -341,19 +249,11 @@
       "rarity": 1.0
     },
     {
-      "text": "Die 100 Falten einer Kochmütze stehen für 100 Arten, ein Ei zu kochen.",
-      "rarity": 0.9
-    },
-    {
       "text": "Honigbienen können einzelne Menschengesichter erkennen.",
       "rarity": 0.8
     },
     {
       "text": "Ein Tag auf Pluto dauert 6,4 Erdtage oder 153,3 Stunden.",
-      "rarity": 1.0
-    },
-    {
-      "text": "Der trockenste Ort der Erde ist die Atacama-Wüste in Chile.",
       "rarity": 1.0
     },
     {
@@ -453,19 +353,7 @@
       "rarity": 1.0
     },
     {
-      "text": "Das längste englische Wort hat 189.819 Buchstaben.",
-      "rarity": 0.6
-    },
-    {
       "text": "Manche Pinguine machen ihrem Partner mit einem Kiesel den Hof.",
-      "rarity": 1.0
-    },
-    {
-      "text": "Die Wölbung am Boden einer Weinflasche heißt 'Punt'.",
-      "rarity": 1.0
-    },
-    {
-      "text": "Coca-Cola war ursprünglich grün.",
       "rarity": 1.0
     },
     {
@@ -493,10 +381,6 @@
       "rarity": 0.9
     },
     {
-      "text": "Es gibt mehr falsche Flamingos auf der Welt als echte.",
-      "rarity": 1.0
-    },
-    {
       "text": "Das Gegenteil von 'Déjà-vu' ist 'Jamais-vu'.",
       "rarity": 0.8
     },
@@ -511,10 +395,6 @@
     {
       "text": "Der längste Abstand zwischen der Geburt von Zwillingen betrug 87 Tage.",
       "rarity": 0.7
-    },
-    {
-      "text": "Die Hornhaut ist einer von nur zwei Körperteilen ohne Blutgefäße.",
-      "rarity": 1.0
     },
     {
       "text": "Der tiefste Briefkasten der Welt liegt 10 Meter unter Wasser in der Susami-Bucht in Japan.",
@@ -537,16 +417,8 @@
       "rarity": 0.7
     },
     {
-      "text": "Alle Schwäne Englands gehören der Königin.",
-      "rarity": 1.0
-    },
-    {
       "text": "Der Herz-König ist der einzige König ohne Schnurrbart.",
       "rarity": 1.0
-    },
-    {
-      "text": "Ein Blitz enthält genug Energie, um 100.000 Scheiben Brot zu toasten.",
-      "rarity": 0.8
     },
     {
       "text": "Das erste Produkt mit Barcode war Wrigley's Kaugummi.",
@@ -562,14 +434,6 @@
     },
     {
       "text": "Ein Mensch hat pro Nacht im Schnitt vier bis sechs Träume.",
-      "rarity": 1.0
-    },
-    {
-      "text": "Der Erfinder des Frisbees wurde nach seinem Tod zu einem Frisbee verarbeitet.",
-      "rarity": 0.8
-    },
-    {
-      "text": "Der erste Computer wurde in den 1940ern erfunden.",
       "rarity": 1.0
     },
     {
@@ -605,10 +469,6 @@
       "rarity": 1.0
     },
     {
-      "text": "Das erste Videospiel entstand 1958.",
-      "rarity": 1.0
-    },
-    {
       "text": "Die erste Spielkonsole war die Magnavox Odyssey.",
       "rarity": 1.0
     },
@@ -617,367 +477,1487 @@
       "rarity": 0.8
     },
     {
-      "text": "Die erste Videospielfigur war Pac-Man.",
+      "text": "Ein voller Schlafzyklus dauert etwa 90 Minuten, und eine Nacht hat meist vier bis sechs davon.",
       "rarity": 1.0
     },
     {
-      "text": "Das erste Videospiel mit Handlung war 'Colossal Cave Adventure'.",
+      "text": "Die lebhaftesten Träume entstehen im REM-Schlaf, wenn die Augen hinter geschlossenen Lidern umherhuschen.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Im REM-Schlaf erschlaffen fast alle Muskeln, damit wir unsere Träume nicht ausleben.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Das plötzliche Zucken beim Einschlafen heißt Einschlafzuckung.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Im Schlaf sinkt die Körpertemperatur leicht ab.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Geräusche im Zimmer, etwa Regen oder ein Wecker, können sich in Träume schleichen.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Von Geburt an blinde Menschen träumen mit Klängen, Berührungen und Gerüchen statt mit Bildern.",
       "rarity": 0.9
     },
     {
-      "text": "Das erste Videospiel mit weiblicher Hauptfigur war 'Metroid'.",
+      "text": "Schlaf hilft dem Gehirn, das tagsüber Gelernte zu ordnen und zu speichern.",
       "rarity": 1.0
     },
     {
-      "text": "Das erste Videospiel mit Speicherfunktion war 'The Legend of Zelda'.",
+      "text": "Die meisten Träume verblassen wenige Minuten nach dem Aufwachen.",
       "rarity": 1.0
     },
     {
-      "text": "Das erste Videospiel mit Mehrspielermodus war 'Pong'.",
-      "rarity": 1.0
-    },
-    {
-      "text": "Das erste Videospiel mit 3D-Welt war 'Battlezone'.",
-      "rarity": 1.0
-    },
-    {
-      "text": "Das erste Videospiel aus der Ich-Perspektive war 'Maze War'.",
-      "rarity": 0.9
-    },
-    {
-      "text": "Das erste Videospiel mit Deckungssystem war 'Kill Switch'.",
+      "text": "Als das Fernsehen meist schwarz-weiß war, berichteten mehr Menschen von schwarz-weißen Träumen.",
       "rarity": 0.8
     },
     {
-      "text": "Das erste Videospiel mit regenerierender Gesundheit war 'Halo: Combat Evolved'.",
+      "text": "In einer Studie von 2002 half eine ruhige Vorstellung beim Einschlafen besser als Schäfchenzählen.",
+      "rarity": 0.9
+    },
+    {
+      "text": "Ein Klartraum ist ein Traum, in dem man merkt, dass man träumt, während er noch läuft.",
       "rarity": 1.0
     },
     {
-      "text": "Das erste Videospiel mit Physik-Engine war 'Jurassic Park: Trespasser'.",
+      "text": "Menschen verbringen etwa ein Drittel ihres Lebens schlafend.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Manche Vögel schlafen mit einer Gehirnhälfte, während die andere wach bleibt.",
+      "rarity": 0.9
+    },
+    {
+      "text": "Fregattvögel können im Flug über dem Meer kurze Nickerchen machen.",
       "rarity": 0.8
     },
     {
-      "text": "Das erste Videospiel mit Tag-Nacht-Wechsel war 'The Legend of Zelda: Ocarina of Time'.",
-      "rarity": 1.0
-    },
-    {
-      "text": "Das erste Videospiel mit verzweigter Handlung war 'Dragon's Lair'.",
+      "text": "Mauersegler können rund zehn Monate in der Luft bleiben, ohne zu landen.",
       "rarity": 0.9
     },
     {
-      "text": "Das erste Videospiel mit Moralsystem war 'Fable'.",
+      "text": "Giraffen schlafen oft weniger als zwei Stunden am Tag, in kurzen Nickerchen.",
       "rarity": 1.0
     },
     {
-      "text": "Das erste Videospiel mit Handwerkssystem war 'Minecraft'.",
+      "text": "Kleine Braune Fledermäuse können bis zu 20 Stunden am Tag schlafen.",
       "rarity": 1.0
     },
     {
-      "text": "Das erste Videospiel mit Battle-Royale-Modus war 'H1Z1: King of the Kill'.",
+      "text": "Fledermäuse schlafen kopfüber hängend, bereit, sich in den Flug fallen zu lassen.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Eulen fliegen dank weicher Fransen an ihren Federn fast lautlos.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Glühwürmchen blinken in besonderen Mustern, um sich im Dunkeln zu finden.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Manche Kaktusblüten blühen nur eine einzige Nacht und welken bis zum Morgen.",
       "rarity": 0.9
     },
     {
-      "text": "Das erste Videospiel mit Season Pass war 'L.A. Noire'.",
+      "text": "Die Mondblume öffnet ihre Blüten am Abend und schließt sie nach Sonnenaufgang.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Vollmond ist etwa alle 29,5 Tage.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Der Erde ist immer dieselbe Seite des Mondes zugewandt.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Ein Blue Moon ist der zweite Vollmond in einem Kalendermonat.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Ein Supermond kann etwa 14 % größer und 30 % heller wirken als der schwächste Vollmond.",
+      "rarity": 0.9
+    },
+    {
+      "text": "Sterne funkeln, weil ihr Licht von bewegter Luft in der Erdatmosphäre gebrochen wird.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Sirius ist der hellste Stern am Nachthimmel.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Der Polarstern ist nicht der hellste Stern, aber er bewegt sich kaum über den Himmel.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Sternschnuppen sind winzige Staubkörner aus dem All, die in der Atmosphäre verglühen.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Der Meteorstrom der Perseiden erreicht jedes Jahr im August seinen Höhepunkt.",
+      "rarity": 1.0
+    },
+    {
+      "text": "In dunklen Nächten sieht man die 2,5 Millionen Lichtjahre entfernte Andromedagalaxie ohne Teleskop.",
+      "rarity": 0.9
+    },
+    {
+      "text": "Lichtverschmutzung verbirgt die Milchstraße vor etwa einem Drittel der Menschen.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Mondlicht ist nur Sonnenlicht, das von der grauen Mondoberfläche zurückgeworfen wird.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Der Mond leuchtet nicht selbst und ist etwa so dunkel wie abgenutzter Asphalt.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Nach dem Mond ist die Venus oft das hellste Objekt am Nachthimmel.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Sonnenlicht braucht etwa 8 Minuten und 20 Sekunden bis zur Erde.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Jupiter hat den kürzesten Tag aller Planeten, weniger als 10 Stunden.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Saturns Ringe bestehen vor allem aus Eisbrocken.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Der Mond entfernt sich jedes Jahr etwa 3,8 Zentimeter von der Erde.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Die Venus ist der heißeste Planet, obwohl Merkur näher an der Sonne liegt.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Ein Jahr auf Neptun dauert etwa 165 Erdjahre.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Uranus dreht sich auf der Seite liegend, als würde er um die Sonne rollen.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Schall kann sich im leeren Vakuum des Alls nicht ausbreiten.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Wasserstoff ist das häufigste Element im Universum.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Saturns Mond Titan hat Seen und Flüsse aus flüssigem Methan.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Laut der Sonde Rosetta riecht der Komet 67P nach faulen Eiern.",
+      "rarity": 0.9
+    },
+    {
+      "text": "Astronomen nennen die Durchschnittsfarbe des Universums „Cosmic Latte“, ein fast weißes Beige.",
+      "rarity": 0.9
+    },
+    {
+      "text": "Die Erddrehung verlangsamt sich langsam, daher werden die Tage ein winziges bisschen länger.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Vor etwa 600 Millionen Jahren dauerte ein Tag auf der Erde nur rund 21 Stunden.",
       "rarity": 0.8
     },
     {
-      "text": "Das erste Videospiel mit Lootboxen war 'FIFA 09'.",
-      "rarity": 0.9
-    },
-    {
-      "text": "Das erste Videospiel mit Mikrotransaktionen war 'The Elder Scrolls IV: Oblivion'.",
+      "text": "Der Mond schrumpft sehr langsam, weil sein Kern abkühlt.",
       "rarity": 1.0
     },
     {
-      "text": "Der erste Cloud-Gaming-Dienst war 'OnLive'.",
+      "text": "Im Durchschnitt ist Merkur der Erde am nächsten.",
+      "rarity": 0.9
+    },
+    {
+      "text": "Im beobachtbaren Universum gibt es über 100 Milliarden Galaxien.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Die Sonne braucht etwa 230 Millionen Jahre für eine Runde um das Zentrum der Milchstraße.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Der Mars wirkt rot, weil sein Staub voller rostigem Eisen ist.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Sonnenuntergänge auf dem Mars sind blau.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Jupiters Großer Roter Fleck ist ein Sturm, breiter als die Erde.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Ein Tag auf dem Mars dauert etwa 24 Stunden und 37 Minuten.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Plutos herzförmige Ebene ist ein riesiges Feld aus gefrorenem Stickstoff.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Pluto ist kleiner als unser Mond.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Astronauten können im All bis zu 3 % größer werden.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Die Crew der Raumstation sieht jeden Tag rund 16 Sonnenaufgänge.",
+      "rarity": 0.9
+    },
+    {
+      "text": "Der Bordcomputer von Apollo 11 hatte nur etwa 4 Kilobyte Speicher.",
       "rarity": 0.8
     },
     {
-      "text": "Das erste Videospiel mit Virtual Reality war 'Dactyl Nightmare'.",
-      "rarity": 0.7
-    },
-    {
-      "text": "Das erste Videospiel mit Augmented Reality war 'ARQuake'.",
-      "rarity": 0.7
-    },
-    {
-      "text": "Die erste Bewegungssteuerung hatte die Nintendo Wii.",
+      "text": "Die Sonne enthält etwa 99,8 % der gesamten Masse des Sonnensystems.",
       "rarity": 1.0
     },
     {
-      "text": "Das erste Videospiel mit Sprachsteuerung war 'Hey You, Pikachu!'.",
+      "text": "Auf Neptun wehen die schnellsten Winde des Sonnensystems.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Die Erde ist der einzige Planet, der nicht nach einem griechischen oder römischen Gott benannt ist.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Irgendwo auf der Erde schlägt etwa 40- bis 50-mal pro Sekunde ein Blitz ein.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Etwa 71 % der Erdoberfläche sind von Wasser bedeckt.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Nur etwa 3 % des Wassers der Erde sind Süßwasser.",
+      "rarity": 1.0
+    },
+    {
+      "text": "In der Antarktis liegen etwa 90 % des gesamten Eises der Erde.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Der Pazifik ist größer als alle Landflächen der Erde zusammen.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Das Tote Meer ist so salzig, dass man mühelos darauf treibt.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Der Baikalsee ist der tiefste See der Erde und hält etwa ein Fünftel ihres Oberflächensüßwassers.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Bis vor etwa 5.000 Jahren war die Sahara grün, mit Seen und Grasland.",
       "rarity": 0.9
     },
     {
-      "text": "Die erste Konsole mit Touchscreen war der Nintendo DS.",
-      "rarity": 1.0
-    },
-    {
-      "text": "Die erste Konsole mit zwei Bildschirmen war der Nintendo DS.",
-      "rarity": 1.0
-    },
-    {
-      "text": "Das erste Videospiel mit Rumble-Funktion war 'Star Fox 64'.",
-      "rarity": 1.0
-    },
-    {
-      "text": "Die erste Konsole mit Speicherkarte war die Neo Geo.",
+      "text": "Der Vulkan Stromboli in Italien bricht seit über 2.000 Jahren fast ununterbrochen aus.",
       "rarity": 0.9
     },
     {
-      "text": "Die erste Konsole mit CD-ROM war die Sega CD.",
+      "text": "Die Erde ist keine perfekte Kugel, am Äquator wölbt sie sich leicht.",
       "rarity": 1.0
     },
     {
-      "text": "Die erste Konsole mit DVD-ROM war die PlayStation 2.",
+      "text": "Die Erde rast mit etwa 107.000 Kilometern pro Stunde um die Sonne.",
       "rarity": 1.0
     },
     {
-      "text": "Die erste Konsole mit Blu-ray war die PlayStation 3.",
+      "text": "Am Nordpol gibt es kein Land, nur treibendes Meereis.",
       "rarity": 1.0
     },
     {
-      "text": "Das erste Videospiel mit Online-Mehrspieler war 'Snipes'.",
-      "rarity": 0.8
-    },
-    {
-      "text": "Die erste beständige Online-Welt war 'MUD1'.",
-      "rarity": 0.7
-    },
-    {
-      "text": "Das erste Videospiel mit grafischer Oberfläche war 'The Oregon Trail'.",
+      "text": "Vor etwa 300 Millionen Jahren bildeten alle Kontinente die riesige Landmasse Pangaea.",
       "rarity": 1.0
     },
     {
-      "text": "Das erste Videospiel mit Point-and-Click war 'Maniac Mansion'.",
+      "text": "Der tiefste Punkt des Ozeans im Marianengraben liegt fast 11 Kilometer tief.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Stünde der Mount Everest im Marianengraben, läge sein Gipfel immer noch etwa 2 Kilometer unter Wasser.",
       "rarity": 0.9
     },
     {
-      "text": "Das erste Echtzeit-Strategiespiel war 'Dune II'.",
+      "text": "Das längste Gebirge der Erde verläuft am Meeresboden.",
       "rarity": 1.0
     },
     {
-      "text": "Das erste Tower-Defense-Spiel war 'Rampart'.",
+      "text": "Vom Fuß am Meeresboden gemessen ist der Mauna Kea höher als der Mount Everest.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Der Mount Everest wächst jedes Jahr um ein paar Millimeter.",
+      "rarity": 1.0
+    },
+    {
+      "text": "In der Regenzeit bildet sich über den australischen Tiwi-Inseln fast jeden Nachmittag ein Gewitter namens Hector.",
       "rarity": 0.9
     },
     {
-      "text": "Das erste Stealth-Spiel war '005'.",
-      "rarity": 0.8
-    },
-    {
-      "text": "Das erste Survival-Horror-Spiel war 'Resident Evil'.",
+      "text": "Über den Hauptlauf des Amazonas führt keine einzige Brücke.",
       "rarity": 1.0
     },
     {
-      "text": "Das erste Rhythmusspiel war 'PaRappa the Rapper'.",
+      "text": "Russland erstreckt sich über 11 Zeitzonen.",
       "rarity": 1.0
     },
     {
-      "text": "Das erste Partyspiel war 'Mario Party'.",
+      "text": "Australien ist breiter als der Mond.",
       "rarity": 1.0
     },
     {
-      "text": "Die erste Lebenssimulation war 'Little Computer People'.",
+      "text": "Kanada hat mehr Seen als jedes andere Land.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Ein Großteil Venedigs steht auf Millionen Holzpfählen, die in den Schlamm gerammt wurden.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Der innere Erdkern ist etwa so heiß wie die Oberfläche der Sonne.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Unter den Ozeanen ist die Erdkruste am dünnsten.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Der magnetische Nordpol der Erde wandert langsam durch die Arktis.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Die Erde ist der dichteste Planet des Sonnensystems.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Im Amazonasgebiet lebt etwa jede zehnte bekannte Art der Erde.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Der höchste Wasserfall der Erde, der Salto Ángel in Venezuela, stürzt fast einen Kilometer tief.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Schneeflocken haben immer sechs Seiten, weil sich Wassermoleküle so zusammenfügen.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Aomori in Japan ist eine der schneereichsten Städte der Welt.",
       "rarity": 0.9
     },
     {
-      "text": "Die erste Haustiersimulation war 'Petz'.",
+      "text": "Ein Regenbogen ist eigentlich ein voller Kreis, doch meist verdeckt der Boden die untere Hälfte.",
       "rarity": 1.0
     },
     {
-      "text": "Der erste Dating-Sim war 'Dōkyūsei'.",
-      "rarity": 0.7
+      "text": "Nebel ist einfach eine Wolke, die den Boden berührt.",
+      "rarity": 1.0
     },
     {
-      "text": "Die erste Visual Novel war 'The Portopia Serial Murder Case'.",
-      "rarity": 0.7
+      "text": "Die Luft um einen Blitz dehnt sich so schnell aus, dass Donner entsteht.",
+      "rarity": 1.0
     },
     {
-      "text": "Der erste interaktive Film war 'Astron Belt'.",
-      "rarity": 0.7
+      "text": "Korallenriffe sind die größten Bauwerke, die Lebewesen je geschaffen haben.",
+      "rarity": 1.0
     },
     {
-      "text": "Das erste Videospiel mit Vollbildvideo war 'Dragon's Lair'.",
+      "text": "Das Great Barrier Reef ist vom Weltall aus zu sehen.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Glasschwämme in der Tiefsee können über 10.000 Jahre alt werden.",
       "rarity": 0.9
     },
     {
-      "text": "Das erste Videospiel im Cel-Shading-Stil war 'Jet Set Radio'.",
+      "text": "Die Erde hat einen natürlichen Satelliten und Tausende künstliche.",
       "rarity": 1.0
     },
     {
-      "text": "Das erste Videospiel im Pixel-Stil war 'Space Invaders'.",
+      "text": "Das Wort „Planet“ kommt von einem griechischen Wort für „Wanderer“.",
       "rarity": 1.0
     },
     {
-      "text": "Das erste Voxel-Spiel war 'Comanche: Maximum Overkill'.",
-      "rarity": 0.8
+      "text": "Pfeilschwanzkrebse haben blaues Blut, das Kupfer enthält.",
+      "rarity": 1.0
     },
     {
-      "text": "Das erste Spiel mit prozeduraler Generierung war 'Rogue'.",
+      "text": "Fledermäuse sind nicht blind, viele sehen sogar recht gut.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Forscher haben aufgezeichnet, wie Giraffen nachts miteinander summen.",
       "rarity": 0.9
     },
     {
-      "text": "Das erste Spiel mit dynamischem Schwierigkeitsgrad war 'Zanac'.",
-      "rarity": 0.8
-    },
-    {
-      "text": "Das erste Spiel mit New Game Plus war 'Chrono Trigger'.",
+      "text": "Flamingos schlüpfen grau und werden durch ihr Futter rosa.",
       "rarity": 1.0
     },
     {
-      "text": "Das erste Spiel mit Erfolgssystem war 'E-Motion'.",
-      "rarity": 0.8
-    },
-    {
-      "text": "Das erste Spiel mit Bestenliste war 'Star Fire'.",
+      "text": "Manche Orcas wurden beobachtet, wie sie Lachse wie Hüte auf dem Kopf trugen.",
       "rarity": 0.9
     },
     {
-      "text": "Das erste Spiel mit Wiederholungsfunktion war 'Replay'.",
-      "rarity": 0.8
-    },
-    {
-      "text": "Das erste Spiel mit Fotomodus war 'Gran Turismo 4'.",
+      "text": "Flusspferde können nicht richtig schwimmen, sie laufen oder hüpfen über den Flussgrund.",
       "rarity": 1.0
     },
     {
-      "text": "Das erste Spiel mit Charaktereditor war 'The Character Creator'.",
+      "text": "Biber wohnen in gemütlichen Burgen, nicht in ihren Dämmen.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Die meisten roten Katzen sind Kater.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Kaiserpinguine können tiefer als 500 Meter tauchen.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Jeder Arm eines Oktopus kann schmecken und teilweise eigenständig handeln.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Krähen erinnern sich jahrelang an menschliche Gesichter.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Seeotter bewahren einen Lieblingsstein in einer Hauttasche unter dem Arm auf.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Eine Gruppe Eulen heißt auf Englisch „parliament“.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Ein Kängurujunges heißt Joey.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Kolibris sind die einzigen Vögel, die rückwärts fliegen können.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Geparden können nicht brüllen, aber schnurren.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Axolotl können verlorene Beine und sogar Teile ihres Herzens nachwachsen lassen.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Winzige Bärtierchen können das kalte Vakuum des Weltalls überstehen.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Honigbienen tanzen, um einander zu zeigen, wo Blumen sind.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Bienen sehen ultraviolette Muster auf Blüten, die für uns unsichtbar sind.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Elefanten erkennen sich selbst im Spiegel.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Haie haben keine Knochen, ihr Skelett besteht aus Knorpel.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Koala-Fingerabdrücke ähneln unseren so sehr, dass sie Ermittler verwirren könnten.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Eulen können ihre Augen nicht bewegen und drehen stattdessen den Kopf, um bis zu etwa 270 Grad.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Faultiere bewegen sich so langsam, dass Algen in ihrem Fell wachsen.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Waldfrösche frieren im Winter komplett ein und tauen im Frühling wieder lebendig auf.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Seepferdchen-Männchen tragen die Eier, bis die Jungen schlüpfen.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Der Blauwal ist das größte heute lebende Tier.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Eichhörnchen vergessen, wo sie viele Nüsse vergraben haben, und so wachsen neue Bäume.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Große Pandas fressen 10 bis 16 Stunden am Tag.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Regenwürmer atmen durch ihre Haut.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Katzen haben ein drittes Augenlid, das ihre Augen schützt.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Hunde haben etwa 40-mal mehr Riechzellen in der Nase als Menschen.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Kaninchenzähne hören nie auf zu wachsen.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Goldfische erinnern sich monatelang an Dinge, nicht nur ein paar Sekunden.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Eine Gruppe Quallen heißt auf Englisch „smack“.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Pinguine leben nur auf der Südhalbkugel, abgesehen von einer Art am Äquator.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Eisbären haben unter ihrem Fell schwarze Haut.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Seesterne können verlorene Arme nachwachsen lassen.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Schmetterlinge waren einst Raupen, die ihren ganzen Körper in einer Puppe umgebaut haben.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Ameisen können ein Vielfaches ihres eigenen Gewichts tragen.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Manche Papageien werden über 80 Jahre alt.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Spechte haben Zungen, die sich innen um ihren Schädel wickeln.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Die Zunge eines Chamäleons kann länger sein als sein Körper.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Zebrastreifen sind so einzigartig wie Fingerabdrücke.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Kamele speichern in ihren Höckern Fett, kein Wasser.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Ein Igel hat etwa 5.000 bis 7.000 Stacheln.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Schnabeltiere sind Säugetiere, die Eier legen.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Kängurus können kaum rückwärts laufen.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Tauben finden aus Hunderten Kilometern Entfernung nach Hause.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Die Flügel eines Kolibris schlagen über 50-mal pro Sekunde.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Schlangen riechen mit ihrer Zunge.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Die Mähnen männlicher Löwen werden mit dem Alter dunkler.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Seesterne stülpen zum Fressen ihren Magen nach außen.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Ein Adler kann ein Kaninchen aus über einem Kilometer Entfernung erspähen.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Marienkäfer sind eine Käferart.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Hummeln fliegen bei kühlerem Wetter als die meisten anderen Bienen.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Delfine rufen einander mit einzigartigen Pfiffen, ähnlich wie Namen.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Die Lieder der Buckelwale tragen unter Wasser kilometerweit.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Zitteraale sind keine echten Aale, sondern eine Art Messerfisch.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Eine Gruppe Igel heißt auf Englisch „array“.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Pinguine können Salzwasser trinken, weil eine besondere Drüse das Salz entfernt.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Grashüpfer haben ihre Ohren am Bauch.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Am Tempo des Grillenzirpens lässt sich die Temperatur ablesen.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Mücken werden vom Kohlendioxid angelockt, das wir ausatmen.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Manche Fische, etwa Clownfische, können vom Männchen zum Weibchen werden.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Fledermäuse sind die einzigen Säugetiere, die wirklich fliegen können.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Das Okapi sieht aus wie ein Zebra, ist aber ein naher Verwandter der Giraffe.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Gorillas können sich bei Menschen erkälten.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Der Magen einer Kuh hat vier Abteilungen.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Flusspferdschweiß ist rötlich und wirkt ein wenig wie Sonnencreme.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Eineiige Zwillinge haben keine identischen Fingerabdrücke.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Die eigene Stimme klingt auf Aufnahmen anders, weil wir sie sonst auch über die Knochen hören.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Gänsehaut stammt von Vorfahren, die zum Wärmen ihr Fell aufplusterten.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Gähnen ist ansteckend, sogar zwischen Menschen und Hunden.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Der kleinste Knochen des Körpers sitzt im Ohr und ist etwa so groß wie ein Reiskorn.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Der Oberschenkelknochen ist der längste und stärkste Knochen des Menschen.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Lachen gab es lange bevor Menschen sprechen lernten.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Das menschliche Auge kann rund eine Million Farben unterscheiden.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Wir blinzeln etwa 15- bis 20-mal pro Minute.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Fingernägel wachsen schneller als Fußnägel.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Im Sommer wachsen Nägel meist schneller.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Die Magenschleimhaut erneuert sich alle paar Tage.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Der Körper eines Erwachsenen besteht zu etwa 60 % aus Wasser.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Der menschliche Körper leuchtet ganz schwach, doch viel zu schwach für unsere Augen.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Das Herz schlägt etwa 100.000-mal am Tag.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Ein Erwachsener hat etwa fünf Liter Blut.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Das Gehirn selbst kann keinen Schmerz fühlen.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Bei Babys sind die Kniescheiben im Röntgenbild noch nicht zu sehen, sie verhärten erst später.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Menschen sind die einzigen Tiere, von denen man weiß, dass sie erröten.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Die meisten Menschen haben ein dominantes Auge, wie eine dominante Hand.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Der Geruchssinn ist eng mit dem Gedächtnis verknüpft, daher wecken Düfte alte Erinnerungen.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Die Zunge hat Tausende Geschmacksknospen, die alle paar Wochen erneuert werden.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Die Haut ist das größte Organ des menschlichen Körpers.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Morgens ist man ein bisschen größer als abends.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Haare wachsen etwa einen Zentimeter im Monat.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Bananen sind leicht radioaktiv, weil sie Kalium enthalten.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Erdnüsse sind keine Nüsse, sondern Hülsenfrüchte wie Erbsen und Bohnen.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Frühe Zuchtkarotten waren lila oder gelb, orangefarbene wurden erst später üblich.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Äpfel schwimmen im Wasser, weil sie zu etwa einem Viertel aus Luft bestehen.",
+      "rarity": 1.0
+    },
+    {
+      "text": "In den 1830er-Jahren wurde Ketchup als Medizin verkauft.",
       "rarity": 0.9
     },
     {
-      "text": "Das erste Spiel mit Leveleditor war 'Lode Runner'.",
+      "text": "Gurken, Tomaten und Avocados sind botanisch gesehen Früchte.",
       "rarity": 1.0
     },
     {
-      "text": "Das erste Spiel mit Modding-Community war 'Doom'.",
+      "text": "Eine Ananas braucht etwa zwei Jahre zum Wachsen.",
       "rarity": 1.0
     },
     {
-      "text": "Das erste E-Sport-Turnier war die 'Intergalactic Spacewar Olympics'.",
-      "rarity": 0.7
+      "text": "Die Azteken benutzten Kakaobohnen als Geld.",
+      "rarity": 1.0
     },
     {
-      "text": "Das erste Spiel mit Speedrun-Community war 'Dragster'.",
-      "rarity": 0.8
+      "text": "Popcorn platzt, weil das Wasser im Korn zu Dampf wird.",
+      "rarity": 1.0
     },
     {
-      "text": "Das erste Spiel mit einem Glitch war 'Computer Space'.",
+      "text": "Reis ist das Hauptnahrungsmittel für mehr als die Hälfte der Menschen.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Vanille stammt aus den Schoten einer Orchidee.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Mandeln sind die Samen einer Frucht, die eng mit dem Pfirsich verwandt ist.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Kartoffeln waren das erste Gemüse, das im Weltall angebaut wurde.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Es gibt Tausende verschiedene Apfelsorten.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Schokolade wurde zuerst als bitteres Getränk genossen, nicht als süße Tafel.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Weiße Schokolade enthält keine Kakaomasse, nur Kakaobutter.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Cashews wachsen unten an einer Frucht namens Cashewapfel.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Bambus kann an einem einzigen Tag fast einen Meter wachsen.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Der älteste bekannte lebende Baum ist über 4.800 Jahre alt.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Junge Sonnenblumen folgen der Sonne über den Himmel.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Kiefernzapfen schließen sich bei feuchter Luft und öffnen sich bei trockener.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Eine einzige Eiche kann in einem guten Jahr Zehntausende Eicheln abwerfen.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Venusfliegenfallen zählen Berührungen und schnappen erst nach der zweiten zu.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Kaffeebohnen sind eigentlich die Samen einer kirschähnlichen Frucht.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Für ein Glas Honig fliegen Bienen etwa zwei Millionen Blüten an.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Die Universität Oxford unterrichtete schon Studenten, bevor das Aztekenreich gegründet wurde.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Kleopatra lebte zeitlich näher an der Mondlandung als am Bau der Großen Pyramide.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Die Große Pyramide von Gizeh war rund 3.800 Jahre lang das höchste Bauwerk der Menschen.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Wikinger trugen keine Helme mit Hörnern.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Napoleon war für einen Franzosen seiner Zeit etwa durchschnittlich groß.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Der Eiffelturm sollte nur 20 Jahre stehen bleiben.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Die Freiheitsstatue war ursprünglich glänzend kupferbraun, bevor sie grün wurde.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Papiergeld wurde vor über tausend Jahren zuerst in China benutzt.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Schach entwickelte sich aus dem alten indischen Spiel Chaturanga.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Das Wort „Roboter“ wurde zuerst in einem tschechischen Theaterstück von 1920 verwendet.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Das Wort „Alphabet“ stammt von Alpha und Beta, den ersten beiden griechischen Buchstaben.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Das Zeichen „&“, das Et-Zeichen, wurde einst als letzter Buchstabe des englischen Alphabets gelehrt.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Auf Italienisch heißt das „@“ „chiocciola“, also Schnecke.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Auf Russisch wird das „@“ scherzhaft „sobaka“ genannt, also Hund.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Heute werden weltweit etwa 7.000 Sprachen gesprochen.",
+      "rarity": 1.0
+    },
+    {
+      "text": "In Papua-Neuguinea gibt es über 800 lebende Sprachen.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Japanisch wird mit drei verschiedenen Schriftsystemen geschrieben.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Das Wort „OK“ begann 1839 als scherzhafte Abkürzung in einer amerikanischen Zeitung.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Das Wort „Quarantäne“ kommt vom italienischen Ausdruck für „vierzig Tage“.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Die alten Ägypter spielten ein Brettspiel namens Senet.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Der erste bekannte Zoo entstand im alten Ägypten.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Römischer Beton steht nach 2.000 Jahren noch immer.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Die ersten Olympischen Spiele fanden 776 v. Chr. im antiken Griechenland statt.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Die Chinesische Mauer besteht eigentlich aus vielen Mauern, gebaut über Jahrhunderte.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Machu Picchu wurde ohne Mörtel gebaut, die Steine passen genau aufeinander.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Die alten Ägypter nutzten Zahnpasta aus zerstoßenen Eierschalen und Asche.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Johannes Gutenberg entwickelte den Buchdruck in Europa um 1440.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Die Bibliothek von Alexandria wollte von jedem Buch der bekannten Welt eine Kopie sammeln.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Die ersten Räder dienten zum Töpfern, nicht für Wagen.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Stonehenge ist älter als die Große Pyramide von Gizeh.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Der Schiefe Turm von Pisa neigte sich schon während des Baus.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Big Ben ist der Name der Glocke, nicht des Uhrturms.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Die Londoner U-Bahn, eröffnet 1863, ist die älteste der Welt.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Der erste Personenzugverkehr startete 1825 in England.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Das älteste erhaltene Foto entstand um 1826 und brauchte stundenlange Belichtung.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Der erste Flug der Brüder Wright war kürzer als die Spannweite eines heutigen Jumbojets.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Seefahrer der Antike navigierten nachts nach den Sternen.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Die erste Computermaus war aus Holz geschnitzt.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Die QWERTY-Tastenbelegung wurde für Schreibmaschinen entworfen.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Die erste Webcam beobachtete eine Kaffeekanne an der Universität Cambridge.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Bluetooth ist nach dem dänischen König Harald Blauzahn benannt.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Das Speichern-Symbol ist noch immer eine Diskette, obwohl sie kaum jemand nutzt.",
+      "rarity": 1.0
+    },
+    {
+      "text": "CAPTCHA steht für „Completely Automated Public Turing test to tell Computers and Humans Apart“.",
+      "rarity": 1.0
+    },
+    {
+      "text": "1947 fanden Ingenieure eine echte Motte in einem Computer und klebten sie ins Logbuch.",
       "rarity": 0.9
     },
     {
-      "text": "Das erste Spiel mit einem Easter Egg war 'Adventure'.",
+      "text": "Das erste Bild im Web war ein Foto einer Comedy-Band.",
       "rarity": 1.0
     },
     {
-      "text": "Das erste Videospiel mit einem Cheat-Code war der 'Konami Code'.",
+      "text": "Eine Festplatte von 1980 mit einem Gigabyte wog über 200 Kilogramm.",
       "rarity": 1.0
     },
     {
-      "text": "Das erste Spiel mit Demo war 'Super Mario Bros. 3'.",
+      "text": "Das „@“ in E-Mail-Adressen wählte Ray Tomlinson im Jahr 1971.",
       "rarity": 1.0
     },
     {
-      "text": "Das erste Spiel mit Trailer war 'Super Mario 64'.",
+      "text": "Das erste iPhone erschien 2007.",
       "rarity": 1.0
     },
     {
-      "text": "Das erste Spiel mit einer Rezension war 'Computer Space'.",
+      "text": "Der Großteil des weltweiten Internetverkehrs läuft durch Kabel am Meeresboden.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Die allererste SMS lautete einfach „Merry Christmas“.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Die erste bekannte Programmiererin war Ada Lovelace in den 1840er-Jahren.",
+      "rarity": 1.0
+    },
+    {
+      "text": "WLAN funktioniert mit Radiowellen, wie sie auch Radiosender nutzen.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Van Gogh verkaufte zu Lebzeiten nur sehr wenige Bilder.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Beethoven komponierte weiter, nachdem er sein Gehör verloren hatte.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Mozart schrieb seine ersten Musikstücke mit fünf Jahren.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Ein normales Klavier hat 88 Tasten.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Ein einzelner LEGO-Stein kann das Gewicht von über 350.000 anderen Steinen tragen.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Der Name LEGO kommt vom dänischen „leg godt“, das heißt „spiel gut“.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Ein Zauberwürfel hat etwa 43 Trillionen mögliche Stellungen.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Jeder verdrehte Zauberwürfel lässt sich in höchstens 20 Zügen lösen.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Die ältesten bekannten Musikinstrumente sind Flöten aus Vogelknochen.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Mit dem Jo-Jo spielen Menschen schon seit über 2.000 Jahren.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Crayola hat Hunderte verschiedene Wachsmalstift-Farben hergestellt.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Die Persona-Reihe begann als Ableger der Megami-Tensei-Spiele.",
+      "rarity": 1.0
+    },
+    {
+      "text": "In Persona 3 ist die Dunkle Stunde eine verborgene Stunde, die um Mitternacht beginnt.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Social Links, die Bindungen zu Freunden, wurden in Persona 3 eingeführt.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Komponist Shoji Meguro schuf die Musik für Persona 3, 4 und 5.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Das Wort „Persona“ kommt vom lateinischen Wort für eine Schauspielermaske.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Persona-Spiele verbinden Schulalltag und Routinen mit Dungeon-Erkundung.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Tennis for Two von 1958 war eines der ersten Videospiele und lief auf einem Oszilloskop.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Mario trat zuerst in Donkey Kong als Zimmermann namens Jumpman auf.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Mario bekam seinen Schnurrbart, weil frühe Pixel keinen Mund deutlich zeigen konnten.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Pac-Man wäre im Westen beinahe als Puck-Man erschienen.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Der berühmte Konami-Code tauchte zuerst im Spiel Gradius auf.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Nintendo wurde 1889 gegründet und stellte zuerst Spielkarten her.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Der Name Atari stammt aus einem Begriff des Brettspiels Go.",
+      "rarity": 1.0
+    },
+    {
+      "text": "The Legend of Zelda wurde von Shigeru Miyamotos Kindheitsausflügen durch Felder und Höhlen inspiriert.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Tetris wurde 1984 von Alexei Paschitnow in Moskau erfunden.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Die Tetris-Melodie beruht auf dem russischen Volkslied Korobeiniki aus dem 19. Jahrhundert.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Sonic the Hedgehog ist blau, passend zur Farbe des Sega-Logos.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Among Us sollte ursprünglich SpaceMafia heißen.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Plants vs. Zombies hätte beinahe Lawn of the Dead geheißen.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Viele Figuren in Undertale sind nach Schriftarten benannt, etwa Sans und Papyrus.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Die Sims begann als Idee für ein Architekturspiel.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Counter-Strike begann als Fan-Mod für Half-Life.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Assassin's Creed begann als Idee für einen Ableger von Prince of Persia.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Pikachus Name kombiniert die japanischen Laute für ein Funkeln und ein Quieken.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Kirbys früher Platzhaltername war Popopo.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Link war in den meisten frühen Zelda-Spielen Linkshänder.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Der erste Game Boy erschien 1989.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Die erste PlayStation entstand aus einem CD-Zusatzprojekt mit Nintendo.",
+      "rarity": 1.0
+    },
+    {
+      "text": "In Super Mario Bros. nutzen Büsche und Wolken dasselbe Bild in anderen Farben.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Pong war 1972 Ataris erster großer Arcade-Hit.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Ataris Adventure versteckte eines der berühmtesten frühen Geheimnisse: den Namen des Entwicklers in einem geheimen Raum.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Stardew Valley wurde fast vollständig von einem Entwickler gemacht, Eric Barone.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Das erste Resident Evil machte den Begriff „Survival Horror“ populär.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Der leitende Designer von Dota 2 ist nur unter dem Spitznamen IceFrog bekannt.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Der Film Super Mario Bros. von 1993 war einer der ersten Hollywoodfilme nach einem Videospiel.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Chrono Trigger machte den Modus „New Game Plus“ populär.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Dune II legte viele Regeln fest, denen spätere Echtzeitstrategiespiele folgten.",
+      "rarity": 1.0
+    },
+    {
+      "text": "PaRappa the Rapper gilt oft als erstes modernes Rhythmusspiel.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Jet Set Radio machte den Cel-Shading-Stil berühmt.",
+      "rarity": 1.0
+    },
+    {
+      "text": "1972 veranstalteten Stanford-Studenten ein Spacewar-Turnier, einen der ersten Videospielwettbewerbe.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Minecraft ist das meistverkaufte Videospiel aller Zeiten.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Minecraft wurde im Mai 2009 zum ersten Mal öffentlich veröffentlicht.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Der allererste Name von Minecraft war „Cave Game“.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Der Creeper entstand durch einen Programmierfehler beim Erstellen eines Schweins.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Die Geräusche des Ghasts wurden von der Katze von C418 aufgenommen.",
+      "rarity": 1.0
+    },
+    {
+      "text": "C418, der Komponist der Minecraft-Musik, heißt Daniel Rosenfeld.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Das Wort „mojang“ bedeutet auf Schwedisch „Ding“ oder „Krimskrams“.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Ein voller Tag und eine Nacht in Minecraft dauern 20 echte Minuten.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Die Weltgrenze von Minecraft liegt 30 Millionen Blöcke vom Mittelpunkt entfernt.",
+      "rarity": 1.0
+    },
+    {
+      "text": "In alten Minecraft-Versionen tauchten die seltsamen „Far Lands“ etwa 12,5 Millionen Blöcke vom Mittelpunkt auf.",
       "rarity": 0.9
     },
     {
-      "text": "Das erste Spielemagazin war 'Computer and Video Games'.",
-      "rarity": 0.9
-    },
-    {
-      "text": "Die erste Spiele-TV-Show war 'Video Power'.",
-      "rarity": 0.8
-    },
-    {
-      "text": "Der erste Videospielfilm war 'Super Mario Bros.'.",
+      "text": "Herobrine war nie in Minecraft, auch wenn Updatenotizen ihn scherzhaft „entfernen“.",
       "rarity": 1.0
     },
     {
-      "text": "Der erste Videospiel-Freizeitpark war 'Nintendo Land'.",
+      "text": "Nennt man einen Mob mit einem Namensschild „Dinnerbone“, steht er kopf.",
       "rarity": 1.0
     },
     {
-      "text": "Das erste Videospiel-Museum war 'The Art of Video Games'.",
-      "rarity": 0.9
-    },
-    {
-      "text": "Das erste Spiel mit Nobelpreisbezug war 'Foldit'.",
-      "rarity": 0.7
-    },
-    {
-      "text": "Das erste Videospiel mit einem Guinness-Weltrekord war 'Pac-Man'.",
+      "text": "Nennt man ein Schaf „jeb_“, wechselt seine Wolle durch alle Regenbogenfarben.",
       "rarity": 1.0
     },
     {
-      "text": "Das erste Spiel mit Stern auf dem Walk of Fame war 'Pac-Man'.",
+      "text": "In Minecraft soll ein Block einem Kubikmeter entsprechen.",
       "rarity": 1.0
     },
     {
-      "text": "Das erste Spiel auf einer Briefmarke war 'Space Invaders'.",
-      "rarity": 0.9
-    },
-    {
-      "text": "Das erste Spiel auf einer Münze war 'Pong'.",
+      "text": "Ein Blitz kann ein Schwein in einen Zombifizierten Piglin und einen Dorfbewohner in eine Hexe verwandeln.",
       "rarity": 1.0
     },
     {
-      "text": "Das erste Spiel als Spielzeug war 'Pong'.",
+      "text": "Creeper haben Angst vor Katzen und Ozelots.",
       "rarity": 1.0
     },
     {
-      "text": "Das erste Spiel auf einer Müslipackung war 'Pac-Man'.",
+      "text": "Phantome erscheinen, wenn man drei Spieltage lang nicht schläft.",
       "rarity": 1.0
     },
     {
-      "text": "Das erste Spiel als Limonade war 'Donkey Kong'.",
+      "text": "Betten explodieren, wenn man im Nether oder im End schlafen will.",
       "rarity": 1.0
     },
     {
-      "text": "Das erste Spiel als Süßigkeit war 'Pac-Man'.",
+      "text": "Dorfbewohner gehen in Minecraft nachts ins Bett.",
       "rarity": 1.0
     },
     {
-      "text": "Das erste Spiel mit Comic war 'Pac-Man'.",
+      "text": "Füchse schlafen in Minecraft tagsüber.",
       "rarity": 1.0
     },
     {
-      "text": "Das erste Spiel mit Roman war 'Pac-Man'.",
+      "text": "Bienen fliegen in Minecraft nachts und bei Regen zurück in ihr Nest.",
       "rarity": 1.0
     },
     {
-      "text": "Das erste Spiel mit Manga war 'Pac-Man'.",
+      "text": "Papageien tanzen, wenn in der Nähe eine Jukebox spielt.",
       "rarity": 1.0
     },
     {
-      "text": "Das erste Spiel mit Anime war 'Pac-Man'.",
+      "text": "Delfine führen dich zu Schätzen, wenn du sie mit rohem Fisch fütterst.",
       "rarity": 1.0
     },
     {
-      "text": "Das erste Spiel mit Soundtrack war 'Pac-Man'.",
+      "text": "Endermen nehmen durch Wasser und Regen Schaden.",
       "rarity": 1.0
     },
     {
-      "text": "Das erste Spiel mit Konzert war 'The Legend of Zelda'.",
+      "text": "Schneegolems schmelzen in heißen Biomen.",
       "rarity": 1.0
     },
     {
-      "text": "Das erste Spiel mit Musical war 'Pac-Man'.",
+      "text": "Die Minecraft-Schallplatte „11“ sieht zerbrochen aus.",
       "rarity": 1.0
     },
     {
-      "text": "Das erste Spiel mit Theaterstück war 'Pac-Man'.",
+      "text": "Das End-Gedicht in Minecraft schrieb der irische Autor Julian Gough.",
       "rarity": 1.0
     },
     {
-      "text": "Das erste Spiel mit Ballett war 'Pac-Man'.",
+      "text": "Der Wither ist ein Boss, den Spieler selbst aus Seelensand und Schädeln bauen.",
       "rarity": 1.0
     },
     {
-      "text": "Das erste Spiel mit Oper war 'Pac-Man'.",
+      "text": "Netherit-Gegenstände verbrennen nicht in Lava, sie schwimmen darauf.",
+      "rarity": 1.0
+    },
+    {
+      "text": "In Minecraft ändert sich der Klang eines Notenblocks mit dem Block darunter.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Schildkröteneier schlüpfen in Minecraft eher nachts.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Der Hilfsgeist wurde 2021 von den Spielern bei der Minecraft-Mob-Abstimmung gewählt.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Der Schnüffler gewann 2022 die Minecraft-Mob-Abstimmung.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Der Leuchttintenfisch gewann 2020 die Minecraft-Mob-Abstimmung.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Minecraft Java Edition ist in Java geschrieben, die Bedrock Edition in C++.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Ziegen in Minecraft können ihre Hörner verlieren, wenn sie gegen harte Blöcke rammen.",
+      "rarity": 1.0
+    },
+    {
+      "text": "In Minecraft bringen Katzen Spielern, die in der Nähe schlafen, manchmal Geschenke.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Ein Minecraft-Spieler ist 1,8 Blöcke groß.",
+      "rarity": 1.0
+    },
+    {
+      "text": "In Minecraft setzt Schlafen den Zähler zurück, der Phantome erscheinen lässt.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Jeder Block, den man im Nether zurücklegt, entspricht acht Blöcken in der Oberwelt.",
       "rarity": 1.0
     }
   ]

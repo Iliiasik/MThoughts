@@ -1,16 +1,16 @@
 package mt.platform;
 
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import mt.network.MTPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
 public final class MTNetwork {
 
     public interface Bridge {
-        void sendToPlayer(ServerPlayer player, CustomPacketPayload payload);
+        void sendToPlayer(ServerPlayer player, MTPacket packet);
     }
 
-    private static Bridge bridge = (player, payload) -> {};
+    private static Bridge bridge = (player, packet) -> {};
 
     private MTNetwork() {}
 
@@ -18,13 +18,13 @@ public final class MTNetwork {
         bridge = value;
     }
 
-    public static void sendToPlayer(ServerPlayer player, CustomPacketPayload payload) {
-        bridge.sendToPlayer(player, payload);
+    public static void sendToPlayer(ServerPlayer player, MTPacket packet) {
+        bridge.sendToPlayer(player, packet);
     }
 
-    public static void sendToAll(MinecraftServer server, CustomPacketPayload payload) {
+    public static void sendToAll(MinecraftServer server, MTPacket packet) {
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-            bridge.sendToPlayer(player, payload);
+            bridge.sendToPlayer(player, packet);
         }
     }
 }

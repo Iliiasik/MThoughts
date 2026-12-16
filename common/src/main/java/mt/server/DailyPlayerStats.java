@@ -6,8 +6,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stat;
-import net.minecraft.stats.StatsCounter;
 import net.minecraft.stats.Stats;
+import net.minecraft.stats.StatsCounter;
 
 import java.util.List;
 import java.util.UUID;

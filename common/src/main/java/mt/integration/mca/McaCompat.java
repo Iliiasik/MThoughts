@@ -1,10 +1,10 @@
 package mt.integration.mca;
 
+import mt.MTConstants;
 import mt.platform.MTPlatform;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.lang.reflect.Method;
 import java.util.Optional;
@@ -12,7 +12,7 @@ import java.util.UUID;
 
 public final class McaCompat {
     private static final String MOD_ID = "mca";
-    private static final Logger LOGGER = LoggerFactory.getLogger("MidnightThoughts");
+    private static final Logger LOGGER = MTConstants.LOGGER;
 
     private static final String[] CLIENT_CLASSES = {
             "net.conczin.mca.MCAClient",
@@ -59,7 +59,7 @@ public final class McaCompat {
 
     private static void resolve() {
         resolved = true;
-        if (!MTPlatform.isModLoaded(MOD_ID)) return;
+        if (MTPlatform.isModMissing(MOD_ID)) return;
 
         try {
             Class<?> client = findClass(CLIENT_CLASSES);
@@ -80,8 +80,7 @@ public final class McaCompat {
         for (String name : names) {
             try {
                 return Class.forName(name);
-            } catch (ClassNotFoundException ignored) {
-            }
+            } catch (ClassNotFoundException ignored) {}
         }
         return null;
     }

@@ -1,10 +1,21 @@
 package mt.client.render;
 
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.BufferUploader;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import mt.MTConstants;
+import mt.client.ui.engine.RenderUtils;
+import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.ResourceLocation;
+import org.joml.Matrix4f;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
 
@@ -46,6 +57,7 @@ public class SpaceField {
 
     private static final int CONTENT_MARGIN_VIRTUAL = 28;
     static final int EDGE_MARGIN_VIRTUAL = 40;
+    private static final float SETTLE_MS = 1500f;
     private static final int PLACEMENT_ATTEMPTS = 120;
 
     private final ResourceLocation[] texture = new ResourceLocation[TOTAL_COUNT];
@@ -56,13 +68,15 @@ public class SpaceField {
     private final float[] peakAlpha = new float[TOTAL_COUNT];
     private final float[] fadeSpeed = new float[TOTAL_COUNT];
     private final float[] phase = new float[TOTAL_COUNT];
+    private final boolean[] drawn = new boolean[TOTAL_COUNT];
     private final Random rng = new Random();
 
     private int placed;
     private int layoutWidth = -1;
     private int layoutHeight = -1;
-    private long origin = System.currentTimeMillis();
+    private long origin = Util.getMillis();
     private boolean dirty = true;
+    private List<OverlayRect> layoutContent = List.of();
 
     private static ResourceLocation texture(String name) {
         return ResourceLocation.fromNamespaceAndPath(MTConstants.MOD_ID,
@@ -74,14 +88,28 @@ public class SpaceField {
         dirty = true;
     }
 
+    static void warmTextures(TextureManager textures) {
+        for (ResourceLocation[] group : List.of(LARGE_TEXTURES, MEDIUM_TEXTURES, SMALL_TEXTURES)) {
+            for (ResourceLocation id : group) textures.getTexture(id);
+        }
+    }
+
+    static float settle(float wave, float elapsed) {
+        return 1f + (wave - 1f) * RenderUtils.smoothstep(elapsed / SETTLE_MS);
+    }
+
     public void layout(int width, int height, float baseScale, List<OverlayRect> content) {
+        int contentMargin = Math.round(CONTENT_MARGIN_VIRTUAL * baseScale);
+        if (!content.equals(layoutContent)) {
+            layoutContent = List.copyOf(content);
+            if (coversContent(content, contentMargin)) dirty = true;
+        }
         if (!dirty && width == layoutWidth && height == layoutHeight) return;
         layoutWidth = width;
         layoutHeight = height;
         dirty = false;
         placed = 0;
 
-        int contentMargin = Math.round(CONTENT_MARGIN_VIRTUAL * baseScale);
         int edgeMargin = Math.round(EDGE_MARGIN_VIRTUAL * baseScale);
 
         place(LARGE_COUNT, LARGE_TEXTURES, LARGE_VIRTUAL_SIZE, LARGE_PEAK_ALPHA,
@@ -96,9 +124,9 @@ public class SpaceField {
     }
 
     private void place(int count, ResourceLocation[] textures, int virtualSize, float alpha,
-                       int fadeMinMs, int fadeMaxMs, float spacing,
-                       int width, int height, float baseScale, List<OverlayRect> content,
-                       int contentMargin, int edgeMargin) {
+            int fadeMinMs, int fadeMaxMs, float spacing,
+            int width, int height, float baseScale, List<OverlayRect> content,
+            int contentMargin, int edgeMargin) {
         int drawSize = Math.max(2, Math.round(virtualSize * baseScale));
         int radius = Math.max(1, Math.round(drawSize * spacing / 2.0f));
         int minX = edgeMargin + drawSize / 2;
@@ -137,6 +165,13 @@ public class SpaceField {
         return false;
     }
 
+    private boolean coversContent(List<OverlayRect> content, int contentMargin) {
+        for (int i = 0; i < placed; i++) {
+            if (hitsContent(content, x[i] + size[i] / 2, y[i] + size[i] / 2, keepOut[i] + contentMargin)) return true;
+        }
+        return false;
+    }
+
     private boolean hitsPlaced(int cx, int cy, int radius) {
         for (int i = 0; i < placed; i++) {
             int ox = x[i] + size[i] / 2;
@@ -149,20 +184,40 @@ public class SpaceField {
         return false;
     }
 
-    public void render(GuiGraphics context) {
+    public void render(GuiGraphics context, float fade) {
         if (placed == 0) return;
-        float elapsed = System.currentTimeMillis() - origin;
+        float elapsed = Util.getMillis() - origin;
+        Matrix4f pose = context.pose().last().pose();
+        Arrays.fill(drawn, 0, placed, false);
+
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
+        RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
         for (int i = 0; i < placed; i++) {
-            float wave = 0.5f + 0.5f * (float) Math.sin(elapsed * fadeSpeed[i] + phase[i]);
-            float alpha = peakAlpha[i] * wave;
-            if (alpha <= 0.01f) continue;
-            RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, alpha);
-            context.blit(texture[i], x[i], y[i], size[i], size[i], 0.0f, 0.0f, size[i], size[i], size[i], size[i]);
+            if (drawn[i]) continue;
+            BufferBuilder buffer = null;
+            for (int j = i; j < placed; j++) {
+                if (drawn[j] || !texture[j].equals(texture[i])) continue;
+                drawn[j] = true;
+                float wave = settle(0.5f + 0.5f * (float) Math.sin(elapsed * fadeSpeed[j] + phase[j]), elapsed);
+                int alpha = RenderUtils.alphaByte(peakAlpha[j] * wave * fade);
+                if (alpha <= 2) continue;
+                if (buffer == null) buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+                quad(buffer, pose, x[j], y[j], size[j], alpha);
+            }
+            if (buffer != null) {
+                RenderSystem.setShaderTexture(0, texture[i]);
+                BufferUploader.drawWithShader(buffer.buildOrThrow());
+            }
         }
-        RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
         RenderSystem.disableBlend();
+    }
+
+    private static void quad(BufferBuilder buffer, Matrix4f pose, int x, int y, int size, int alpha) {
+        buffer.addVertex(pose, x, y, 0).setUv(0f, 0f).setColor(255, 255, 255, alpha);
+        buffer.addVertex(pose, x, y + size, 0).setUv(0f, 1f).setColor(255, 255, 255, alpha);
+        buffer.addVertex(pose, x + size, y + size, 0).setUv(1f, 1f).setColor(255, 255, 255, alpha);
+        buffer.addVertex(pose, x + size, y, 0).setUv(1f, 0f).setColor(255, 255, 255, alpha);
     }
 
     public boolean occupies(int px, int py) {

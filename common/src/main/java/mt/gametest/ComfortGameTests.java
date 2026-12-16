@@ -3,14 +3,19 @@ package mt.gametest;
 import mt.config.MidnightThoughtsConfig;
 import mt.gametest.TestContext.Bed;
 import mt.gametest.TestContext.Decor;
+import mt.network.packet.ComfortInfoPacket;
 import mt.network.packet.PlayerSleepStatePacket;
+import mt.network.packet.RequestComfortPacket;
 import mt.server.ComfortCalculator;
+import mt.server.MTServer;
 import mt.server.WellRestedEffect;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Blocks;
 
 import java.util.List;
 import java.util.Map;
 
+@SuppressWarnings("resource")
 final class ComfortGameTests {
 
     private static final String ID = "comfort";
@@ -22,12 +27,17 @@ final class ComfortGameTests {
                 "comfort is measured around the bed the player lies in, never around the player",
                 "the scan radius from the config is honoured, including 0 and the cap of 8",
                 "every tag uses its own configured weight and counts once however many blocks it has",
-                "cosy and unsettling blocks add up, switching beds always uses the new bed",
+                "cosy and unsettling blocks add up, switching beds always uses the new bed, a nightmare is cleared by the morning",
                 "a blocked bed refuses sleep, the cached value lives 5 seconds and is dropped on leave or reload",
                 "the comfort, nightmare and sleep block switches and thresholds work on their own",
                 "the comfort event from the API can change the final value",
                 "the scan reaches up and down as far as it reaches sideways",
-                "comfort is fixed when the player lies down, changing the room during the night changes nothing")));
+                "the bed tooltip shows the configured weights, the nightmare and blocked flags and the raw comfort",
+                "a tooltip request is answered only to the player who asked",
+                "asking for comfort inside the comfort event never loops",
+                "comfort is fixed when the player lies down, changing the room during the night changes nothing",
+                "the bed tooltip answers only for a bed in reach, for either half, and scans at most four times a second",
+                "a block that is only tagged as a bed and has no bed halves still gets a tooltip without errors")));
 
         cases.add(new GameTestCase(ID, "measured_around_the_bed", "Comfort is measured around the bed, not the player", 200, ctx -> {
             ctx.config().getComfort().scanRadius = 2;
@@ -73,6 +83,45 @@ final class ComfortGameTests {
                 ctx.clear(bed.head().offset(8, 0, 0));
                 ctx.place(bed.head().offset(9, 0, 0), Blocks.GLOWSTONE);
                 ctx.equal(0, ctx.comfortAt(player, bed), "comfort with a lamp 9 blocks away");
+            });
+        }));
+
+        cases.add(new GameTestCase(ID, "bed_tooltip", "The bed tooltip reports the bed in reach", 100, ctx -> {
+            ctx.config().getComfort().scanRadius = 2;
+            Bed bed = ctx.bed(10, 10);
+            ctx.place(bed.head().offset(-1, 0, 1), Blocks.GLOWSTONE);
+            MockPlayer player = ctx.joinAt("Inspector", bed);
+            ctx.then(() -> {
+                ComfortInfoPacket info = ctx.notNull(ComfortCalculator.inspect(player.get(), bed.foot()), "the answer for the foot of the bed");
+                ctx.equal(1, info.total(), "comfort in the tooltip");
+                ctx.check(info.has(0), "lighting is found");
+                ctx.check(ComfortCalculator.inspect(player.get(), bed.foot()) == info, "the same bed asked again right away gets the remembered answer");
+                ctx.check(ComfortCalculator.inspect(player.get(), bed.head()) == null, "another position right away is not scanned");
+            }).idle(6).then(() -> ctx.check(ComfortCalculator.inspect(player.get(), bed.head().offset(-1, 0, 1)) == null,
+                    "a lamp is not a bed")).idle(11).then(() -> {
+                        ctx.check(ComfortCalculator.inspect(player.get(), bed.head().offset(30, 0, 0)) == null, "a far block gets no answer");
+                        player.moveTo(ctx.level(), bed.head().offset(12, 0, 0));
+                    }).idle(11).then(() -> {
+                        ctx.check(ComfortCalculator.inspect(player.get(), bed.head()) == null, "a bed out of reach gets no answer");
+                        ctx.config().getComfort().enabled = false;
+                    }).idle(11).then(() -> ctx.check(ComfortCalculator.inspect(player.get(), bed.head()) == null,
+                            "no answer while comfort is off"));
+        }));
+
+        cases.add(new GameTestCase(ID, "tagged_bed_without_halves", "A block tagged as a bed without bed halves works", 100, ctx -> {
+            ctx.config().getComfort().scanRadius = 2;
+            MockPlayer player = ctx.join("Inspector");
+            BlockPos cot = ctx.at(10, 1, 6);
+            ctx.then(() -> {
+                ctx.place(cot, Blocks.HAY_BLOCK);
+                ctx.place(cot.offset(1, 0, 0), Blocks.GLOWSTONE);
+                ctx.check(ComfortCalculator.inspect(player.get(), cot) == null, "an untagged block is not a bed");
+            }).idle(11).then(() -> {
+                TestDataPack.install(ctx.server(), Map.of("minecraft:beds", TestDataPack.tag(false, "minecraft:hay_block")));
+                ctx.check(ComfortCalculator.bedOrigin(ctx.level().getBlockState(cot), cot) != null, "the tag makes it a bed");
+                ComfortInfoPacket info = ctx.notNull(ComfortCalculator.inspect(player.get(), cot), "the answer for the tagged block");
+                ctx.equal(1, info.total(), "comfort measured around the tagged block");
+                TestDataPack.uninstall(ctx.server());
             });
         }));
 
@@ -172,6 +221,25 @@ final class ComfortGameTests {
                         ctx.getUp(player);
                         ctx.sleepOrFail(player, cosy);
                         ctx.check(!ctx.lastSent(player, PlayerSleepStatePacket.class).nightmareMode(), "the old nightmare stayed when lying in the cosy bed");
+                    });
+        }));
+
+        cases.add(new GameTestCase(ID, "nightmare_cleared_in_the_morning", "A nightmare that ended without sleeping through is cleared by the morning", 200, ctx -> {
+            Bed scary = ctx.bed(16, 10);
+            ctx.decorate(scary, Decor.MACABRE);
+            MockPlayer player = ctx.joinAt("Woken", scary);
+            ctx.night();
+            ctx.then(() -> ctx.sleepOrFail(player, scary))
+                    .idle(2)
+                    .then(() -> {
+                        ctx.check(ctx.lastSent(player, PlayerSleepStatePacket.class).nightmareMode(), "the nightmare was not sent");
+                        ctx.getUp(player);
+                        ctx.day();
+                    })
+                    .idle(4)
+                    .then(() -> {
+                        ctx.check(!WellRestedEffect.hasEffect(player.get()), "getting up early still gave Well Rested");
+                        ctx.check(!ctx.lastSent(player, PlayerSleepStatePacket.class).nightmareMode(), "the nightmare stayed after the morning");
                     });
         }));
 
@@ -323,6 +391,7 @@ final class ComfortGameTests {
             ctx.then(() -> {
                 ApiEventLog.setComfortBonus(3);
                 ctx.equal(3, ctx.comfortAt(player, bed), "comfort after the event added 3");
+                ctx.equal(3, ComfortCalculator.calculateComfortLevel(player.get(), bed.head()), "comfort asked again while cached");
                 List<ApiEventLog.Entry> events = ApiEventLog.of("comfort", player.uuid());
                 ctx.equal(1, events.size(), "comfort events fired");
                 ctx.equal(3, events.getFirst().value(), "comfort seen by the listener");
@@ -330,6 +399,69 @@ final class ComfortGameTests {
         }));
 
         registerDataPacks(categories, cases);
+
+        cases.add(new GameTestCase(ID, "tooltip_flags", "The bed tooltip reports weights, nightmares and blocked sleep", 100, ctx -> {
+            ctx.config().getComfort().weights.lighting = 3;
+            Bed calm = ctx.bed(4, 10);
+            ctx.place(calm.head().offset(-1, 0, 1), Blocks.GLOWSTONE);
+            Bed cursed = ctx.bed(16, 10);
+            ctx.decorate(cursed, Decor.MACABRE, Decor.HOSTILE, Decor.DARK);
+            MockPlayer player = ctx.joinAt("Reader", calm);
+            ctx.then(() -> {
+                ComfortInfoPacket info = ctx.notNull(ComfortCalculator.inspect(player.get(), calm.head()), "the answer for the calm bed");
+                ctx.equal(3, info.total(), "comfort with a heavier light");
+                ctx.equal(3, info.weights().getFirst(), "lighting weight in the tooltip");
+                ctx.check(!info.nightmare() && !info.sleepBlocked(), "the calm bed is marked as a bad bed");
+                ctx.walkTo(player, cursed);
+            }).idle(6).then(() -> {
+                ComfortInfoPacket info = ctx.notNull(ComfortCalculator.inspect(player.get(), cursed.head()), "the answer for the cursed bed");
+                ctx.equal(-3, info.total(), "comfort of the cursed bed");
+                ctx.check(info.nightmare(), "the cursed bed is not marked as a nightmare");
+                ctx.check(info.sleepBlocked(), "the cursed bed is not marked as blocked");
+                ctx.check(!info.has(0), "lighting found around the cursed bed");
+            });
+        }));
+
+        cases.add(new GameTestCase(ID, "tooltip_raw_comfort", "The bed tooltip shows comfort before other mods change it", 100, ctx -> {
+            ctx.config().getComfort().scanRadius = 2;
+            Bed bed = ctx.bed(10, 10);
+            ctx.place(bed.head().offset(-1, 0, 1), Blocks.GLOWSTONE);
+            MockPlayer player = ctx.joinAt("Raw", bed);
+            ctx.then(() -> {
+                ApiEventLog.setComfortBonus(2);
+                ComfortInfoPacket info = ctx.notNull(ComfortCalculator.inspect(player.get(), bed.head()), "the answer for the bed");
+                ctx.equal(1, info.total(), "comfort in the tooltip");
+                ctx.equal(3, ctx.comfortAt(player, bed), "comfort used for sleep");
+            });
+        }));
+
+        cases.add(new GameTestCase(ID, "tooltip_answers_the_asker", "A tooltip request is answered only to the player who asked", 100, ctx -> {
+            Bed bed = ctx.bed(10, 10);
+            MockPlayer asker = ctx.joinAt("Asker", bed);
+            MockPlayer other = ctx.join("Other");
+            ctx.then(() -> {
+                int before = ctx.sent(other, ComfortInfoPacket.class).size();
+                MTServer.inspectComfort(asker.get(), new RequestComfortPacket(bed.foot()));
+                ctx.equal(bed.foot(), ctx.lastSent(asker, ComfortInfoPacket.class).pos(), "position in the answer");
+                ctx.equal(before, ctx.sent(other, ComfortInfoPacket.class).size(), "answers the other player got");
+            }).idle(6).then(() -> {
+                int before = ctx.sent(asker, ComfortInfoPacket.class).size();
+                MTServer.inspectComfort(asker.get(), new RequestComfortPacket(bed.head().offset(0, 2, 0)));
+                ctx.equal(before, ctx.sent(asker, ComfortInfoPacket.class).size(), "answers for a block that is not a bed");
+            });
+        }));
+
+        cases.add(new GameTestCase(ID, "comfort_asked_inside_event", "Asking for comfort inside the comfort event never loops", 100, ctx -> {
+            Bed bed = ctx.bed(10, 10);
+            ctx.decorate(bed, Decor.LIGHTING);
+            MockPlayer player = ctx.joinAt("Curious", bed);
+            ctx.then(() -> {
+                ApiEventLog.setAskComfortInside(true);
+                ctx.equal(1, ctx.comfortAt(player, bed), "comfort with a question inside the event");
+                int inner = ApiEventLog.of("comfort_inner", player.uuid()).size();
+                ctx.check(inner >= 1 && inner <= 2, "questions asked inside the event: " + inner);
+            });
+        }));
     }
 
     private static void registerDataPacks(List<TestCatalog.Category> categories, List<GameTestCase> cases) {

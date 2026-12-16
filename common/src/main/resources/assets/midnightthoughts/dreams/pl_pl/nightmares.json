@@ -27,6 +27,90 @@
     {
       "text": "Odpoczynek jest niemożliwy w tym ponurym miejscu.",
       "rarity": 1.0
+    },
+    {
+      "text": "Łóżko jest zimne, jakby ktoś dopiero co z niego wstał.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Słyszysz kroki, które milkną, gdy tylko wstrzymasz oddech.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Gdzieś skrzypią drzwi, choć zamknąłeś wszystkie.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Światło pochodni drży, a cienie podchodzą bliżej.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Coś cicho drapie pod podłogą.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Z najdalszego kąta pokoju ktoś szepcze twoje imię.",
+      "rarity": 0.9
+    },
+    {
+      "text": "Ściany wydają się bliżej niż o zachodzie słońca.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Śni ci się długi korytarz zupełnie bez drzwi.",
+      "rarity": 0.9
+    },
+    {
+      "text": "W ciemności sufit zdaje się oddychać.",
+      "rarity": 0.8
+    },
+    {
+      "text": "Po twarzy przechodzi zimny powiew, choć okno jest zamknięte.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Budzisz się we śnie, a pokój jest nie taki.",
+      "rarity": 0.8
+    },
+    {
+      "text": "Cisza jest tak głośna, że szumi w uszach.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Gdzieś w dole w ciemności przesuwa się kamień.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Może latarnia odpędziłaby te sny.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Cienie tutaj nie poruszają się za światłem.",
+      "rarity": 0.9
+    },
+    {
+      "text": "Liczysz kąty pokoju i za każdym razem wychodzi inna liczba.",
+      "rarity": 0.7
+    },
+    {
+      "text": "Coś puka trzy razy, a potem czeka.",
+      "rarity": 0.8
+    },
+    {
+      "text": "Próbujesz biec, ale ziemia robi się miękka jak wełna.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Księżyc zniknął, a zamiast niego patrzą gwiazdy.",
+      "rarity": 0.8
+    },
+    {
+      "text": "W cieplejszym pokoju noc byłaby łaskawsza.",
+      "rarity": 1.0
+    },
+    {
+      "text": "Czujesz na plecach spojrzenie, cierpliwe i niemrugające.",
+      "rarity": 0.9
     }
   ]
 }

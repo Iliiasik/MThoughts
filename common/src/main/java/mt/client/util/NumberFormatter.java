@@ -8,33 +8,28 @@ public class NumberFormatter {
     private static final DecimalFormat DECIMAL_FORMAT =
             new DecimalFormat("#.#", DecimalFormatSymbols.getInstance(Locale.ROOT));
     private static final long THOUSAND = 1_000L;
-    private static final long MILLION = 1_000_000L;
-    private static final long BILLION = 1_000_000_000L;
+    private static final long[] UNITS = {THOUSAND, 1_000_000L, 1_000_000_000L};
+    private static final String[] SUFFIXES = {"K", "M", "B"};
 
     public static String formatLargeNumber(int number) {
         return formatLargeNumber((long) number);
-    }
-
-    public static boolean isAbbreviated(long number) {
-        return Math.abs(number) >= THOUSAND;
     }
 
     public static String formatLargeNumber(long number) {
         if (number < 0) {
             return "-" + formatLargeNumber(-number);
         }
-
         if (number < THOUSAND) {
             return String.valueOf(number);
-        } else if (number < MILLION) {
-            double value = number / (double) THOUSAND;
-            return DECIMAL_FORMAT.format(value) + "K";
-        } else if (number < BILLION) {
-            double value = number / (double) MILLION;
-            return DECIMAL_FORMAT.format(value) + "M";
-        } else {
-            double value = number / (double) BILLION;
-            return DECIMAL_FORMAT.format(value) + "B";
         }
+
+        int unit = 0;
+        while (unit < UNITS.length - 1 && number >= UNITS[unit + 1]) unit++;
+        String scaled = DECIMAL_FORMAT.format(number / (double) UNITS[unit]);
+        if (unit < UNITS.length - 1 && Double.parseDouble(scaled) >= THOUSAND) {
+            unit++;
+            scaled = DECIMAL_FORMAT.format(number / (double) UNITS[unit]);
+        }
+        return scaled + SUFFIXES[unit];
     }
 }

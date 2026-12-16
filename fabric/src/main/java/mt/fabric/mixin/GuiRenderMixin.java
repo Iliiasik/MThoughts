@@ -25,5 +25,6 @@ public abstract class GuiRenderMixin {
     @Inject(method = "renderChat", at = @At("HEAD"))
     private void midnightthoughts$renderSleepingPlayersHud(GuiGraphics guiGraphics, DeltaTracker deltaTracker, CallbackInfo ci) {
         MTClient.renderSleepingPlayersHud(guiGraphics);
+        MTClient.renderComfortTooltip(guiGraphics);
     }
 }

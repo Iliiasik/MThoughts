@@ -13,6 +13,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.GameType;
 
 import java.util.ArrayList;
@@ -57,6 +58,12 @@ public final class MockPlayer {
 
     public void moveTo(ServerLevel level, BlockPos standAt) {
         player.teleportTo(level, standAt.getX() + 0.5, standAt.getY(), standAt.getZ() + 0.5, 0.0F, 0.0F);
+    }
+
+    public void respawn(boolean keepEverything) {
+        player = player.server.getPlayerList().respawn(player, keepEverything,
+                keepEverything ? Entity.RemovalReason.CHANGED_DIMENSION : Entity.RemovalReason.KILLED);
+        player.connection.player = player;
     }
 
     public void leave() {

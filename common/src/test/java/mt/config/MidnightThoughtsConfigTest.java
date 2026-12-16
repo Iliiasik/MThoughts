@@ -2,6 +2,8 @@ package mt.config;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
+import mt.cache.ServerConfigCache;
+import mt.network.packet.SyncConfigPacket;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -11,6 +13,8 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.FileTime;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -64,8 +68,40 @@ class MidnightThoughtsConfigTest {
         assertEquals(6000, config.getSleepOverlay().minSlideDisplayTimeMs);
         assertEquals(8000, config.getSleepOverlay().maxSlideDisplayTimeMs);
         assertEquals("classic", config.getUi().theme);
-        assertFalse(config.getSleepOverlay().useFactsApi);
         assertEquals(5, config.getWellRested().levels.size());
+    }
+
+    @Test
+    void anUnchangedConfigIsNotWrittenAgain() throws IOException {
+        MidnightThoughtsConfig.load();
+        FileTime written = FileTime.fromMillis(1_000_000L);
+        Files.setLastModifiedTime(configFile(), written);
+
+        MidnightThoughtsConfig.load();
+
+        assertEquals(written, Files.getLastModifiedTime(configFile()), "the config was written again without changes");
+    }
+
+    @Test
+    void aHandFormattedConfigKeepsItsFormatting() throws IOException {
+        MidnightThoughtsConfig.load();
+        String compact = new Gson().toJson(readConfig());
+        writeConfig(compact);
+
+        MidnightThoughtsConfig.load();
+
+        assertEquals(compact, Files.readString(configFile(), StandardCharsets.UTF_8));
+    }
+
+    @Test
+    void aConfigMissingASectionIsCompletedOnDisk() throws IOException {
+        writeConfig("{\"sleepOverlay\":{\"minSlideDisplayTimeMs\":5000}}");
+
+        MidnightThoughtsConfig.load();
+
+        JsonObject stored = readConfig();
+        assertEquals(5000, stored.getAsJsonObject("sleepOverlay").get("minSlideDisplayTimeMs").getAsInt());
+        assertTrue(stored.has("comfort"), "the missing comfort section was not written out");
     }
 
     @Test
@@ -119,7 +155,9 @@ class MidnightThoughtsConfigTest {
                     "minSlideDisplayTimeMs": 2147483647,
                     "maxSlideDisplayTimeMs": 2147483647,
                     "fadeInDurationMs": 999999999,
-                    "fadeOutDurationMs": -999999999
+                    "fadeOutDurationMs": -999999999,
+                    "overlayFadeInMs": 999999999,
+                    "overlayFadeOutMs": -999999999
                   },
                   "comfort": { "scanRadius": 1000 },
                   "mvp": { "mvpWellRestedDurationMinutes": 100000 }
@@ -128,10 +166,12 @@ class MidnightThoughtsConfigTest {
 
         MidnightThoughtsConfig config = MidnightThoughtsConfig.load();
 
-        assertEquals(120000, config.getSleepOverlay().minSlideDisplayTimeMs);
-        assertEquals(120000, config.getSleepOverlay().maxSlideDisplayTimeMs);
-        assertEquals(10000, config.getSleepOverlay().fadeInDurationMs);
+        assertEquals(60000, config.getSleepOverlay().minSlideDisplayTimeMs);
+        assertEquals(60000, config.getSleepOverlay().maxSlideDisplayTimeMs);
+        assertEquals(1000, config.getSleepOverlay().fadeInDurationMs);
         assertEquals(0, config.getSleepOverlay().fadeOutDurationMs);
+        assertEquals(1000, config.getSleepOverlay().overlayFadeInMs);
+        assertEquals(0, config.getSleepOverlay().overlayFadeOutMs);
         assertEquals(8, config.getComfort().scanRadius);
         assertEquals(1440, config.getMvp().mvpWellRestedDurationMinutes);
     }
@@ -190,13 +230,13 @@ class MidnightThoughtsConfigTest {
     }
 
     @Test
-    void randomSlideTimeStaysWithinTheConfiguredRange() throws IOException {
+    void slideTimeStaysWithinTheConfiguredRange() throws IOException {
         writeConfig("{\"sleepOverlay\":{\"minSlideDisplayTimeMs\":5000,\"maxSlideDisplayTimeMs\":5200}}");
         MidnightThoughtsConfig config = MidnightThoughtsConfig.load();
 
-        for (int i = 0; i < 100_000; i++) {
-            int value = config.getRandomSlideDisplayTime();
-            assertTrue(value >= 5000 && value < 5200, "slide time out of range: " + value);
+        for (int i = -10; i <= 20; i++) {
+            int value = config.getSlideDisplayTime(i / 10.0f);
+            assertTrue(value >= 5000 && value <= 5200, "slide time out of range: " + value);
         }
     }
 
@@ -205,8 +245,8 @@ class MidnightThoughtsConfigTest {
         writeConfig("{\"sleepOverlay\":{\"minSlideDisplayTimeMs\":7000,\"maxSlideDisplayTimeMs\":7000}}");
         MidnightThoughtsConfig config = MidnightThoughtsConfig.load();
 
-        for (int i = 0; i < 1000; i++) {
-            assertEquals(7000, config.getRandomSlideDisplayTime());
+        for (int i = 0; i <= 10; i++) {
+            assertEquals(7000, config.getSlideDisplayTime(i / 10.0f));
         }
     }
 
@@ -251,28 +291,33 @@ class MidnightThoughtsConfigTest {
     }
 
     @Test
-    void summaryScaleDefaultsToAuto() throws IOException {
-        writeConfig("{}");
+    void unknownHudStyleIsResetToMoonlight() throws IOException {
+        writeConfig("{\"ui\":{\"wellRestedHudStyle\":\"../evil\"}}");
 
-        assertEquals(MidnightThoughtsConfig.SUMMARY_SCALE_AUTO, MidnightThoughtsConfig.load().getUi().summaryScale);
+        assertEquals("moonlight", MidnightThoughtsConfig.load().getUi().wellRestedHudStyle);
     }
 
     @Test
-    void summaryStyleDefaultsToPictureAndKeepsTable() throws IOException {
+    void hudStyleDefaultsToMoonlightAndEveryStyleIsPreserved() throws IOException {
         writeConfig("{}");
-        assertEquals(MidnightThoughtsConfig.SUMMARY_STYLE_PICTURE, MidnightThoughtsConfig.load().getUi().summaryStyle);
-
-        writeConfig("{\"ui\":{\"summaryStyle\":\"table\"}}");
-        assertEquals(MidnightThoughtsConfig.SUMMARY_STYLE_TABLE, MidnightThoughtsConfig.load().getUi().summaryStyle);
-    }
-
-    @Test
-    void unknownSummaryStyleIsResetToPicture() throws IOException {
-        for (String style : new String[]{"grid", "", "TABLE", "table "}) {
-            writeConfig("{\"ui\":{\"summaryStyle\":\"" + style + "\"}}");
-            assertEquals(MidnightThoughtsConfig.SUMMARY_STYLE_PICTURE, MidnightThoughtsConfig.load().getUi().summaryStyle,
-                    "style \"" + style + "\"");
+        assertEquals("moonlight", MidnightThoughtsConfig.load().getUi().wellRestedHudStyle);
+        for (String style : new String[]{"moonlight", "amber"}) {
+            writeConfig("{\"ui\":{\"wellRestedHudStyle\":\"" + style + "\"}}");
+            assertEquals(style, MidnightThoughtsConfig.load().getUi().wellRestedHudStyle);
         }
+    }
+
+    @Test
+    void summaryScaleDefaultsToOne() throws IOException {
+        writeConfig("{}");
+
+        assertEquals(1, MidnightThoughtsConfig.load().getUi().summaryScale);
+    }
+
+    @Test
+    void removedSummaryStyleIsIgnored() throws IOException {
+        writeConfig("{\"ui\":{\"summaryStyle\":\"picture\",\"summaryScale\":2}}");
+        assertEquals(2, MidnightThoughtsConfig.load().getUi().summaryScale);
     }
 
     @Test
@@ -334,6 +379,48 @@ class MidnightThoughtsConfigTest {
         assertEquals(2.0f, luck.phase3);
         assertEquals(MidnightThoughtsConfig.OPERATION_ADD_VALUE, luck.operation,
                 "an unknown operation must fall back to add_value");
+    }
+
+    @Test
+    void onlyFlatBonusesAreShownAsTheyAreStored() {
+        assertEquals(1f, MidnightThoughtsConfig.attributeBonusScale(MidnightThoughtsConfig.OPERATION_ADD_VALUE));
+        assertEquals(100f, MidnightThoughtsConfig.attributeBonusScale(MidnightThoughtsConfig.OPERATION_MULTIPLIED_BASE));
+        assertEquals(100f, MidnightThoughtsConfig.attributeBonusScale(MidnightThoughtsConfig.OPERATION_MULTIPLIED_TOTAL));
+        assertEquals(10000f, MidnightThoughtsConfig.attributeBonusLimit(MidnightThoughtsConfig.OPERATION_ADD_VALUE));
+        assertEquals(100f, MidnightThoughtsConfig.attributeBonusLimit(MidnightThoughtsConfig.OPERATION_MULTIPLIED_TOTAL));
+    }
+
+    @Test
+    void oldOperationNamesAreRenamedAndPercentBonusesKeepTheEditorRange() throws IOException {
+        writeConfig("""
+                {
+                  "wellRested": {
+                    "levels": {
+                      "level1": {
+                        "attributes": [
+                          { "id": "minecraft:generic.luck", "operation": "addition", "phase1": 5.0 },
+                          { "id": "minecraft:generic.armor", "operation": "Multiply_Base",
+                            "phase1": 500.0, "phase2": -500.0, "phase3": 0.5 },
+                          { "id": "minecraft:generic.armor_toughness", "operation": "multiply_total", "phase1": 100.0 }
+                        ]
+                      }
+                    }
+                  }
+                }
+                """);
+
+        MidnightThoughtsConfig.WellRestedLevel level = MidnightThoughtsConfig.load().getWellRested().getLevel(1);
+        MidnightThoughtsConfig.AttributeBonus luck = findBonus(level, "minecraft:generic.luck");
+        MidnightThoughtsConfig.AttributeBonus armor = findBonus(level, "minecraft:generic.armor");
+        MidnightThoughtsConfig.AttributeBonus toughness = findBonus(level, "minecraft:generic.armor_toughness");
+
+        assertEquals(MidnightThoughtsConfig.OPERATION_ADD_VALUE, luck.operation);
+        assertEquals(MidnightThoughtsConfig.OPERATION_MULTIPLIED_BASE, armor.operation);
+        assertEquals(MidnightThoughtsConfig.OPERATION_MULTIPLIED_TOTAL, toughness.operation);
+        assertEquals(List.of(100f, -100f, 0.5f), List.of(armor.phase1, armor.phase2, armor.phase3),
+                "a percent bonus is limited to the editor's 10000%");
+        assertEquals(100f, toughness.phase1, "exactly 10000% is kept");
+        assertEquals(5f, luck.phase1);
     }
 
     private static MidnightThoughtsConfig.AttributeBonus findBonus(
@@ -473,6 +560,239 @@ class MidnightThoughtsConfigTest {
     }
 
     @Test
+    void bonusesWithoutAnIdAreDroppedAndEffectLevelsClamped() throws IOException {
+        writeConfig("""
+                {
+                  "wellRested": {
+                    "levels": {
+                      "level1": {
+                        "attributes": [
+                          { "operation": "add_value", "phase1": 1.0 },
+                          null,
+                          { "id": "minecraft:generic.luck", "phase1": -99999.0, "phase2": 1.0, "phase3": 99999.0 }
+                        ],
+                        "effects": [
+                          { "phase1": 3 },
+                          { "id": "minecraft:speed", "phase1": 999, "phase2": -5, "phase3": 256 },
+                          null,
+                          { "id": "minecraft:haste", "phase1": -7, "phase2": 300, "phase3": -9 }
+                        ]
+                      }
+                    }
+                  }
+                }
+                """);
+
+        MidnightThoughtsConfig.WellRestedLevel level = MidnightThoughtsConfig.load().getWellRested().getLevel(1);
+        assertEquals(1, level.attributes.size());
+        MidnightThoughtsConfig.AttributeBonus luck = level.attributes.getFirst();
+        assertEquals(List.of(-10000f, 1f, 10000f), List.of(luck.phase1, luck.phase2, luck.phase3));
+        assertEquals(2, level.effects.size());
+        MidnightThoughtsConfig.EffectBonus speed = level.effects.getFirst();
+        assertEquals(List.of(255, -1, 255), List.of(speed.phase1, speed.phase2, speed.phase3));
+        MidnightThoughtsConfig.EffectBonus haste = level.effects.get(1);
+        assertEquals(List.of(-1, 255, -1), List.of(haste.phase1, haste.phase2, haste.phase3));
+    }
+
+    @Test
+    void resettingASectionLeavesTheOthersAlone() {
+        MidnightThoughtsConfig config = MidnightThoughtsConfig.defaults();
+        config.getSleepOverlay().fadeInDurationMs = 999;
+        config.getMvp().minScoreRequired = 99;
+        config.getExperience().maxExperiencePerSleep = 50;
+        config.getComfort().scanRadius = 9;
+        config.getServer().suppressVanillaSleepMessages = false;
+        config.getIntegrations().sereneSeasons = false;
+        config.getWellRested().enabled = false;
+        config.getUi().theme = "tech";
+        config.getUi().summaryScale = 3;
+
+        config.resetSection("mvp");
+        assertEquals(10, config.getMvp().minScoreRequired);
+        assertEquals(0, config.getExperience().maxExperiencePerSleep, "experience lives on the MVP tab");
+        assertEquals(999, config.getSleepOverlay().fadeInDurationMs);
+
+        config.resetSection("ui");
+        assertEquals("classic", config.getUi().theme);
+        assertEquals(3, config.getUi().summaryScale, "personal settings survive a shared reset");
+
+        config.resetSection("personal");
+        assertEquals(1, config.getUi().summaryScale);
+
+        config.resetSection("nonsense");
+        for (String section : List.of("sleepOverlay", "comfort", "server", "integrations", "wellRested")) {
+            config.resetSection(section);
+        }
+        assertEquals(MidnightThoughtsConfig.defaults().toJson(), config.toJson());
+    }
+
+    @Test
+    void syncedSettingsComeFromTheServerUntilCleared() {
+        MidnightThoughtsConfig local = MidnightThoughtsConfig.defaults();
+        MidnightThoughtsConfig server = MidnightThoughtsConfig.defaults();
+        MidnightThoughtsConfig.SleepOverlaySettings o = server.getSleepOverlay();
+        o.fadeInDurationMs = 101;
+        o.fadeOutDurationMs = 102;
+        o.overlayFadeInMs = 103;
+        o.overlayFadeOutMs = 104;
+        o.overlayOpacity = 0.11f;
+        o.textOpacity = 0.12f;
+        o.imageOpacity = 0.13f;
+        o.specialSlideChance = 0.14f;
+        o.enableOverlay = !o.enableOverlay;
+        o.enableImage = !o.enableImage;
+        o.enableDailySummaryScreen = !o.enableDailySummaryScreen;
+        o.userContentReplaces = !o.userContentReplaces;
+        o.hideChatWhenSleeping = !o.hideChatWhenSleeping;
+        o.hideHudMessagesWhenSleeping = !o.hideHudMessagesWhenSleeping;
+        o.textScale = 0.7f;
+        o.imageScale = 0.8f;
+        o.enableStarDust = !o.enableStarDust;
+        o.enableSpaceObjects = !o.enableSpaceObjects;
+        o.showSlideProgress = !o.showSlideProgress;
+        server.getUi().wellRestedHudPosition = MidnightThoughtsConfig.HUD_POSITION_BAR;
+        server.getUi().wellRestedHudStyle = MidnightThoughtsConfig.HUD_STYLE_AMBER;
+        server.getUi().hideWellRestedHud = !server.getUi().hideWellRestedHud;
+        server.getUi().hideSleepingPlayersHud = !server.getUi().hideSleepingPlayersHud;
+        server.getIntegrations().sereneSeasons = !server.getIntegrations().sereneSeasons;
+        server.getIntegrations().eclipticSeasons = !server.getIntegrations().eclipticSeasons;
+
+        List<Object> expected = settings(server, true);
+        List<Object> own = settings(local, false);
+        ServerConfigCache.apply(SyncConfigPacket.of(server));
+        try {
+            assertEquals(expected, settings(local, false));
+        } finally {
+            ServerConfigCache.clear();
+        }
+        assertEquals(own, settings(local, false));
+    }
+
+    private static List<Object> settings(MidnightThoughtsConfig config, boolean fields) {
+        if (fields) {
+            MidnightThoughtsConfig.SleepOverlaySettings o = config.getSleepOverlay();
+            MidnightThoughtsConfig.UISettings ui = config.getUi();
+            return List.of(ui.wellRestedHudPosition, ui.wellRestedHudStyle, o.fadeInDurationMs, o.fadeOutDurationMs, o.overlayFadeInMs,
+                    o.overlayFadeOutMs, o.overlayOpacity, o.textOpacity, o.imageOpacity, o.specialSlideChance,
+                    o.enableOverlay, o.enableImage, o.enableDailySummaryScreen, o.userContentReplaces,
+                    o.hideChatWhenSleeping, o.hideHudMessagesWhenSleeping, o.textScale, o.imageScale,
+                    ui.hideWellRestedHud, ui.hideSleepingPlayersHud, o.enableStarDust, o.enableSpaceObjects,
+                    config.getIntegrations().sereneSeasons, config.getIntegrations().eclipticSeasons, o.showSlideProgress);
+        }
+        return List.of(config.getWellRestedHudPosition(), config.getWellRestedHudStyle(), config.getFadeInDurationMs(), config.getFadeOutDurationMs(),
+                config.getOverlayFadeInMs(), config.getOverlayFadeOutMs(), config.getOverlayOpacity(),
+                config.getTextOpacity(), config.getImageOpacity(), config.getSpecialSlideChance(),
+                config.isEnableOverlay(), config.isEnableImage(), config.isEnableDailySummaryScreen(),
+                config.isUserContentReplaces(), config.isHideChatWhenSleeping(), config.isHideHudMessagesWhenSleeping(),
+                config.getOverlayTextScale(), config.getOverlayImageScale(), config.isHideWellRestedHud(),
+                config.isHideSleepingPlayersHud(), config.isEnableStarDust(), config.isEnableSpaceObjects(),
+                config.isSereneSeasonsIntegration(), config.isEclipticSeasonsIntegration(), config.isShowSlideProgress());
+    }
+
+    private static final Object[][] RANGES = {
+            {"sleepOverlay.minSlideDisplayTimeMs", 1000, 60000}, {"sleepOverlay.maxSlideDisplayTimeMs", 1000, 60000},
+            {"sleepOverlay.fadeInDurationMs", 0, 1000}, {"sleepOverlay.fadeOutDurationMs", 0, 1000},
+            {"sleepOverlay.overlayFadeInMs", 0, 1000}, {"sleepOverlay.overlayFadeOutMs", 0, 1000},
+            {"sleepOverlay.overlayOpacity", 0.0, 1.0}, {"sleepOverlay.textOpacity", 0.0, 1.0},
+            {"sleepOverlay.imageOpacity", 0.0, 1.0}, {"sleepOverlay.specialSlideChance", 0.0, 1.0},
+            {"sleepOverlay.textScale", 0.5, 1.5}, {"sleepOverlay.imageScale", 0.5, 1.5},
+            {"experience.experiencePerPoint", 0.0, 1.0}, {"experience.maxExperiencePerSleep", 0, 1000},
+            {"mvp.minScoreRequired", 0, 500}, {"mvp.pointsPerDistance100", 0, 50},
+            {"mvp.pointsPerBlock", 0, 50}, {"mvp.pointsPerMob", 0, 100}, {"mvp.pointsPerJump10", 0, 50},
+            {"mvp.penaltyPerDeath", 0, 500}, {"mvp.mvpWellRestedDurationMinutes", 1, 1440},
+            {"comfort.scanRadius", 0, 8}, {"comfort.nightmareThreshold", -20, 20}, {"comfort.sleepBlockThreshold", -20, 20},
+            {"comfort.weights.lighting", -10, 10}, {"comfort.weights.carpet", -10, 10},
+            {"comfort.weights.furniture", -10, 10}, {"comfort.weights.decoration", -10, 10},
+            {"comfort.weights.structure", -10, 10}, {"comfort.weights.macabre", -10, 10},
+            {"comfort.weights.hostile", -10, 10}, {"comfort.weights.dark", -10, 10},
+            {"wellRested.levels.level1.durationMinutes", 1, 1440}, {"wellRested.levels.level1.regenBonus", 0.0, 1.0},
+            {"ui.summaryScale", 0, 4}
+    };
+
+    private static JsonObject parent(JsonObject root, String path) {
+        String[] parts = path.split("\\.");
+        JsonObject node = root;
+        for (int i = 0; i < parts.length - 1; i++) node = node.getAsJsonObject(parts[i]);
+        return node;
+    }
+
+    private static String leaf(String path) {
+        return path.substring(path.lastIndexOf('.') + 1);
+    }
+
+    private static double shifted(Object bound, int direction) {
+        return ((Number) bound).doubleValue() + direction;
+    }
+
+    private void assertEveryValue(int direction, int boundIndex) throws IOException {
+        JsonObject root = GSON.fromJson(MidnightThoughtsConfig.defaults().toJson(), JsonObject.class);
+        for (Object[] range : RANGES) {
+            String path = (String) range[0];
+            double value = shifted(range[boundIndex], direction);
+            if (range[1] instanceof Integer) parent(root, path).addProperty(leaf(path), (long) value);
+            else parent(root, path).addProperty(leaf(path), value);
+        }
+        writeConfig(GSON.toJson(root));
+        JsonObject loaded = GSON.fromJson(MidnightThoughtsConfig.load().toJson(), JsonObject.class);
+        for (Object[] range : RANGES) {
+            String path = (String) range[0];
+            double expected = ((Number) range[boundIndex]).doubleValue();
+            assertEquals(expected, parent(loaded, path).get(leaf(path)).getAsDouble(), 1e-6, path);
+        }
+    }
+
+    @Test
+    void everyNumberBelowItsRangeIsRaisedToTheMinimum() throws IOException {
+        assertEveryValue(-1, 1);
+    }
+
+    @Test
+    void everyNumberAboveItsRangeIsLoweredToTheMaximum() throws IOException {
+        assertEveryValue(1, 2);
+    }
+
+    @Test
+    void everyNumberExactlyOnTheEdgeIsKept() throws IOException {
+        assertEveryValue(0, 1);
+        assertEveryValue(0, 2);
+    }
+
+    @Test
+    void reloadAppliesEverySection() throws IOException {
+        MidnightThoughtsConfig config = MidnightThoughtsConfig.getInstance();
+        JsonObject root = GSON.fromJson(MidnightThoughtsConfig.defaults().toJson(), JsonObject.class);
+        root.getAsJsonObject("sleepOverlay").addProperty("fadeInDurationMs", 777);
+        root.getAsJsonObject("wellRested").addProperty("enabled", false);
+        root.getAsJsonObject("mvp").addProperty("minScoreRequired", 77);
+        root.getAsJsonObject("experience").addProperty("maxExperiencePerSleep", 7);
+        root.getAsJsonObject("comfort").addProperty("scanRadius", 7);
+        root.getAsJsonObject("server").addProperty("suppressVanillaSleepMessages", false);
+        root.getAsJsonObject("ui").addProperty("theme", "magic");
+        root.getAsJsonObject("integrations").addProperty("sereneSeasons", false);
+        writeConfig(GSON.toJson(root));
+
+        MidnightThoughtsConfig.reload();
+        assertEquals(List.of(777, false, 77, 7, 7, false, "magic", false), List.of(
+                config.getSleepOverlay().fadeInDurationMs, config.getWellRested().enabled, config.getMvp().minScoreRequired,
+                config.getExperience().maxExperiencePerSleep, config.getComfort().scanRadius,
+                config.getServer().suppressVanillaSleepMessages, config.getUi().theme, config.getIntegrations().sereneSeasons),
+                "the instance everyone holds must see every section of the new file");
+        MidnightThoughtsConfig.recreate();
+    }
+
+    @Test
+    void personalSettingsAreCopiedTogether() {
+        MidnightThoughtsConfig.UISettings from = new MidnightThoughtsConfig.UISettings();
+        from.summaryScale = 3;
+        from.showComfortTooltip = false;
+        MidnightThoughtsConfig.UISettings to = new MidnightThoughtsConfig.UISettings();
+        assertFalse(to.samePersonal(from));
+        to.copyPersonal(from);
+        assertTrue(to.samePersonal(from));
+        assertEquals(List.of(3, false), List.of(to.summaryScale, to.showComfortTooltip));
+    }
+
+    @Test
     void anEmptyAttributeListIsLeftAlone() throws IOException {
         writeConfig("""
                 {
@@ -515,10 +835,10 @@ class MidnightThoughtsConfigTest {
 
         MidnightThoughtsConfig config = MidnightThoughtsConfig.load();
 
-        assertEquals(-100, config.getComfort().nightmareThreshold);
-        assertEquals(100, config.getComfort().sleepBlockThreshold);
-        assertEquals(100, config.getComfort().weights.lighting);
-        assertEquals(-100, config.getComfort().weights.macabre);
+        assertEquals(-20, config.getComfort().nightmareThreshold);
+        assertEquals(20, config.getComfort().sleepBlockThreshold);
+        assertEquals(10, config.getComfort().weights.lighting);
+        assertEquals(-10, config.getComfort().weights.macabre);
     }
 
     @Test
@@ -576,8 +896,7 @@ class MidnightThoughtsConfigTest {
             assertNotNull(config.getWellRested(), "null wellRested for input: " + content);
             assertNotNull(config.getComfort().weights, "null weights for input: " + content);
             assertNotNull(config.getUi().theme, "null theme for input: " + content);
-            assertTrue(config.getSleepOverlay().maxSlideDisplayTimeMs
-                    >= config.getSleepOverlay().minSlideDisplayTimeMs, "bad range for input: " + content);
+            assertTrue(config.getSleepOverlay().maxSlideDisplayTimeMs >= config.getSleepOverlay().minSlideDisplayTimeMs, "bad range for input: " + content);
         }
     }
 
