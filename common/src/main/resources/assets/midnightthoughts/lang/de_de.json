@@ -51,7 +51,7 @@
   "screen.midnightthoughts.config.status.unavailable": "Auf diesem Server ist Midnight Thoughts nicht installiert, daher sind seine Einstellungen hier nicht verfügbar.",
   "screen.midnightthoughts.config.conflict": "Einstellungen geändert",
   "screen.midnightthoughts.config.conflict.message": "Die Servereinstellungen haben sich geändert, nachdem du dieses Fenster geöffnet hast.",
-  "screen.midnightthoughts.config.overwrite": "Überschreiben",
+  "screen.midnightthoughts.config.overwrite": "Ersetzen",
   "screen.midnightthoughts.config.reload": "Neu laden",
   "screen.midnightthoughts.config.changed": "Einstellungen geändert",
   "screen.midnightthoughts.config.changed.message": "Die Servereinstellungen haben sich geändert, während du sie bearbeitet hast. Jetzt laden? Ungespeicherte Änderungen an den Servereinstellungen gehen verloren.",

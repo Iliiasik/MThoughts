@@ -52,7 +52,7 @@
   "screen.midnightthoughts.config.conflict": "Impostazioni cambiate",
   "screen.midnightthoughts.config.conflict.message": "Le impostazioni del server sono cambiate dopo che hai aperto questa finestra.",
   "screen.midnightthoughts.config.overwrite": "Sovrascrivi",
-  "screen.midnightthoughts.config.reload": "Carica le ultime",
+  "screen.midnightthoughts.config.reload": "Ricarica",
   "screen.midnightthoughts.config.changed": "Impostazioni cambiate",
   "screen.midnightthoughts.config.changed.message": "Le impostazioni del server sono cambiate mentre le modificavi. Caricarle ora? Le modifiche non salvate alle impostazioni del server andranno perse.",
   "screen.midnightthoughts.config.keep": "Continua a modificare",

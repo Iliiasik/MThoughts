@@ -68,7 +68,7 @@
   "screen.midnightthoughts.config.reset_all": "全部重置",
   "screen.midnightthoughts.config.reset_all.message": "所有设置将恢复为默认值。保存时当前文件会保留为备份。",
   "screen.midnightthoughts.config.reset_tab": "重置此标签页",
-  "screen.midnightthoughts.config.reset_tab.message": "此标签页的设置将恢复为默认值。在保存之前不会写入任何内容。",
+  "screen.midnightthoughts.config.reset_tab.message": "此标签页的设置将恢复为默认值。保存之前不会写入任何内容。",
   "screen.midnightthoughts.config.too_large": "内容过大",
   "screen.midnightthoughts.config.too_large.message": "幻灯片和成就将变得过大，无法再次在编辑器中打开。请删除一些幻灯片后重试。",
   "screen.midnightthoughts.config.content_too_large": "内容过多",

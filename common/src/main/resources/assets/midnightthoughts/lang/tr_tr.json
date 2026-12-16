@@ -52,7 +52,7 @@
   "screen.midnightthoughts.config.conflict": "Ayarlar değişti",
   "screen.midnightthoughts.config.conflict.message": "Sunucu ayarları bu pencereyi açtıktan sonra değişti.",
   "screen.midnightthoughts.config.overwrite": "Üzerine yaz",
-  "screen.midnightthoughts.config.reload": "Sonuncuyu yükle",
+  "screen.midnightthoughts.config.reload": "Yeniden yükle",
   "screen.midnightthoughts.config.changed": "Ayarlar değişti",
   "screen.midnightthoughts.config.changed.message": "Sunucu ayarları sen düzenlerken değişti. Şimdi yüklensin mi? Sunucu ayarlarındaki kaydedilmemiş değişiklikler kaybolacak.",
   "screen.midnightthoughts.config.keep": "Düzenlemeye devam et",

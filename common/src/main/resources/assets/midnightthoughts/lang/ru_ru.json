@@ -52,7 +52,7 @@
   "screen.midnightthoughts.config.conflict": "Настройки изменились",
   "screen.midnightthoughts.config.conflict.message": "Настройки на сервере изменились после того, как вы открыли это окно.",
   "screen.midnightthoughts.config.overwrite": "Перезаписать",
-  "screen.midnightthoughts.config.reload": "Загрузить свежие",
+  "screen.midnightthoughts.config.reload": "Обновить",
   "screen.midnightthoughts.config.changed": "Настройки изменились",
   "screen.midnightthoughts.config.changed.message": "Настройки на сервере изменились, пока вы их редактировали. Загрузить их сейчас? Несохранённые изменения серверных настроек пропадут.",
   "screen.midnightthoughts.config.keep": "Продолжить",
