@@ -666,7 +666,7 @@ public class MidnightThoughtsConfigScreen extends Screen {
             float in = moving ? RenderUtils.easeInOut((elapsed - outMs) / (float) IN_MS) : 1.0f;
             renderView(graphics, current, in, mx, my, partialTick);
         }
-        if (problem != null && problem.tab() == openTab && openTab != null) renderError(graphics, moving ? 0.0f : 1.0f);
+        if (problem != null && problem.tab() == openTab && openTab != null) renderError(graphics, moving ? 0.0f : 1.0f, mx, my);
         dropMovedOverlays();
         if (!moving && !confirming) idMenu.render(graphics, suggesting(), mouseX, mouseY);
         Dropdown<?> dropdown = Dropdown.open();
@@ -677,7 +677,7 @@ public class MidnightThoughtsConfigScreen extends Screen {
         if (confirming) renderDialog(graphics, mouseX, mouseY, partialTick);
     }
 
-    private void renderError(GuiGraphics graphics, float alpha) {
+    private void renderError(GuiGraphics graphics, float alpha, int mouseX, int mouseY) {
         if (alpha <= 0.01f) return;
         int from = MARGIN + BUTTON_WIDTH + GRID_GAP;
         int to = saveX(openTab) - BUTTON_GAP - BUTTON_WIDTH - GRID_GAP;
@@ -689,6 +689,8 @@ public class MidnightThoughtsConfigScreen extends Screen {
         ConfigStyle.panel(graphics, ConfigStyle.ERROR, x, y, boxWidth, BUTTON_HEIGHT, alpha);
         ConfigStyle.text(graphics, font, errorFit.text(), x + ERROR_PADDING, y + (BUTTON_HEIGHT - font.lineHeight) / 2 + 1,
                 ConfigStyle.TEXT, alpha);
+        boolean over = mouseX >= x && mouseX < x + boxWidth && mouseY >= y && mouseY < y + BUTTON_HEIGHT;
+        if (over && errorFit.cut()) ConfigStyle.requestTooltip(problem.message());
     }
 
     private void renderTooltip(GuiGraphics graphics, ConfigStyle.Tooltip tooltip, int mouseX, int mouseY) {
