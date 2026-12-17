@@ -71,9 +71,10 @@ public class StarField {
         context.flush();
     }
 
+    @SuppressWarnings("ForLoopReplaceableByForEach")
     private static boolean isBlocked(List<OverlayRect> content, int contentMargin, SpaceField space, int px, int py) {
-        for (OverlayRect rect : content) {
-            if (rect.contains(px, py, contentMargin)) return true;
+        for (int i = 0; i < content.size(); i++) {
+            if (content.get(i).contains(px, py, contentMargin)) return true;
         }
         return space != null && space.occupies(px, py);
     }

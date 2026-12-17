@@ -960,6 +960,7 @@ public class MidnightThoughtsConfigScreen extends Screen {
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (openDialog == null && idMenu.key(suggesting(), keyCode)) return true;
         GuiEventListener leaf = focusedLeaf();
         boolean typing = leaf instanceof EditBox || leaf instanceof MultiLineEditBox;
         if (typing && (keyCode == InputConstants.KEY_ESCAPE

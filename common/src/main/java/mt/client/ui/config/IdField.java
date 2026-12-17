@@ -23,7 +23,7 @@ class IdField extends StyledEditBox {
     private final ConfigStyle.Fit fit = new ConfigStyle.Fit();
     private String query;
     private List<String> found = List.of();
-    private int scroll;
+    private final SuggestionCursor cursor = new SuggestionCursor();
     private int focusedY;
 
     IdField(int width, Component name, List<String> ids, Function<String, Component> names, String value,
@@ -33,7 +33,7 @@ class IdField extends StyledEditBox {
         this.names = names;
         setValue(value);
         setResponder(text -> {
-            scroll = 0;
+            cursor.reset();
             setter.accept(text);
             setInvalid(unknown());
         });
@@ -78,12 +78,24 @@ class IdField extends StyledEditBox {
     }
 
     int scroll(int total, int visible) {
-        scroll = Math.clamp(scroll, 0, Math.max(0, total - visible));
-        return scroll;
+        return cursor.scroll(total, visible);
     }
 
     void scrollBy(int delta) {
-        scroll += delta;
+        cursor.scrollBy(delta);
+    }
+
+    int selected() {
+        return cursor.selected(suggestions().size());
+    }
+
+    void moveSelection(int delta) {
+        cursor.move(delta, suggestions().size());
+    }
+
+    void acceptSelected() {
+        List<String> shown = suggestions();
+        if (!shown.isEmpty()) accept(shown.get(cursor.selected(shown.size())));
     }
 
     void accept(String id) {

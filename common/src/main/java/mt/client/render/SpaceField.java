@@ -158,9 +158,10 @@ public class SpaceField {
         }
     }
 
+    @SuppressWarnings("ForLoopReplaceableByForEach")
     private static boolean hitsContent(List<OverlayRect> content, int cx, int cy, int radius) {
-        for (OverlayRect rect : content) {
-            if (rect.intersects(cx, cy, radius)) return true;
+        for (int i = 0; i < content.size(); i++) {
+            if (content.get(i).intersects(cx, cy, radius)) return true;
         }
         return false;
     }
