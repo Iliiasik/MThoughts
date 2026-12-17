@@ -84,7 +84,7 @@ final class IdSuggestionMenu {
         switch (keyCode) {
             case InputConstants.KEY_UP -> field.moveSelection(-1);
             case InputConstants.KEY_DOWN -> field.moveSelection(1);
-            case InputConstants.KEY_TAB, InputConstants.KEY_RETURN -> field.acceptSelected();
+            case InputConstants.KEY_RETURN -> field.acceptSelected();
             default -> {
                 return false;
             }
