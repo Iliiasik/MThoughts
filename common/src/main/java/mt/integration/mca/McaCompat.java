@@ -25,8 +25,7 @@ public final class McaCompat {
 
     private static boolean resolved;
     private static boolean available;
-    private static Method useVillagerRenderer;
-    private static Method getPlayerData;
+    private static Method renderedVillager;
     private static Method stitchedSkin;
 
     private McaCompat() {}
@@ -41,9 +40,7 @@ public final class McaCompat {
         if (!available) return null;
 
         try {
-            if (!Boolean.TRUE.equals(useVillagerRenderer.invoke(null, uuid))) return null;
-
-            Object result = getPlayerData.invoke(null, uuid);
+            Object result = renderedVillager.invoke(null, uuid);
             if (!(result instanceof Optional<?> data)) return null;
 
             Object villager = data.orElse(null);
@@ -66,8 +63,7 @@ public final class McaCompat {
             Class<?> cache = findClass(SKIN_CACHE_CLASSES);
             if (client == null || cache == null) return;
 
-            useVillagerRenderer = client.getMethod("useVillagerRenderer", UUID.class);
-            getPlayerData = client.getMethod("getPlayerData", UUID.class);
+            renderedVillager = client.getMethod("getRenderedVillagerPlayerData", UUID.class);
             stitchedSkin = cache.getMethod("getOrCreateStitchedSkin", Entity.class);
             available = true;
             LOGGER.info("MCA Reborn detected, summary heads will use its skins");
