@@ -52,26 +52,12 @@ class StyledTextArea extends MultiLineEditBox {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        boolean handled = super.mouseClicked(mouseX, mouseY, button);
-        if (handled && button == 0 && withinContentAreaPoint(mouseX, mouseY)) {
-            accessor().midnightthoughts$getTextField().setSelecting(Screen.hasShiftDown());
-            accessor().midnightthoughts$seekCursorScreen(mouseX, mouseY);
-        }
-        return handled;
-    }
-
-    @Override
     public void setFocused(boolean focused) {
         super.setFocused(focused);
         if (focused) return;
-        MultilineTextField field = accessor().midnightthoughts$getTextField();
+        MultilineTextField field = ((MultiLineEditBoxAccessor) this).midnightthoughts$getTextField();
         field.setSelecting(false);
         field.seekCursor(Whence.ABSOLUTE, field.cursor());
-    }
-
-    private MultiLineEditBoxAccessor accessor() {
-        return (MultiLineEditBoxAccessor) this;
     }
 
     @Override
