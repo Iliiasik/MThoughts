@@ -117,6 +117,7 @@ class IdField extends StyledEditBox {
 
     @Override
     public void renderWidget(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        releaseSelection();
         if (isFocused() || unknown()) {
             super.renderWidget(graphics, mouseX, mouseY, partialTick);
             return;

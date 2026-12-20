@@ -12,6 +12,7 @@
   ],
   "client": [
     "ChatComponentMixin",
+    "EditBoxAccessor",
     "GuiOverlayMessageMixin",
     "GuiCrosshairMixin",
     "MultiLineEditBoxAccessor"
