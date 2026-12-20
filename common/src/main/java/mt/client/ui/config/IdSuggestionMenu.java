@@ -1,5 +1,6 @@
 package mt.client.ui.config;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import mt.client.ui.engine.RenderUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -36,6 +37,7 @@ final class IdSuggestionMenu {
         int total = menu.found().size();
         int rows = menu.rows();
         int first = field.scroll(total, rows);
+        int selected = field.selected();
         graphics.pose().pushPose();
         graphics.pose().translate(0, 0, Z);
         ConfigStyle.panel(graphics, ConfigStyle.MODAL, menu.x(), menu.y(), menu.width(), menu.height(), 1.0f);
@@ -44,7 +46,7 @@ final class IdSuggestionMenu {
             int i = first + row;
             int top = menu.y() + INSET + row * ROW_HEIGHT;
             boolean over = mouseX >= menu.x() && mouseX < menu.x() + menu.width() && mouseY >= top && mouseY < top + ROW_HEIGHT;
-            if (over) {
+            if (over || i == selected) {
                 graphics.fill(menu.x() + INSET, top, rowRight, top + ROW_HEIGHT,
                         ConfigStyle.argb(ConfigStyle.TEXT, 0.12f));
             }
@@ -73,6 +75,20 @@ final class IdSuggestionMenu {
             return false;
         }
         field.accept(menu.found().get(field.scroll(total, rows) + (int) ((mouseY - top) / ROW_HEIGHT)));
+        return true;
+    }
+
+    boolean key(Target target, int keyCode) {
+        if (menu(target) == null) return false;
+        IdField field = target.field();
+        switch (keyCode) {
+            case InputConstants.KEY_UP -> field.moveSelection(-1);
+            case InputConstants.KEY_DOWN -> field.moveSelection(1);
+            case InputConstants.KEY_RETURN -> field.acceptSelected();
+            default -> {
+                return false;
+            }
+        }
         return true;
     }
 

@@ -1,9 +1,11 @@
 package mt.client.ui.config;
 
 import mt.client.ui.engine.RenderUtils;
+import mt.mixin.EditBoxAccessor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
 
@@ -69,20 +71,16 @@ class StyledEditBox extends EditBox {
     }
 
     @Override
-    public void setFocused(boolean focused) {
-        super.setFocused(focused);
-        if (!focused) setHighlightPos(getCursorPosition());
-    }
-
-    @Override
     public int getInnerWidth() {
         return getWidth() - PADDING * 2;
     }
 
     @Override
     public void onClick(double mouseX, double mouseY) {
+        boolean extend = Screen.hasShiftDown();
+        accessor().midnightthoughts$setShiftPressed(extend);
         super.onClick(mouseX - PADDING, mouseY);
-        anchor = getCursorPosition();
+        anchor = extend ? accessor().midnightthoughts$getHighlightPos() : getCursorPosition();
     }
 
     @Override
@@ -91,8 +89,19 @@ class StyledEditBox extends EditBox {
         setHighlightPos(anchor);
     }
 
+    void releaseSelection() {
+        if (!isFocused() && accessor().midnightthoughts$getHighlightPos() != getCursorPosition()) {
+            setHighlightPos(getCursorPosition());
+        }
+    }
+
+    private EditBoxAccessor accessor() {
+        return (EditBoxAccessor) this;
+    }
+
     @Override
     public void renderWidget(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        releaseSelection();
         float shown = ConfigStyle.textAlpha(editable, alpha);
         background(graphics, shown);
         setTextColor(ConfigStyle.argb(invalid ? ERROR : ConfigStyle.TEXT, shown));

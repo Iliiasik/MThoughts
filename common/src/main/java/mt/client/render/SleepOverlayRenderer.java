@@ -64,6 +64,8 @@ public class SleepOverlayRenderer {
     private static final int MAX_TEXT_LINES = 6;
     private static final int CENTERED_LINES = 2;
     private static final int SHORT_TEXT_LINES = 2;
+    private static final int LEAVE_BED_OFFSET = 40;
+    private static final int LEAVE_BED_MARGIN = 4;
 
     private final SleepStateManager sleepStateManager;
     private final SlideService slideService;
@@ -276,6 +278,9 @@ public class SleepOverlayRenderer {
             imageTop = centeredTop(h, RenderUtils.pixelScale(VIRTUAL_TEXT_SCALE * textScale), aboveText,
                     showProgress ? (progressHeight - barHeight) / 2.0f : 0.0f, lineHeight, font.lineHeight);
         }
+        float fullTextScale = RenderUtils.pixelScale(VIRTUAL_TEXT_SCALE * textScale);
+        int fullText = Math.round(((MAX_TEXT_LINES - 1) * lineHeight + font.lineHeight) * fullTextScale);
+        imageTop -= liftAboveLeaveBed(h, imageTop, imageTop + aboveText + fullText);
         int progressTop = showImage
                 ? imageTop + imageSize + Math.max(0, (gap - progressHeight) / 2)
                 : imageTop;
@@ -325,6 +330,11 @@ public class SleepOverlayRenderer {
     public static int centeredTop(int h, float textPixelScale, int aboveText, float topInset, int lineHeight, int glyphHeight) {
         float text = ((CENTERED_LINES - 1) * lineHeight + glyphHeight) * textPixelScale;
         return Math.round((h - topInset - aboveText - text) / 2.0f);
+    }
+
+    public static int liftAboveLeaveBed(int h, int top, int textBottom) {
+        int overlap = textBottom - (h - LEAVE_BED_OFFSET - LEAVE_BED_MARGIN);
+        return Math.min(Math.max(overlap, 0), Math.max(0, top));
     }
 
     public static List<OverlayRect> contentZones(int centerX, int imageTop, int imageSize, boolean showImage,

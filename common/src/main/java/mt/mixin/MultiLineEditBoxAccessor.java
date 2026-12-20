@@ -12,6 +12,9 @@ public interface MultiLineEditBoxAccessor {
     @Accessor("textField")
     MultilineTextField midnightthoughts$getTextField();
 
+    @Accessor("frame")
+    void midnightthoughts$setFrame(int frame);
+
     @Invoker("seekCursorScreen")
     void midnightthoughts$seekCursorScreen(double mouseX, double mouseY);
 }

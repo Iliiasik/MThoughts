@@ -57,17 +57,9 @@ class StyledTextArea extends MultiLineEditBox {
         if (handled && button == 0 && withinContentAreaPoint(mouseX, mouseY)) {
             accessor().midnightthoughts$getTextField().setSelecting(Screen.hasShiftDown());
             accessor().midnightthoughts$seekCursorScreen(mouseX, mouseY);
+            accessor().midnightthoughts$setFrame(0);
         }
         return handled;
-    }
-
-    @Override
-    public void setFocused(boolean focused) {
-        super.setFocused(focused);
-        if (focused) return;
-        MultilineTextField field = accessor().midnightthoughts$getTextField();
-        field.setSelecting(false);
-        field.seekCursor(Whence.ABSOLUTE, field.cursor());
     }
 
     private MultiLineEditBoxAccessor accessor() {
@@ -76,11 +68,19 @@ class StyledTextArea extends MultiLineEditBox {
 
     @Override
     public void renderWidget(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        if (!isFocused()) releaseSelection();
         if (alpha < VISIBLE_ALPHA && hasText()) {
             renderBackground(graphics);
             return;
         }
         super.renderWidget(graphics, mouseX, mouseY, partialTick);
+    }
+
+    private void releaseSelection() {
+        MultilineTextField field = accessor().midnightthoughts$getTextField();
+        if (!field.hasSelection()) return;
+        field.setSelecting(false);
+        field.seekCursor(Whence.ABSOLUTE, field.cursor());
     }
 
     @Override
