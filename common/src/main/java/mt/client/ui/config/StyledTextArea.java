@@ -52,21 +52,20 @@ class StyledTextArea extends MultiLineEditBox {
     }
 
     @Override
-    public void setFocused(boolean focused) {
-        super.setFocused(focused);
-        if (focused) return;
-        MultilineTextField field = ((MultiLineEditBoxAccessor) this).midnightthoughts$getTextField();
-        field.setSelecting(false);
-        field.seekCursor(Whence.ABSOLUTE, field.cursor());
-    }
-
-    @Override
     public void renderWidget(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        if (!isFocused()) releaseSelection();
         if (alpha < VISIBLE_ALPHA && hasText()) {
             renderBackground(graphics);
             return;
         }
         super.renderWidget(graphics, mouseX, mouseY, partialTick);
+    }
+
+    private void releaseSelection() {
+        MultilineTextField field = ((MultiLineEditBoxAccessor) this).midnightthoughts$getTextField();
+        if (!field.hasSelection()) return;
+        field.setSelecting(false);
+        field.seekCursor(Whence.ABSOLUTE, field.cursor());
     }
 
     @Override
