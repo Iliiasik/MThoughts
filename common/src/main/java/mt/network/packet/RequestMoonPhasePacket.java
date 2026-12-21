@@ -1,22 +1,20 @@
 package mt.network.packet;
 
+import mt.network.MTPacket;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 
-public record RequestMoonPhasePacket() implements CustomPacketPayload {
-    public static final Identifier ID_LOC = Identifier.fromNamespaceAndPath("midnightthoughts", "request_moon_phase");
-    public static final CustomPacketPayload.Type<RequestMoonPhasePacket> TYPE = new CustomPacketPayload.Type<>(ID_LOC);
-
-    public static final StreamCodec<FriendlyByteBuf, RequestMoonPhasePacket> CODEC = StreamCodec.of(
-            (_, _) -> {},
-            _ -> new RequestMoonPhasePacket()
-    );
+public record RequestMoonPhasePacket() implements MTPacket {
+    public static final Type<RequestMoonPhasePacket> TYPE = MTPacket.type("request_moon_phase");
+    public static final StreamCodec<FriendlyByteBuf, RequestMoonPhasePacket> CODEC = MTPacket.codec(_ -> new RequestMoonPhasePacket());
 
     @Override
-    public @NotNull Type<? extends CustomPacketPayload> type() {
+    public void write(FriendlyByteBuf buf) {
+    }
+
+    @Override
+    public @NotNull Type<RequestMoonPhasePacket> type() {
         return TYPE;
     }
 }

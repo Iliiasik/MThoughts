@@ -1,13 +1,12 @@
 package mt.server;
 
+import mt.MTConstants;
 import mt.config.MidnightThoughtsConfig;
-import mt.platform.MTPlatform;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -15,7 +14,6 @@ import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -24,26 +22,28 @@ import java.util.Optional;
 import java.util.Set;
 
 public final class WellRestedBuffs {
-    private static final Logger LOGGER = LoggerFactory.getLogger("MidnightThoughts");
+    private static final Logger LOGGER = MTConstants.LOGGER;
 
-    private static final String ATTRIBUTES_KEY = "mt_well_rested_attributes";
-    private static final String EFFECTS_KEY = "mt_well_rested_effects";
-    private static final String SEPARATOR = ";";
     private static final Set<String> REPORTED_MISSING = new HashSet<>();
 
     private WellRestedBuffs() {}
 
     public static void apply(ServerPlayer player, MidnightThoughtsConfig.WellRestedLevel level,
-                             int phaseIndex, int ticksRemaining) {
+            int phaseIndex, int ticksRemaining, int totalTicks) {
         applyAttributes(player, level.attributes, phaseIndex);
-        applyEffects(player, level.effects, phaseIndex, ticksRemaining);
+        applyEffects(player, level.effects, phaseIndex, ticksRemaining, totalTicks);
+    }
+
+    static void reattach(ServerPlayer player, MidnightThoughtsConfig.WellRestedLevel level, int phaseIndex) {
+        applyAttributes(player, level.attributes, phaseIndex);
     }
 
     public static void removeAll(ServerPlayer player) {
-        storedIds(player, ATTRIBUTES_KEY).forEach(id -> removeAttribute(player, id));
-        storedIds(player, EFFECTS_KEY).forEach(id -> removeEffect(player, id));
-        MTPlatform.persistentData(player).remove(ATTRIBUTES_KEY);
-        MTPlatform.persistentData(player).remove(EFFECTS_KEY);
+        WellRestedState state = WellRestedState.of(player);
+        state.attributes().forEach(id -> removeAttribute(player, id));
+        state.effects().forEach(id -> removeEffect(player, id));
+        state.setAttributes(Set.of());
+        state.setEffects(Set.of());
     }
 
     public static void clearCache() {
@@ -51,8 +51,8 @@ public final class WellRestedBuffs {
     }
 
     private static void applyAttributes(ServerPlayer player,
-                                        List<MidnightThoughtsConfig.AttributeBonus> bonuses, int phaseIndex) {
-        Set<String> previous = storedIds(player, ATTRIBUTES_KEY);
+            List<MidnightThoughtsConfig.AttributeBonus> bonuses, int phaseIndex) {
+        Set<String> previous = WellRestedState.of(player).attributes();
         Set<String> current = new LinkedHashSet<>();
 
         for (MidnightThoughtsConfig.AttributeBonus bonus : bonuses) {
@@ -62,8 +62,9 @@ public final class WellRestedBuffs {
             if (current.contains(canonical)) continue;
             AttributeInstance instance = player.getAttribute(attribute);
             if (instance == null) continue;
-            instance.addOrReplacePermanentModifier(new AttributeModifier(
-                    modifierId(canonical), phaseValue(bonus, phaseIndex), operationOf(bonus.operation)));
+            Identifier id = modifierId(canonical);
+            instance.removeModifier(id);
+            instance.addTransientModifier(new AttributeModifier(id, phaseValue(bonus, phaseIndex), operationOf(bonus.operation)));
             current.add(canonical);
         }
 
@@ -71,16 +72,15 @@ public final class WellRestedBuffs {
             if (!current.contains(id)) removeAttribute(player, id);
         }
 
-        store(player, ATTRIBUTES_KEY, current);
+        WellRestedState.of(player).setAttributes(current);
     }
 
     private static void applyEffects(ServerPlayer player,
-                                     List<MidnightThoughtsConfig.EffectBonus> bonuses,
-                                     int phaseIndex, int ticksRemaining) {
-        Set<String> previous = storedIds(player, EFFECTS_KEY);
+            List<MidnightThoughtsConfig.EffectBonus> bonuses,
+            int phaseIndex, int ticksRemaining, int totalTicks) {
+        Set<String> previous = WellRestedState.of(player).effects();
         Set<String> seen = new LinkedHashSet<>();
         Set<String> current = new LinkedHashSet<>();
-        int duration = Math.max(1, ticksRemaining);
 
         for (MidnightThoughtsConfig.EffectBonus bonus : bonuses) {
             Holder.Reference<MobEffect> effect = resolve(BuiltInRegistries.MOB_EFFECT, bonus.id);
@@ -91,6 +91,7 @@ public final class WellRestedBuffs {
             int amplifier = phaseAmplifier(bonus, phaseIndex);
             if (amplifier < 0) continue;
             if (previous.contains(canonical)) player.removeEffect(effect);
+            int duration = effectTicks(bonus, phaseIndex, ticksRemaining, totalTicks);
             player.addEffect(new MobEffectInstance(effect, duration, amplifier, true, false, true));
             current.add(canonical);
         }
@@ -99,7 +100,7 @@ public final class WellRestedBuffs {
             if (!current.contains(id)) removeEffect(player, id);
         }
 
-        store(player, EFFECTS_KEY, current);
+        WellRestedState.of(player).setEffects(current);
     }
 
     private static double phaseValue(MidnightThoughtsConfig.AttributeBonus bonus, int phaseIndex) {
@@ -108,6 +109,15 @@ public final class WellRestedBuffs {
             case 1 -> bonus.phase2;
             default -> bonus.phase3;
         };
+    }
+
+    static int effectTicks(MidnightThoughtsConfig.EffectBonus bonus, int phaseIndex, int ticksRemaining, int totalTicks) {
+        int phaseTicks = totalTicks / WellRestedEffect.PHASES;
+        int last = phaseIndex;
+        int amplifier = phaseAmplifier(bonus, phaseIndex);
+        while (last < WellRestedEffect.PHASES - 1 && phaseAmplifier(bonus, last + 1) == amplifier) last++;
+        if (phaseTicks <= 0 || last == WellRestedEffect.PHASES - 1) return Math.max(1, ticksRemaining);
+        return Math.max(1, (last + 1) * phaseTicks - (totalTicks - ticksRemaining));
     }
 
     private static int phaseAmplifier(MidnightThoughtsConfig.EffectBonus bonus, int phaseIndex) {
@@ -132,8 +142,8 @@ public final class WellRestedBuffs {
 
     private static AttributeModifier.Operation operationOf(String operation) {
         return switch (operation) {
-            case "add_multiplied_base", "multiply_base" -> AttributeModifier.Operation.ADD_MULTIPLIED_BASE;
-            case "add_multiplied_total", "multiply_total" -> AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL;
+            case MidnightThoughtsConfig.OPERATION_MULTIPLIED_BASE -> AttributeModifier.Operation.ADD_MULTIPLIED_BASE;
+            case MidnightThoughtsConfig.OPERATION_MULTIPLIED_TOTAL -> AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL;
             default -> AttributeModifier.Operation.ADD_VALUE;
         };
     }
@@ -160,28 +170,9 @@ public final class WellRestedBuffs {
         StringBuilder path = new StringBuilder("well_rested/");
         for (int i = 0; i < rawId.length(); i++) {
             char c = Character.toLowerCase(rawId.charAt(i));
-            boolean allowed = (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')
-                    || c == '_' || c == '.' || c == '-' || c == '/';
+            boolean allowed = (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_' || c == '.' || c == '-' || c == '/';
             path.append(allowed ? c : '_');
         }
-        return Identifier.fromNamespaceAndPath("midnightthoughts", path.toString());
-    }
-
-    private static Set<String> storedIds(ServerPlayer player, String key) {
-        CompoundTag data = MTPlatform.persistentData(player);
-        if (!data.contains(key)) return Set.of();
-        Set<String> ids = new LinkedHashSet<>();
-        for (String id : data.getStringOr(key, "").split(SEPARATOR)) {
-            if (!id.isEmpty()) ids.add(id);
-        }
-        return ids;
-    }
-
-    private static void store(ServerPlayer player, String key, Set<String> ids) {
-        if (ids.isEmpty()) {
-            MTPlatform.persistentData(player).remove(key);
-            return;
-        }
-        MTPlatform.persistentData(player).putString(key, String.join(SEPARATOR, ids));
+        return MTConstants.id(path.toString());
     }
 }

@@ -7,6 +7,7 @@ import net.minecraft.stats.Stats;
 import net.minecraft.world.level.block.Blocks;
 
 import java.util.List;
+import java.util.Set;
 
 final class AchievementGameTests {
 
@@ -24,7 +25,9 @@ final class AchievementGameTests {
                 "personal records are announced from the second night on, only when beaten",
                 "a weaker night announces nothing and the next better night beats the stored record",
                 "a custom achievement is given exactly when its conditions hold and only once",
-                "/midnightthoughts reload achievements makes new rules count on the next night")));
+                "/midnightthoughts reload achievements makes new rules count on the next night",
+                "empty or missing conditions match any night, ranges include both ends",
+                "several achievements earned in one night are all announced")));
 
         cases.add(new GameTestCase(ID, "records_from_the_second_night", "Personal records are announced from the second night on", 1200, ctx -> {
             Bed bed = SleepGameTests.litBed(ctx, 10);
@@ -115,15 +118,76 @@ final class AchievementGameTests {
             recordNight(ctx, player, bed, "the third night", 2000, 1, List.of());
             recordNight(ctx, player, bed, "the fourth night", 3500, 0, List.of("distance_record"));
         }));
+
+        cases.add(new GameTestCase(ID, "empty_and_missing_conditions", "Empty or missing conditions match any night", 600, ctx -> {
+            CommandGameTests.writeAchievements("{\"achievements\":["
+                    + "{\"id\":\"anything\",\"name\":\"Anything\",\"conditions\":{}},"
+                    + "{\"id\":\"nothing\",\"name\":\"Nothing\"}]}");
+            AchievementLoader.reload();
+            Bed bed = SleepGameTests.litBed(ctx, 10);
+            MockPlayer player = ctx.joinAt("Idle", bed);
+            ctx.night();
+            ctx.idle(2).then(() -> ctx.sleepOrFail(player, bed))
+                    .sleepThroughTheNight("the night to pass", player)
+                    .then(() -> {
+                        List<String> got = achievements(ctx, player, player);
+                        ctx.check(got.contains("anything"), "empty conditions were not met: " + got);
+                        ctx.check(got.contains("nothing"), "missing conditions were not met: " + got);
+                    });
+        }));
+
+        cases.add(new GameTestCase(ID, "range_includes_both_ends", "A range of values includes both of its ends", 600, ctx -> {
+            CommandGameTests.writeAchievements("{\"achievements\":[{\"id\":\"ten\",\"name\":\"Ten\",\"conditions\":{\"jumpsMin\":10,\"jumpsMax\":12}}]}");
+            AchievementLoader.reload();
+            Bed low = SleepGameTests.litBed(ctx, 4);
+            Bed high = SleepGameTests.litBed(ctx, 10);
+            Bed over = SleepGameTests.litBed(ctx, 16);
+            MockPlayer lower = ctx.joinAt("Lower", low);
+            MockPlayer upper = ctx.joinAt("Upper", high);
+            MockPlayer above = ctx.joinAt("Above", over);
+            lower.get().awardStat(Stats.JUMP, 10);
+            upper.get().awardStat(Stats.JUMP, 12);
+            above.get().awardStat(Stats.JUMP, 13);
+            ctx.night();
+            ctx.idle(2).then(() -> {
+                ctx.sleepOrFail(lower, low);
+                ctx.sleepOrFail(upper, high);
+                ctx.sleepOrFail(above, over);
+            }).sleepThroughTheNight("the night to pass", lower).then(() -> {
+                ctx.check(achievements(ctx, lower, lower).contains("ten"), "the lower end did not count");
+                ctx.check(achievements(ctx, lower, upper).contains("ten"), "the upper end did not count");
+                ctx.check(!achievements(ctx, lower, above).contains("ten"), "a value above the range counted");
+            });
+        }));
+
+        cases.add(new GameTestCase(ID, "several_in_one_night", "Several achievements earned in one night are all announced", 600, ctx -> {
+            CommandGameTests.writeAchievements("{\"achievements\":["
+                    + "{\"id\":\"jumper\",\"name\":\"Jumper\",\"conditions\":{\"jumpsMin\":5}},"
+                    + "{\"id\":\"walker\",\"name\":\"Walker\",\"conditions\":{\"distanceWalkedMin\":5}},"
+                    + "{\"id\":\"peaceful\",\"name\":\"Peaceful\",\"conditions\":{\"mobsKilledEq\":0}}]}");
+            AchievementLoader.reload();
+            Bed bed = SleepGameTests.litBed(ctx, 10);
+            MockPlayer player = ctx.joinAt("Busy", bed);
+            player.get().awardStat(Stats.JUMP, 6);
+            player.get().awardStat(Stats.WALK_ONE_CM, 1000);
+            ctx.night();
+            ctx.idle(2).then(() -> ctx.sleepOrFail(player, bed))
+                    .sleepThroughTheNight("the night to pass", player)
+                    .then(() -> {
+                        List<String> got = achievements(ctx, player, player);
+                        ctx.check(Set.copyOf(got).containsAll(Set.of("jumper", "walker", "peaceful")), "achievements of the night: " + got);
+                        ctx.equal(3, ApiEventLog.of("achievement", player.uuid()).size(), "achievement events");
+                    });
+        }));
     }
 
     private static void recordNight(TestContext ctx, MockPlayer player, Bed bed, String what,
-                                    int centimetres, int kills, List<String> expected) {
+            int centimetres, int kills, List<String> expected) {
         ctx.then(() -> {
-                    player.get().awardStat(Stats.WALK_ONE_CM, centimetres);
-                    if (kills > 0) player.get().awardStat(Stats.MOB_KILLS, kills);
-                    ctx.night();
-                })
+            player.get().awardStat(Stats.WALK_ONE_CM, centimetres);
+            if (kills > 0) player.get().awardStat(Stats.MOB_KILLS, kills);
+            ctx.night();
+        })
                 .idle(2)
                 .then(() -> ctx.sleepOrFail(player, bed))
                 .sleepThroughTheNight(what, player)

@@ -1,5 +1,6 @@
 package mt.server;
 
+import mt.common.NightResult;
 import mt.network.packet.DailySummaryPacket;
 import mt.platform.MTEvents;
 import mt.platform.MTNetwork;
@@ -53,8 +54,10 @@ public class DailyStatsManager {
 
         int day = day(server);
         List<DailySummaryPacket.PlayerDailySummary> summaries = new ArrayList<>();
+        Map<UUID, List<String>> earned = new HashMap<>();
         for (Sleeper sleeper : sleepers) {
             List<String> achievements = AchievementCalculator.calculateAchievements(sleeper.delta(), sleeper.saved());
+            earned.put(sleeper.player().getUUID(), achievements);
             StatsStorage.savePlayerStats(server, sleeper.player().getUUID(), sleeper.saved());
             boolean mvp = sleeper.name().equals(mvpName);
             summaries.add(sleeper.summary(mvp, achievements, day,
@@ -78,10 +81,26 @@ public class DailyStatsManager {
             stats.saveToStorage(server);
         }
         StatsStorage.flush();
+        for (Sleeper sleeper : sleepers) {
+            boolean mvp = sleeper.name().equals(mvpName);
+            announce(sleeper, earned.get(sleeper.player().getUUID()));
+            MTEvents.nightCompleted(sleeper.player(), sleeper.result(mvp, sleepComfort(sleeper.player())));
+        }
+    }
+
+    private static void announce(Sleeper sleeper, List<String> achievements) {
+        for (String id : achievements) {
+            String stat = AchievementCalculator.recordStat(id);
+            if (stat != null) {
+                MTEvents.recordBroken(sleeper.player(), stat, AchievementCalculator.recordValue(stat, sleeper.saved()));
+            } else {
+                MTEvents.achievementUnlocked(sleeper.player(), id);
+            }
+        }
     }
 
     private record Sleeper(ServerPlayer player, String name, DailyPlayerStats.DailyDelta delta,
-                           StatsStorage.SavedPlayerStats saved) {
+            StatsStorage.SavedPlayerStats saved) {
 
         static Sleeper of(MinecraftServer server, ServerPlayer player) {
             StatsStorage.SavedPlayerStats saved = StatsStorage.loadPlayerStats(server, player.getUUID());
@@ -99,8 +118,14 @@ public class DailyStatsManager {
             return AchievementCalculator.experienceFor(mvpData());
         }
 
+        NightResult result(boolean mvp, int comfort) {
+            return new NightResult(delta.blocksDestroyed(), delta.distanceWalked(), delta.mobsKilled(), delta.deaths(),
+                    delta.jumps(), delta.damageDealt(), comfort, WellRestedEffect.levelFor(comfort, mvp), mvp,
+                    ComfortCalculator.isNightmare(comfort), experience());
+        }
+
         DailySummaryPacket.PlayerDailySummary summary(boolean mvp, List<String> achievements, int day,
-                                                      int wellRestedLevel) {
+                int wellRestedLevel) {
             return new DailySummaryPacket.PlayerDailySummary(name, delta.blocksDestroyed(),
                     delta.distanceWalked(), delta.mobsKilled(), delta.deaths(), delta.jumps(),
                     delta.damageDealt(), day, mvp, achievements, experience(), wellRestedLevel);

@@ -48,7 +48,7 @@ public class AchievementCalculator {
     }
 
     private static boolean conditionsHold(AchievementDefinition.Conditions c, DailyPlayerStats.DailyDelta delta) {
-        if (c == null) return false;
+        if (c == null) return true;
         return matches(delta.deaths(), c.deathsEq, c.deathsMin, c.deathsMax)
                 && matches(delta.mobsKilled(), c.mobsKilledEq, c.mobsKilledMin, c.mobsKilledMax)
                 && matches(delta.blocksDestroyed(), c.blocksDestroyedEq, c.blocksDestroyedMin, c.blocksDestroyedMax)
@@ -59,6 +59,23 @@ public class AchievementCalculator {
 
     private static boolean matches(int value, Integer eq, Integer min, Integer max) {
         return (eq == null || value == eq) && (min == null || value >= min) && (max == null || value <= max);
+    }
+
+    public static String recordStat(String id) {
+        return switch (id) {
+            case "distance_record" -> "distance";
+            case "blocks_record" -> "blocks";
+            case "mobs_record" -> "mobs";
+            default -> null;
+        };
+    }
+
+    public static int recordValue(String stat, StatsStorage.SavedPlayerStats saved) {
+        return switch (stat) {
+            case "distance" -> saved.recordDistance;
+            case "blocks" -> saved.recordBlocks;
+            default -> saved.recordMobs;
+        };
     }
 
     public static String determineMvp(List<PlayerSummaryData> players) {
@@ -90,8 +107,9 @@ public class AchievementCalculator {
         long rate = Math.round(experience.experiencePerPoint * (double) RATE_PRECISION);
         long limit = experience.maxExperiencePerSleep > 0
                 ? experience.maxExperiencePerSleep
-                : MidnightThoughtsConfig.EXPERIENCE_LIMIT_MAX;
-        return (int) Math.clamp(score(player) * rate / RATE_PRECISION, 0L, limit);
+                : MidnightThoughtsConfig.EXPERIENCE_UNLIMITED;
+        long amount = score(player) * rate / RATE_PRECISION;
+        return (int) Math.clamp(amount, 0L, limit);
     }
 
     public static int score(PlayerSummaryData player) {

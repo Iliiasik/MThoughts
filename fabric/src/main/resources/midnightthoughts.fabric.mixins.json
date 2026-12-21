@@ -4,7 +4,6 @@
   "package": "mt.fabric.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
-    "PlayerPersistentDataMixin",
     "ServerPlayerWakeMixin"
   ],
   "injectors": {

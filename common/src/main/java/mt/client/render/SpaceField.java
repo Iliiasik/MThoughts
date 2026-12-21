@@ -1,10 +1,12 @@
 package mt.client.render;
 
 import mt.MTConstants;
-import mt.client.ui.engine.RenderHelper;
+import mt.client.ui.engine.RenderUtils;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Util;
 
 import java.util.List;
 import java.util.Random;
@@ -47,6 +49,7 @@ public class SpaceField {
 
     private static final int CONTENT_MARGIN_VIRTUAL = 28;
     static final int EDGE_MARGIN_VIRTUAL = 40;
+    private static final float SETTLE_MS = 1500f;
     private static final int PLACEMENT_ATTEMPTS = 120;
 
     private final Identifier[] texture = new Identifier[TOTAL_COUNT];
@@ -62,8 +65,9 @@ public class SpaceField {
     private int placed;
     private int layoutWidth = -1;
     private int layoutHeight = -1;
-    private long origin = System.currentTimeMillis();
+    private long origin = Util.getMillis();
     private boolean dirty = true;
+    private List<OverlayRect> layoutContent = List.of();
 
     private static Identifier texture(String name) {
         return Identifier.fromNamespaceAndPath(MTConstants.MOD_ID,
@@ -75,14 +79,28 @@ public class SpaceField {
         dirty = true;
     }
 
+    static void warmTextures(TextureManager textures) {
+        for (Identifier[] group : List.of(LARGE_TEXTURES, MEDIUM_TEXTURES, SMALL_TEXTURES)) {
+            for (Identifier id : group) textures.getTexture(id);
+        }
+    }
+
+    static float settle(float wave, float elapsed) {
+        return 1f + (wave - 1f) * RenderUtils.smoothstep(elapsed / SETTLE_MS);
+    }
+
     public void layout(int width, int height, float baseScale, List<OverlayRect> content) {
+        int contentMargin = Math.round(CONTENT_MARGIN_VIRTUAL * baseScale);
+        if (!content.equals(layoutContent)) {
+            layoutContent = List.copyOf(content);
+            if (coversContent(content, contentMargin)) dirty = true;
+        }
         if (!dirty && width == layoutWidth && height == layoutHeight) return;
         layoutWidth = width;
         layoutHeight = height;
         dirty = false;
         placed = 0;
 
-        int contentMargin = Math.round(CONTENT_MARGIN_VIRTUAL * baseScale);
         int edgeMargin = Math.round(EDGE_MARGIN_VIRTUAL * baseScale);
 
         place(LARGE_COUNT, LARGE_TEXTURES, LARGE_VIRTUAL_SIZE, LARGE_PEAK_ALPHA,
@@ -97,9 +115,9 @@ public class SpaceField {
     }
 
     private void place(int count, Identifier[] textures, int virtualSize, float alpha,
-                       int fadeMinMs, int fadeMaxMs, float spacing,
-                       int width, int height, float baseScale, List<OverlayRect> content,
-                       int contentMargin, int edgeMargin) {
+            int fadeMinMs, int fadeMaxMs, float spacing,
+            int width, int height, float baseScale, List<OverlayRect> content,
+            int contentMargin, int edgeMargin) {
         int drawSize = Math.max(2, Math.round(virtualSize * baseScale));
         int radius = Math.max(1, Math.round(drawSize * spacing / 2.0f));
         int minX = edgeMargin + drawSize / 2;
@@ -131,9 +149,17 @@ public class SpaceField {
         }
     }
 
+    @SuppressWarnings("ForLoopReplaceableByForEach")
     private static boolean hitsContent(List<OverlayRect> content, int cx, int cy, int radius) {
-        for (OverlayRect rect : content) {
-            if (rect.intersects(cx, cy, radius)) return true;
+        for (int i = 0; i < content.size(); i++) {
+            if (content.get(i).intersects(cx, cy, radius)) return true;
+        }
+        return false;
+    }
+
+    private boolean coversContent(List<OverlayRect> content, int contentMargin) {
+        for (int i = 0; i < placed; i++) {
+            if (hitsContent(content, x[i] + size[i] / 2, y[i] + size[i] / 2, keepOut[i] + contentMargin)) return true;
         }
         return false;
     }
@@ -150,15 +176,15 @@ public class SpaceField {
         return false;
     }
 
-    public void render(GuiGraphicsExtractor context) {
+    public void render(GuiGraphicsExtractor context, float fade) {
         if (placed == 0) return;
-        float elapsed = System.currentTimeMillis() - origin;
+        float elapsed = Util.getMillis() - origin;
         for (int i = 0; i < placed; i++) {
-            float wave = 0.5f + 0.5f * (float) Math.sin(elapsed * fadeSpeed[i] + phase[i]);
-            float alpha = peakAlpha[i] * wave;
-            if (alpha <= 0.01f) continue;
+            float wave = settle(0.5f + 0.5f * (float) Math.sin(elapsed * fadeSpeed[i] + phase[i]), elapsed);
+            int alpha = RenderUtils.alphaByte(peakAlpha[i] * wave * fade);
+            if (alpha <= 2) continue;
             context.blit(RenderPipelines.GUI_TEXTURED, texture[i], x[i], y[i], 0.0f, 0.0f, size[i], size[i], size[i], size[i],
-                    RenderHelper.white(alpha));
+                    (alpha << 24) | 0xFFFFFF);
         }
     }
 

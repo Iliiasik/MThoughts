@@ -3,9 +3,13 @@ package mt.client;
 import mt.MTConstants;
 import mt.client.network.ClientPacketHandlers;
 import mt.client.ui.config.MidnightThoughtsConfigScreen;
+import mt.network.packet.ComfortInfoPacket;
+import mt.network.packet.ConfigRevisionPacket;
+import mt.network.packet.ConfigSnapshotPacket;
 import mt.network.packet.DailySummaryPacket;
 import mt.network.packet.MoonPhasePacket;
 import mt.network.packet.PlayerSleepStatePacket;
+import mt.network.packet.SaveConfigResultPacket;
 import mt.network.packet.SleepingPlayersPacket;
 import mt.network.packet.SyncAchievementsPacket;
 import mt.network.packet.SyncConfigPacket;
@@ -30,10 +34,9 @@ import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlers
 import net.neoforged.neoforge.common.NeoForge;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 public final class MidnightThoughtsClient {
-    public static final Logger LOGGER = LoggerFactory.getLogger("MidnightThoughts");
+    public static final Logger LOGGER = MTConstants.LOGGER;
 
     private MidnightThoughtsClient() {}
 
@@ -77,6 +80,10 @@ public final class MidnightThoughtsClient {
         event.register(SyncAchievementsPacket.TYPE, (packet, ctx) -> ctx.enqueueWork(() -> ClientPacketHandlers.handleSyncAchievements(packet)));
         event.register(SyncConfigPacket.TYPE, (packet, ctx) -> ctx.enqueueWork(() -> ClientPacketHandlers.handleSyncConfig(packet)));
         event.register(MoonPhasePacket.TYPE, (packet, ctx) -> ctx.enqueueWork(() -> ClientPacketHandlers.handleMoonPhase(packet)));
+        event.register(ConfigSnapshotPacket.TYPE, (packet, ctx) -> ctx.enqueueWork(() -> ClientPacketHandlers.handleConfigSnapshot(packet)));
+        event.register(SaveConfigResultPacket.TYPE, (packet, ctx) -> ctx.enqueueWork(() -> ClientPacketHandlers.handleSaveConfigResult(packet)));
+        event.register(ComfortInfoPacket.TYPE, (packet, ctx) -> ctx.enqueueWork(() -> ClientPacketHandlers.handleComfortInfo(packet)));
+        event.register(ConfigRevisionPacket.TYPE, (packet, ctx) -> ctx.enqueueWork(() -> ClientPacketHandlers.handleConfigRevision(packet)));
     }
 
     private static void onRegisterGuiLayers(RegisterGuiLayersEvent event) {
@@ -86,10 +93,11 @@ public final class MidnightThoughtsClient {
                 (graphics, _) -> MTClient.renderSleepOverlay(graphics));
         event.registerBelow(VanillaGuiLayers.CHAT, layerId("sleeping_players_hud"),
                 (graphics, _) -> MTClient.renderSleepingPlayersHud(graphics));
+        event.registerBelow(VanillaGuiLayers.CHAT, layerId("comfort_tooltip"), (graphics, _) -> MTClient.renderComfortTooltip(graphics));
     }
 
     private static Identifier layerId(String name) {
-        return Identifier.fromNamespaceAndPath(MTConstants.MOD_ID, name);
+        return MTConstants.id(name);
     }
 
     private static class NeoForgeClientEvents {

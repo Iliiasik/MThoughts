@@ -2,8 +2,8 @@ package mt.client.ui.summary;
 
 import mt.cache.ClientAchievementCache;
 import mt.client.ui.engine.RenderHelper;
-import mt.client.ui.engine.RenderUtils;
 import mt.server.AchievementDefinition;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 
@@ -15,14 +15,13 @@ public final class AchievementRenderer {
     private AchievementRenderer() {}
 
     public static void render(GuiGraphicsExtractor context, List<String> achievements,
-                              SummaryLayout layout, float fadeAlpha, List<HoverArea> areas) {
+            SummaryLayout layout, float fadeAlpha, List<HoverArea> areas) {
         int count = Math.min(achievements.size(), SummaryLayout.ACHIEVEMENT_COUNT);
         if (count == 0) return;
 
         int size = layout.achievementSize();
         int step = size + layout.s(SummaryLayout.ACHIEVEMENT_GAP);
-        int startX = RenderUtils.centeredX(layout.panelX(), layout.panelWidth(),
-                layout.achievementRowWidth(count));
+        int startX = layout.achievementsX();
         int y = layout.achievementsY();
 
         for (int i = 0; i < count; i++) {
@@ -32,7 +31,7 @@ public final class AchievementRenderer {
             RenderHelper.blitTexture(context, SummaryConstants.getAchievementTexture(),
                     x, y, size, size, fadeAlpha);
 
-            areas.add(new HoverArea(x, y, size, size, describe(id)));
+            areas.add(new HoverArea(x, y, size, size, () -> describe(id)));
         }
     }
 
@@ -40,8 +39,9 @@ public final class AchievementRenderer {
         for (AchievementDefinition def : ClientAchievementCache.get()) {
             if (def.id.equals(achievementId)) {
                 List<String> lines = new ArrayList<>(2);
-                lines.add(def.name);
-                if (def.tooltip != null && !def.tooltip.isBlank()) lines.add(def.tooltip);
+                String language = Minecraft.getInstance().getLanguageManager().getSelected();
+                lines.add(def.name.get(language));
+                if (def.tooltip != null && !def.tooltip.isBlank()) lines.add(def.tooltip.get(language));
                 return lines;
             }
         }

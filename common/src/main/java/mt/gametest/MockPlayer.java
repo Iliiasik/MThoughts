@@ -15,6 +15,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.storage.TagValueInput;
 import org.slf4j.Logger;
@@ -71,6 +72,13 @@ public final class MockPlayer {
 
     public void moveTo(ServerLevel level, BlockPos standAt) {
         player.teleportTo(level, standAt.getX() + 0.5, standAt.getY(), standAt.getZ() + 0.5, Set.of(), 0.0F, 0.0F, true);
+    }
+
+    @SuppressWarnings("resource")
+    public void respawn(boolean keepEverything) {
+        player = player.level().getServer().getPlayerList().respawn(player, keepEverything,
+                keepEverything ? Entity.RemovalReason.CHANGED_DIMENSION : Entity.RemovalReason.KILLED);
+        player.connection.player = player;
     }
 
     public void leave() {

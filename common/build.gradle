@@ -25,7 +25,7 @@ artifacts {
 }
 
 dependencies {
-    compileOnly "net.fabricmc:sponge-mixin:${sponge_mixin_version}"
+    compileOnly("net.fabricmc:sponge-mixin:${sponge_mixin_version}") { transitive = false }
 
     testImplementation platform("org.junit:junit-bom:${junit_version}")
     testImplementation 'org.junit.jupiter:junit-jupiter-api'
@@ -42,7 +42,7 @@ test {
     systemProperty 'midnightthoughts.projectDir', projectDir.absolutePath
     testLogging {
         events 'passed', 'skipped', 'failed'
-        exceptionFormat 'full'
+        exceptionFormat = 'full'
         showStandardStreams = false
     }
 }

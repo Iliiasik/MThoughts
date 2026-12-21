@@ -4,10 +4,12 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GlyphSource;
 import net.minecraft.client.gui.font.glyphs.EffectGlyph;
 import net.minecraft.network.chat.FontDescription;
+import org.jspecify.annotations.NullMarked;
 
 import java.util.function.ToIntFunction;
 
-public final class StubFont extends Font {
+@NullMarked
+public class StubFont extends Font {
 
     private final ToIntFunction<String> widths;
 
@@ -32,6 +34,6 @@ public final class StubFont extends Font {
 
     @Override
     public int width(String str) {
-        return str == null ? 0 : widths.applyAsInt(str);
+        return widths.applyAsInt(str);
     }
 }

@@ -5,14 +5,17 @@
   "compatibilityLevel": "JAVA_25",
   "mixins": [
     "ServerLevelMixin",
+    "ServerPlayerWellRestedMixin",
     "SleepStatusMessageMixin",
     "StatsCounterAccessor"
   ],
   "client": [
     "ChatComponentMixin",
+    "EditBoxAccessor",
     "GuiAirBubblesMixin",
     "GuiCrosshairMixin",
-    "GuiOverlayMessageMixin"
+    "GuiOverlayMessageMixin",
+    "MultiLineEditBoxAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

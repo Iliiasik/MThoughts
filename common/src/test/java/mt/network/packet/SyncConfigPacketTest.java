@@ -16,16 +16,17 @@ class SyncConfigPacketTest {
     private static final SyncConfigPacket BASE = new SyncConfigPacket(
             1000, 2000, 300, 400,
             0.1f, 0.2f, 0.3f, 0.4f,
-            true, false, true, false, true, false,
+            true, false, true, false, true,
             "magic",
             "bar",
-            true, true, false, true, false, 0.75f, 1.25f, true, true, false
+            "amber",
+            true, true, false, true, false, 0.75f, 1.25f, true, true, false, 300, 200
     );
 
     private static SyncConfigPacket roundTrip(SyncConfigPacket packet) {
         FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
-        SyncConfigPacket.CODEC.encode(buf, packet);
-        SyncConfigPacket decoded = SyncConfigPacket.CODEC.decode(buf);
+        packet.write(buf);
+        SyncConfigPacket decoded = SyncConfigPacket.read(buf);
         assertEquals(0, buf.readableBytes(),
                 "decode did not consume the whole buffer, encode and decode are out of sync");
         return decoded;
@@ -48,9 +49,9 @@ class SyncConfigPacketTest {
         return new SyncConfigPacket(
                 1, 2, 3, 4,
                 0.0f, 0.5f, 1.0f, 0.25f,
-                value, value, value, value, value, value,
-                "magic", "bar",
-                value, value, value, value, value, 0.75f, 1.25f, value, value, value
+                value, value, value, value, value,
+                "magic", "bar", "amber",
+                value, value, value, value, value, 0.75f, 1.25f, value, value, value, 5, 6
         );
     }
 
@@ -58,9 +59,9 @@ class SyncConfigPacketTest {
         return new SyncConfigPacket(
                 1000, 2000, 300, 400,
                 0.1f, 0.2f, 0.3f, 0.4f,
-                true, false, true, false, true, false,
-                theme, "bar",
-                true, true, false, true, false, 0.75f, 1.25f, true, true, false
+                true, false, true, false, true,
+                theme, "bar", "amber",
+                true, true, false, true, false, 0.75f, 1.25f, true, true, false, 300, 200
         );
     }
 
@@ -68,9 +69,19 @@ class SyncConfigPacketTest {
         return new SyncConfigPacket(
                 1000, 2000, 300, 400,
                 0.1f, 0.2f, 0.3f, 0.4f,
-                true, false, true, false, true, false,
-                "magic", position,
-                true, true, false, true, false, 0.75f, 1.25f, true, true, false
+                true, false, true, false, true,
+                "magic", position, "amber",
+                true, true, false, true, false, 0.75f, 1.25f, true, true, false, 300, 200
+        );
+    }
+
+    private static SyncConfigPacket withHudStyle(String style) {
+        return new SyncConfigPacket(
+                1000, 2000, 300, 400,
+                0.1f, 0.2f, 0.3f, 0.4f,
+                true, false, true, false, true,
+                "magic", "bar", style,
+                true, true, false, true, false, 0.75f, 1.25f, true, true, false, 300, 200
         );
     }
 
@@ -84,7 +95,7 @@ class SyncConfigPacketTest {
 
     @Test
     void theRecordStillCarriesEveryConfiguredValue() {
-        assertEquals(26, SyncConfigPacket.class.getRecordComponents().length,
+        assertEquals(28, SyncConfigPacket.class.getRecordComponents().length,
                 "a config field was added or removed without updating the wire format");
     }
 
@@ -125,15 +136,16 @@ class SyncConfigPacketTest {
     @Test
     void wireFormatHasTheExpectedSize() {
         FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
-        SyncConfigPacket.CODEC.encode(buf, BASE);
+        BASE.write(buf);
 
-        int fourVarInts = 2 + 2 + 2 + 2;
+        int sixVarInts = 2 + 2 + 2 + 2 + 2 + 2;
         int sixFloats = 6 * 4;
-        int fourteenBooleans = 14;
+        int thirteenBooleans = 13;
         int theme = 1 + "magic".getBytes(StandardCharsets.UTF_8).length;
         int hudPosition = 1 + "bar".getBytes(StandardCharsets.UTF_8).length;
+        int hudStyle = 1 + "amber".getBytes(StandardCharsets.UTF_8).length;
 
-        assertEquals(fourVarInts + sixFloats + fourteenBooleans + theme + hudPosition,
+        assertEquals(sixVarInts + sixFloats + thirteenBooleans + theme + hudPosition + hudStyle,
                 buf.readableBytes(),
                 "wire format changed, bump the protocol version before shipping this");
     }
@@ -153,9 +165,9 @@ class SyncConfigPacketTest {
         SyncConfigPacket packet = new SyncConfigPacket(
                 Integer.MIN_VALUE, Integer.MAX_VALUE, 0, -1,
                 Float.MIN_VALUE, Float.MAX_VALUE, -0.0f, 1.0E-10f,
-                true, false, true, false, true, false,
-                "classic", "left",
-                true, true, false, true, false, -0.0f, 1.0E-10f, false, false, true
+                true, false, true, false, true,
+                "classic", "left", "moonlight",
+                true, true, false, true, false, -0.0f, 1.0E-10f, false, false, true, Integer.MIN_VALUE, Integer.MAX_VALUE
         );
 
         assertEquals(packet, roundTrip(packet));
@@ -176,9 +188,17 @@ class SyncConfigPacketTest {
     }
 
     @Test
+    void allHudStylesSurviveTheRoundTrip() {
+        for (String style : new String[]{"moonlight", "amber"}) {
+            assertEquals(style, roundTrip(withHudStyle(style)).wellRestedHudStyle());
+        }
+    }
+
+    @Test
     void emptyStringsSurviveTheRoundTrip() {
         assertEquals("", roundTrip(withTheme("")).theme());
         assertEquals("", roundTrip(withHudPosition("")).wellRestedHudPosition());
+        assertEquals("", roundTrip(withHudStyle("")).wellRestedHudStyle());
     }
 
     @Test
@@ -193,11 +213,12 @@ class SyncConfigPacketTest {
     @Test
     void encodingDoesNotMutateTheSourcePacket() {
         FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
-        SyncConfigPacket.CODEC.encode(buf, BASE);
+        BASE.write(buf);
 
         assertEquals(1000, BASE.minSlideDisplayTimeMs());
         assertEquals("magic", BASE.theme());
         assertEquals("bar", BASE.wellRestedHudPosition());
+        assertEquals("amber", BASE.wellRestedHudStyle());
         assertTrue(BASE.enableOverlay());
     }
 }

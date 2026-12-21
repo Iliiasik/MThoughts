@@ -1,6 +1,6 @@
 package mt.mixin;
 
-import mt.client.ui.WellRestedHud;
+import mt.client.ui.hud.WellRestedHud;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.entity.player.Player;

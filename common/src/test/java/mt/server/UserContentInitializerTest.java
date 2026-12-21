@@ -2,6 +2,7 @@ package mt.server;
 
 import io.netty.buffer.Unpooled;
 import mt.common.SupportedLanguages;
+import mt.common.UserSlide;
 import mt.network.packet.UserContentPacket;
 import net.minecraft.network.FriendlyByteBuf;
 import org.junit.jupiter.api.AfterEach;
@@ -13,12 +14,14 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.FileTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -77,7 +80,27 @@ class UserContentInitializerTest {
 
         UserContentInitializer.writeDefaultFiles();
 
-        assertEquals(List.of("kept"), UserContentInitializer.buildPacket().content().get("en_us:facts"));
+        assertEquals(List.of("kept"), texts(UserContentInitializer.buildPacket().content().get("en_us:facts")));
+    }
+
+    @Test
+    void savingWritesOnlyTheFilesThatChanged() throws IOException {
+        UserContentInitializer.writeDefaultFiles();
+        Path kept = gameDir.resolve("config/midnightthoughts/dreams/ru_ru/facts.json");
+        Path changed = gameDir.resolve("config/midnightthoughts/dreams/en_us/lore.json");
+        FileTime old = FileTime.fromMillis(1_000_000L);
+        Files.setLastModifiedTime(kept, old);
+        Files.setLastModifiedTime(changed, old);
+        Map<String, Map<String, List<UserSlide>>> slides = UserContentInitializer.readAll();
+        List<UserSlide> lore = new ArrayList<>(slides.get("en_us").get("lore"));
+        lore.add(UserSlide.of("A new lore line"));
+        slides.get("en_us").put("lore", lore);
+
+        UserContentInitializer.writeAll(slides);
+
+        assertEquals(old, Files.getLastModifiedTime(kept), "an unchanged file was written");
+        assertNotEquals(old, Files.getLastModifiedTime(changed), "the changed file was not written");
+        assertEquals(List.of(UserSlide.of("A new lore line")), UserContentInitializer.readAll().get("en_us").get("lore"));
     }
 
     @Test
@@ -94,7 +117,7 @@ class UserContentInitializerTest {
 
         UserContentPacket packet = UserContentInitializer.buildPacket();
 
-        assertEquals(List.of("первая", "вторая"), packet.content().get("ru_ru:lore"));
+        assertEquals(List.of("первая", "вторая"), texts(packet.content().get("ru_ru:lore")));
         assertEquals(1, packet.content().size());
     }
 
@@ -102,7 +125,7 @@ class UserContentInitializerTest {
     void blankEntriesAreDropped() throws IOException {
         writeEntries("en_us", "facts", List.of("real", "   ", ""));
 
-        assertEquals(List.of("real"), UserContentInitializer.buildPacket().content().get("en_us:facts"));
+        assertEquals(List.of("real"), texts(UserContentInitializer.buildPacket().content().get("en_us:facts")));
     }
 
     @Test
@@ -122,7 +145,7 @@ class UserContentInitializerTest {
 
         writeEntries("en_us", "facts", List.of("after"));
 
-        assertEquals(List.of("before"), UserContentInitializer.buildPacket().content().get("en_us:facts"));
+        assertEquals(List.of("before"), texts(UserContentInitializer.buildPacket().content().get("en_us:facts")));
     }
 
     @Test
@@ -135,7 +158,7 @@ class UserContentInitializerTest {
         UserContentPacket second = UserContentInitializer.buildPacket();
 
         assertNotSame(first, second);
-        assertEquals(List.of("after"), second.content().get("en_us:facts"));
+        assertEquals(List.of("after"), texts(second.content().get("en_us:facts")));
     }
 
     @Test
@@ -143,7 +166,7 @@ class UserContentInitializerTest {
         String oversized = "x".repeat(UserContentInitializer.MAX_ENTRY_LENGTH + 1);
         writeEntries("en_us", "facts", List.of("short", oversized, "also short"));
 
-        List<String> accepted = UserContentInitializer.buildPacket().content().get("en_us:facts");
+        List<String> accepted = texts(UserContentInitializer.buildPacket().content().get("en_us:facts"));
 
         assertEquals(List.of("short", "also short"), accepted);
     }
@@ -153,7 +176,7 @@ class UserContentInitializerTest {
         String atLimit = "x".repeat(UserContentInitializer.MAX_ENTRY_LENGTH);
         writeEntries("en_us", "facts", List.of(atLimit));
 
-        assertEquals(List.of(atLimit), UserContentInitializer.buildPacket().content().get("en_us:facts"));
+        assertEquals(List.of(atLimit), texts(UserContentInitializer.buildPacket().content().get("en_us:facts")));
     }
 
     @Test
@@ -163,12 +186,16 @@ class UserContentInitializerTest {
         assertFalse(UserContentInitializer.buildPacket().content().containsKey("en_us:facts"));
     }
 
+    private static List<String> texts(List<UserSlide> slides) {
+        return slides == null ? null : slides.stream().map(UserSlide::text).toList();
+    }
+
     private static int contentBytes(UserContentPacket packet) {
         int bytes = 0;
-        for (Map.Entry<String, List<String>> entry : packet.content().entrySet()) {
+        for (Map.Entry<String, List<UserSlide>> entry : packet.content().entrySet()) {
             bytes += entry.getKey().getBytes(StandardCharsets.UTF_8).length;
-            for (String text : entry.getValue()) {
-                bytes += text.getBytes(StandardCharsets.UTF_8).length;
+            for (UserSlide slide : entry.getValue()) {
+                bytes += slide.text().getBytes(StandardCharsets.UTF_8).length + Float.BYTES;
             }
         }
         return bytes;
@@ -231,7 +258,7 @@ class UserContentInitializerTest {
         UserContentPacket packet = UserContentInitializer.buildPacket();
 
         assertFalse(packet.content().containsKey("en_us:facts"));
-        assertEquals(List.of("survives"), packet.content().get("en_us:lore"));
+        assertEquals(List.of("survives"), texts(packet.content().get("en_us:lore")));
     }
 
     @Test
@@ -249,7 +276,7 @@ class UserContentInitializerTest {
         Files.createDirectories(file.getParent());
         Files.writeString(file, "{\"entries\":[{\"rarity\":1.0},{\"text\":\"kept\"},\"a bare string\"]}");
 
-        assertEquals(List.of("kept"), UserContentInitializer.buildPacket().content().get("en_us:facts"));
+        assertEquals(List.of("kept"), texts(UserContentInitializer.buildPacket().content().get("en_us:facts")));
     }
 
     @Test
@@ -262,7 +289,83 @@ class UserContentInitializerTest {
 
         assertEquals(SupportedLanguages.codes().size(), packet.content().size());
         for (String language : SupportedLanguages.codes()) {
-            assertEquals(List.of(language + " entry"), packet.content().get(language + ":special"));
+            assertEquals(List.of(language + " entry"), texts(packet.content().get(language + ":special")));
         }
+    }
+
+    private static Map<String, Map<String, List<UserSlide>>> facts(List<UserSlide> entries) {
+        return Map.of("en_us", Map.of("facts", entries));
+    }
+
+    @Test
+    void savingFromTheEditorDropsWhatCannotBeShown() throws IOException {
+        List<UserSlide> entries = new ArrayList<>();
+        entries.add(null);
+        entries.add(UserSlide.of("   "));
+        entries.add(new UserSlide(null, 1.0f));
+        entries.add(UserSlide.of("§cRed thought"));
+        entries.add(UserSlide.of("x".repeat(UserContentInitializer.MAX_ENTRY_LENGTH + 1)));
+        entries.add(UserSlide.of("y".repeat(UserContentInitializer.MAX_ENTRY_LENGTH)));
+        UserContentInitializer.writeAll(facts(entries));
+
+        String file = Files.readString(dreamsDir().resolve("en_us").resolve("facts.json"), StandardCharsets.UTF_8);
+        assertEquals(2, file.split("\"text\"", -1).length - 1, "entries written to " + file);
+        List<UserSlide> saved = UserContentInitializer.readAll().get("en_us").get("facts");
+        assertEquals(List.of("Red thought", "y".repeat(UserContentInitializer.MAX_ENTRY_LENGTH)),
+                saved.stream().map(UserSlide::text).toList());
+    }
+
+    @Test
+    void rarityIsWrittenOnlyWhenItDiffersFromTheDefault() throws IOException {
+        UserContentInitializer.writeAll(facts(List.of(new UserSlide("rare", 0.2f), UserSlide.of("common"))));
+        String json = Files.readString(dreamsDir().resolve("en_us").resolve("facts.json"), StandardCharsets.UTF_8);
+        assertEquals(1, json.split("\"rarity\"", -1).length - 1, "rarity fields in " + json);
+        assertEquals(0.2f, UserContentInitializer.readAll().get("en_us").get("facts").getFirst().rarity(), 1e-6f);
+    }
+
+    @Test
+    void slidesFromFilesFollowTheEditorLimitOf300Characters() throws IOException {
+        writeEntries("en_us", "facts", List.of("a".repeat(300), "b".repeat(301), "§c" + "c".repeat(300)));
+
+        List<String> texts = UserContentInitializer.readAll().get("en_us").get("facts").stream().map(UserSlide::text).toList();
+
+        assertEquals(List.of("a".repeat(300), "c".repeat(300)), texts);
+    }
+
+    @Test
+    void savingCreatesMissingFolders() throws IOException {
+        assertFalse(Files.exists(dreamsDir().resolve("de_de")));
+        UserContentInitializer.writeAll(Map.of("de_de", Map.of("lore", List.of(UserSlide.of("Ein Gedanke.")))));
+        assertTrue(Files.exists(dreamsDir().resolve("de_de").resolve("lore.json")));
+    }
+
+    @Test
+    void savingRefreshesThePacketForEveryone() throws IOException {
+        UserContentInitializer.writeAll(facts(List.of(UserSlide.of("old thought"))));
+        assertEquals(List.of(UserSlide.of("old thought")), UserContentInitializer.buildPacket().content().get("en_us:facts"));
+        UserContentInitializer.writeAll(facts(List.of(UserSlide.of("new thought"))));
+        assertEquals(List.of(UserSlide.of("new thought")), UserContentInitializer.buildPacket().content().get("en_us:facts"));
+    }
+
+    private static final int FILLER = UserContentInitializer.MAX_ENTRY_LENGTH / 2;
+
+    private void writeBudget(int count, int lastLength) throws IOException {
+        List<String> texts = new ArrayList<>();
+        for (int i = 0; i < count; i++) texts.add("z".repeat(FILLER));
+        texts.add("w".repeat(lastLength));
+        writeEntries("en_us", "facts", texts);
+        UserContentInitializer.invalidateCache();
+    }
+
+    @Test
+    void theBudgetCountsTheCategoryKeyAndAllowsAnExactFit() throws IOException {
+        int budget = UserContentInitializer.MAX_PAYLOAD_BYTES - "en_us:facts".length();
+        int entry = FILLER + Float.BYTES;
+        int count = (budget - Float.BYTES - 1) / entry;
+        int last = budget - count * entry - Float.BYTES;
+        writeBudget(count, last);
+        assertEquals(count + 1, UserContentInitializer.buildPacket().content().get("en_us:facts").size(), "an exact fit keeps every entry");
+        writeBudget(count, last + 1);
+        assertEquals(count, UserContentInitializer.buildPacket().content().get("en_us:facts").size(), "one byte over drops the last entry");
     }
 }

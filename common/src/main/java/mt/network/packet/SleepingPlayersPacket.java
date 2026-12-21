@@ -1,25 +1,26 @@
 package mt.network.packet;
 
+import mt.network.MTPacket;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 
-public record SleepingPlayersPacket(int sleepingCount, int totalPlayers) implements CustomPacketPayload {
-    public static final Identifier ID_LOC = Identifier.fromNamespaceAndPath("midnightthoughts", "sleeping_players");
-    public static final CustomPacketPayload.Type<SleepingPlayersPacket> TYPE = new CustomPacketPayload.Type<>(ID_LOC);
+public record SleepingPlayersPacket(int sleepingCount, int totalPlayers) implements MTPacket {
+    public static final Type<SleepingPlayersPacket> TYPE = MTPacket.type("sleeping_players");
+    public static final StreamCodec<FriendlyByteBuf, SleepingPlayersPacket> CODEC = MTPacket.codec(SleepingPlayersPacket::read);
 
-    public static final StreamCodec<FriendlyByteBuf, SleepingPlayersPacket> CODEC = StreamCodec.of(
-            (buf, packet) -> {
-                buf.writeInt(packet.sleepingCount());
-                buf.writeInt(packet.totalPlayers());
-            },
-            buf -> new SleepingPlayersPacket(buf.readInt(), buf.readInt())
-    );
+    public static SleepingPlayersPacket read(FriendlyByteBuf buf) {
+        return new SleepingPlayersPacket(buf.readInt(), buf.readInt());
+    }
 
     @Override
-    public @NotNull Type<? extends CustomPacketPayload> type() {
+    public void write(FriendlyByteBuf buf) {
+        buf.writeInt(sleepingCount());
+        buf.writeInt(totalPlayers());
+    }
+
+    @Override
+    public @NotNull Type<SleepingPlayersPacket> type() {
         return TYPE;
     }
 }

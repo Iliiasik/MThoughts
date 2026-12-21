@@ -12,10 +12,9 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 public class MidnightThoughtsClient implements ClientModInitializer {
-    public static final Logger LOGGER = LoggerFactory.getLogger("MidnightThoughts");
+    public static final Logger LOGGER = MTConstants.LOGGER;
 
     @Override
     public void onInitializeClient() {
@@ -31,6 +30,8 @@ public class MidnightThoughtsClient implements ClientModInitializer {
                 (graphics, _) -> MTClient.renderSleepOverlay(graphics));
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, layerId("sleeping_players_hud"),
                 (graphics, _) -> MTClient.renderSleepingPlayersHud(graphics));
+        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, layerId("comfort_tooltip"),
+                (graphics, _) -> MTClient.renderComfortTooltip(graphics));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> MTClient.tick(client.player));
         ClientPlayConnectionEvents.DISCONNECT.register((_, _) -> MTClient.onDisconnect());
@@ -39,6 +40,6 @@ public class MidnightThoughtsClient implements ClientModInitializer {
     }
 
     private static Identifier layerId(String name) {
-        return Identifier.fromNamespaceAndPath(MTConstants.MOD_ID, name);
+        return MTConstants.id(name);
     }
 }

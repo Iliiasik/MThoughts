@@ -1,29 +1,18 @@
 package mt.platform;
 
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.server.level.ServerPlayer;
+
+import java.util.function.Consumer;
 
 public final class MTPlatform {
 
+    @FunctionalInterface
     public interface Bridge {
         boolean isModLoaded(String modId);
-
-        CompoundTag persistentData(Player player);
     }
 
-    private static final Bridge NOOP = new Bridge() {
-        @Override
-        public boolean isModLoaded(String modId) {
-            return false;
-        }
-
-        @Override
-        public CompoundTag persistentData(Player player) {
-            return new CompoundTag();
-        }
-    };
-
-    private static Bridge bridge = NOOP;
+    private static Bridge bridge = _ -> false;
+    private static Consumer<ServerPlayer> legacyCleaner = _ -> {};
 
     private MTPlatform() {}
 
@@ -31,11 +20,15 @@ public final class MTPlatform {
         bridge = value;
     }
 
-    public static boolean isModLoaded(String modId) {
-        return bridge.isModLoaded(modId);
+    public static void setLegacyCleaner(Consumer<ServerPlayer> value) {
+        legacyCleaner = value;
     }
 
-    public static CompoundTag persistentData(Player player) {
-        return bridge.persistentData(player);
+    public static void clearLegacyData(ServerPlayer player) {
+        legacyCleaner.accept(player);
+    }
+
+    public static boolean isModMissing(String modId) {
+        return !bridge.isModLoaded(modId);
     }
 }

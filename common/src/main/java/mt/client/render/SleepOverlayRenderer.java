@@ -1,7 +1,6 @@
 package mt.client.render;
 
 import mt.MTConstants;
-import mt.config.MidnightThoughtsConfig;
 import mt.client.manager.SleepStateManager;
 import mt.client.manager.WellRestedClientState;
 import mt.client.model.Slide;
@@ -9,46 +8,64 @@ import mt.client.model.SlideCategory;
 import mt.client.service.SlideService;
 import mt.client.ui.engine.RenderHelper;
 import mt.client.ui.engine.RenderUtils;
+import mt.config.MidnightThoughtsConfig;
 import mt.integration.mca.McaCompat;
 import mt.network.packet.RequestMoonPhasePacket;
 import mt.platform.MTClientNetwork;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.PlayerInfo;
+import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Util;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class SleepOverlayRenderer {
-    private static final Identifier SKULL_TEXTURE = Identifier.fromNamespaceAndPath(MTConstants.MOD_ID, "textures/gui/shared/overlay/nightmares/skull.png");
+    public static final Identifier SKULL_TEXTURE = MTConstants.id("textures/gui/shared/overlay/nightmares/skull.png");
+    public static final Identifier PROGRESS_TEXTURE = MTConstants.id("textures/gui/shared/overlay/space/progress.png");
+    public static final Identifier NIGHTMARE_PROGRESS_TEXTURE = MTConstants.id("textures/gui/shared/overlay/nightmares/progress.png");
+
+    public static final Identifier FULL_MOON_TEXTURE = MTConstants.id("textures/gui/shared/overlay/moon_phases/full_moon.png");
 
     private static final Identifier[] MOON_PHASE_TEXTURES = {
-            Identifier.fromNamespaceAndPath(MTConstants.MOD_ID, "textures/gui/shared/overlay/moon_phases/full_moon.png"),
-            Identifier.fromNamespaceAndPath(MTConstants.MOD_ID, "textures/gui/shared/overlay/moon_phases/waning_gibbous.png"),
-            Identifier.fromNamespaceAndPath(MTConstants.MOD_ID, "textures/gui/shared/overlay/moon_phases/last_quarter.png"),
-            Identifier.fromNamespaceAndPath(MTConstants.MOD_ID, "textures/gui/shared/overlay/moon_phases/waning_crescent.png"),
-            Identifier.fromNamespaceAndPath(MTConstants.MOD_ID, "textures/gui/shared/overlay/moon_phases/new_moon.png"),
-            Identifier.fromNamespaceAndPath(MTConstants.MOD_ID, "textures/gui/shared/overlay/moon_phases/waxing_crescent.png"),
-            Identifier.fromNamespaceAndPath(MTConstants.MOD_ID, "textures/gui/shared/overlay/moon_phases/first_quarter.png"),
-            Identifier.fromNamespaceAndPath(MTConstants.MOD_ID, "textures/gui/shared/overlay/moon_phases/waxing_gibbous.png")
+            FULL_MOON_TEXTURE,
+            MTConstants.id("textures/gui/shared/overlay/moon_phases/waning_gibbous.png"),
+            MTConstants.id("textures/gui/shared/overlay/moon_phases/last_quarter.png"),
+            MTConstants.id("textures/gui/shared/overlay/moon_phases/waning_crescent.png"),
+            MTConstants.id("textures/gui/shared/overlay/moon_phases/new_moon.png"),
+            MTConstants.id("textures/gui/shared/overlay/moon_phases/waxing_crescent.png"),
+            MTConstants.id("textures/gui/shared/overlay/moon_phases/first_quarter.png"),
+            MTConstants.id("textures/gui/shared/overlay/moon_phases/waxing_gibbous.png")
     };
 
-    private static final float BASE_W = 1920.0f;
-    private static final float BASE_H = 1080.0f;
-    private static final int VIRTUAL_IMAGE_SIZE = 252;
-    private static final int VIRTUAL_GAP = 56;
-    private static final int VIRTUAL_TEXT_WIDTH = 1040;
+    public static final float BASE_W = 1920.0f;
+    public static final float BASE_H = 1080.0f;
+    public static final int VIRTUAL_IMAGE_SIZE = 252;
+    public static final int VIRTUAL_GAP = 56;
+    public static final int VIRTUAL_TEXT_WIDTH = 1040;
     private static final int VIRTUAL_TEXT_BLOCK = 200;
-    private static final float VIRTUAL_TEXT_SCALE = 3.4f;
-    private static final int VIRTUAL_LINE_SPACING = 6;
-    private static final int VIRTUAL_PROGRESS_WIDTH = 220;
-    private static final float GROUP_TOP_PERCENT = 0.30f;
+    public static final float VIRTUAL_TEXT_SCALE = 3.4f;
+    public static final int VIRTUAL_LINE_SPACING = 6;
+    public static final int VIRTUAL_PROGRESS_WIDTH = 220;
+    public static final int VIRTUAL_PROGRESS_HEIGHT = 15;
+    public static final int VIRTUAL_PROGRESS_GAP = 20;
+    public static final int PROGRESS_TEXTURE_WIDTH = 44;
+    public static final int PROGRESS_TEXTURE_HEIGHT = 3;
+    private static final int MOON_TEXTURE_SIZE = 18;
+    private static final int SKULL_TEXTURE_SIZE = 20;
+    public static final int VIRTUAL_TEXT_DRIFT = 12;
+    public static final float PROGRESS_TRACK_ALPHA = 0.18f;
+    public static final float GROUP_TOP_PERCENT = 0.30f;
     private static final int MAX_TEXT_LINES = 6;
+    private static final int CENTERED_LINES = 2;
     private static final int SHORT_TEXT_LINES = 2;
-    private static final long SLEEP_DEBOUNCE_MS = 200;
+    private static final int LEAVE_BED_OFFSET = 40;
+    private static final int LEAVE_BED_MARGIN = 4;
 
     private final SleepStateManager sleepStateManager;
     private final SlideService slideService;
@@ -57,26 +74,15 @@ public class SleepOverlayRenderer {
     private final SpaceField spaceField = new SpaceField();
     private final NightmareField nightmareField = new NightmareField();
 
-    private Slide currentSlide;
-    private Slide nextSlide;
-    private Slide outgoingSlide;
-    private long visibleStartTime;
-    private long transitionStart;
-    private long lastSleepEndTime;
-    private int currentSlideDuration;
-    private float incomingAlpha = 0f;
-    private float outgoingAlpha = 0f;
-    private SlideState slideState = SlideState.HIDDEN;
-    private boolean isOverlayVisible = false;
+    private final SleepPresence presence = new SleepPresence();
+    private final SlideSequencer slides;
+    private float overlayAlpha = 0f;
+    private boolean texturesWarm = false;
     private int moonPhase = 0;
     private boolean isNightmareOverlay = false;
 
     private final LayoutCache currentCache = new LayoutCache();
     private final LayoutCache outgoingCache = new LayoutCache();
-
-    private enum SlideState {
-        HIDDEN, VISIBLE, TRANSITION
-    }
 
     private record TextLayout(List<String> lines, float scale) {}
 
@@ -101,6 +107,27 @@ public class SleepOverlayRenderer {
         this.sleepStateManager = sleepStateManager;
         this.slideService = slideService;
         this.config = config;
+        this.slides = new SlideSequencer(new SlideSequencer.Source() {
+            @Override
+            public Slide next() {
+                return getNightmareAwareSlide();
+            }
+
+            @Override
+            public int durationMs(Slide slide) {
+                return config.getSlideDisplayTime(slideService.relativeLength(slide));
+            }
+
+            @Override
+            public int fadeOutMs() {
+                return config.getFadeOutDurationMs();
+            }
+
+            @Override
+            public int fadeInMs() {
+                return config.getFadeInDurationMs();
+            }
+        });
     }
 
     public void setMoonPhase(int moonPhase) {
@@ -109,27 +136,36 @@ public class SleepOverlayRenderer {
 
     public void tick() {
         if (!config.isEnableOverlay()) return;
+        warmTextures();
 
-        long now = System.currentTimeMillis();
+        long now = Util.getMillis();
+        SleepStateManager.Phase phase = sleepStateManager.phase();
+        fadePresence(now);
+        SleepPresence.Change change = presence.track(now, phase);
+        if (change == SleepPresence.Change.STARTED) onSleepStart(now);
+        else if (change == SleepPresence.Change.ENDED) onSleepEnd();
 
-        if (sleepStateManager.justStoppedSleeping()) lastSleepEndTime = now;
-
-        if (sleepStateManager.justStartedSleeping()) {
-            boolean wasRecentlySleeping = (now - lastSleepEndTime) < SLEEP_DEBOUNCE_MS;
-            if (!isOverlayVisible && !wasRecentlySleeping) onSleepStart();
-        }
-
-        if (!sleepStateManager.isSleeping() && isOverlayVisible) {
-            if ((now - lastSleepEndTime) >= SLEEP_DEBOUNCE_MS) onSleepEnd();
-        }
-
-        if (sleepStateManager.isSleeping() && isOverlayVisible) {
+        if (phase.sleeping() && presence.visible()) {
             syncNightmareState(now);
-            updateSlideState();
             if (config.isEnableStarDust() && !isNightmareOverlay) {
                 starField.tick(now);
             }
         }
+    }
+
+    private void warmTextures() {
+        if (texturesWarm) return;
+        TextureManager textures = Minecraft.getInstance().getTextureManager();
+        textures.getTexture(SKULL_TEXTURE);
+        textures.getTexture(PROGRESS_TEXTURE);
+        textures.getTexture(NIGHTMARE_PROGRESS_TEXTURE);
+        for (Identifier moon : MOON_PHASE_TEXTURES) textures.getTexture(moon);
+        SpaceField.warmTextures(textures);
+        texturesWarm = true;
+    }
+
+    private void fadePresence(long now) {
+        presence.fade(now, sleepStateManager.phase(), config.getOverlayFadeInMs(), config.getOverlayFadeOutMs());
     }
 
     private void syncNightmareState(long now) {
@@ -137,16 +173,12 @@ public class SleepOverlayRenderer {
         if (nightmare == isNightmareOverlay) return;
 
         isNightmareOverlay = nightmare;
-        currentSlide = getNightmareAwareSlide();
-        nextSlide = getNightmareAwareSlide();
-        outgoingSlide = null;
-        outgoingAlpha = 0f;
-        incomingAlpha = 1f;
-        currentSlideDuration = config.getRandomSlideDisplayTime();
-        visibleStartTime = now;
-        slideState = SlideState.VISIBLE;
+        startSlides(now);
+    }
 
-        if (nightmare) {
+    private void startSlides(long now) {
+        slides.start(now);
+        if (isNightmareOverlay) {
             nightmareField.reset(now);
         } else {
             starField.reset(now);
@@ -154,35 +186,15 @@ public class SleepOverlayRenderer {
         }
     }
 
-    private void onSleepStart() {
+    private void onSleepStart(long now) {
         MTClientNetwork.sendToServer(new RequestMoonPhasePacket());
         prewarmSummaryHeads();
         isNightmareOverlay = WellRestedClientState.isNightmareMode();
-        isOverlayVisible = true;
-        outgoingSlide = null;
-        outgoingAlpha = 0f;
-        incomingAlpha = 1f;
-        currentSlide = getNightmareAwareSlide();
-        nextSlide = getNightmareAwareSlide();
-        currentSlideDuration = config.getRandomSlideDisplayTime();
-        visibleStartTime = System.currentTimeMillis();
-        slideState = SlideState.VISIBLE;
-        if (isNightmareOverlay) {
-            nightmareField.reset(System.currentTimeMillis());
-        } else {
-            starField.reset(System.currentTimeMillis());
-            spaceField.reset(System.currentTimeMillis());
-        }
+        startSlides(now);
     }
 
     private void onSleepEnd() {
-        currentSlide = null;
-        nextSlide = null;
-        outgoingSlide = null;
-        slideState = SlideState.HIDDEN;
-        incomingAlpha = 0f;
-        outgoingAlpha = 0f;
-        isOverlayVisible = false;
+        slides.stop();
         isNightmareOverlay = false;
     }
 
@@ -196,98 +208,42 @@ public class SleepOverlayRenderer {
 
     private Slide getNightmareAwareSlide() {
         if (WellRestedClientState.isNightmareMode()) {
-            Slide s = slideService.getSlideByCategory(slideService.getCurrentLanguage(), SlideCategory.NIGHTMARE);
+            Slide s = slideService.next(slideService.currentLanguage(), SlideCategory.NIGHTMARE);
             if (s != null) return s;
         }
-        return slideService.getNextSlide();
-    }
-
-    private void updateSlideState() {
-        long now = System.currentTimeMillis();
-        switch (slideState) {
-            case VISIBLE -> {
-                incomingAlpha = 1f;
-                outgoingAlpha = 0f;
-                if (now - visibleStartTime >= currentSlideDuration) {
-                    outgoingSlide = currentSlide;
-                    currentSlide = nextSlide != null ? nextSlide : getNightmareAwareSlide();
-                    nextSlide = getNightmareAwareSlide();
-                    transitionStart = now;
-                    outgoingAlpha = 1f;
-                    incomingAlpha = 0f;
-                    slideState = SlideState.TRANSITION;
-                }
-            }
-            case TRANSITION -> {
-                long elapsed = now - transitionStart;
-                float outP = clamp01(elapsed / (float) Math.max(1, config.getFadeOutDurationMs()));
-                float inP = clamp01(elapsed / (float) Math.max(1, config.getFadeInDurationMs()));
-                outgoingAlpha = 1f - easeInOut(outP);
-                incomingAlpha = easeInOut(inP);
-                if (outP >= 1f && inP >= 1f) {
-                    outgoingSlide = null;
-                    outgoingAlpha = 0f;
-                    incomingAlpha = 1f;
-                    visibleStartTime = now;
-                    currentSlideDuration = config.getRandomSlideDisplayTime();
-                    slideState = SlideState.VISIBLE;
-                }
-            }
-            case HIDDEN -> {
-                incomingAlpha = 0f;
-                outgoingAlpha = 0f;
-            }
-        }
-    }
-
-    private float clamp01(float v) {
-        return v < 0f ? 0f : Math.min(v, 1f);
-    }
-
-    private float easeInOut(float t) {
-        t = clamp01(t);
-        return t < 0.5f ? 2 * t * t : 1 - (float) Math.pow(-2 * t + 2, 2) / 2;
+        return slideService.next();
     }
 
     public void render(GuiGraphicsExtractor context, int screenWidth, int screenHeight) {
-        if (!isShowing() || !config.isEnableOverlay()) return;
-        renderOverlay(context, screenWidth, screenHeight);
-        renderContent(context, screenWidth, screenHeight);
+        if (!config.isEnableOverlay()) return;
+        long now = Util.getMillis();
+        fadePresence(now);
+        if (!presence.showing()) return;
+        overlayAlpha = RenderUtils.easeInOut(presence.presence());
+        drawBackdrop(context, screenWidth, screenHeight, config.getOverlayOpacity() * overlayAlpha, isNightmareOverlay);
+        slides.hold(!sleepStateManager.phase().sleeping());
+        slides.update(now);
+        renderContent(context, screenWidth, screenHeight, now);
     }
 
-    private boolean isShowing() {
-        return sleepStateManager.isSleeping() && isOverlayVisible;
-    }
-
-    private void renderOverlay(GuiGraphicsExtractor context, int w, int h) {
-        int rgb = isNightmareOverlay ? 0x1A0000 : 0x000000;
-        float strength = config.getOverlayOpacity();
-
+    public static void drawBackdrop(GuiGraphicsExtractor context, int w, int h, float strength, boolean nightmare) {
+        int rgb = nightmare ? 0x1A0000 : 0x000000;
         int baseA = RenderUtils.alphaByte(strength * 0.6f);
-        context.fill(0, 0, w, h, (baseA << 24) | rgb);
-
         int edgeA = RenderUtils.alphaByte(strength);
         int bandH = Math.round(h * 0.42f);
         int bandW = Math.round(w * 0.30f);
-        context.fillGradient(0, 0, w, bandH, (edgeA << 24) | rgb, rgb);
-        context.fillGradient(0, h - bandH, w, h, rgb, (edgeA << 24) | rgb);
-        fillHorizontalGradient(context, 0, bandW, h, edgeA, 0, rgb);
-        fillHorizontalGradient(context, w - bandW, w, h, 0, edgeA, rgb);
+        drawVignette(context, w, h, (baseA << 24) | rgb, bandH, bandW, (edgeA << 24) | rgb, rgb);
     }
 
-    static void fillHorizontalGradient(GuiGraphicsExtractor context, int x1, int x2, int y2, int alphaLeft, int alphaRight, int rgb) {
-        int step = 3;
-        int width = x2 - x1;
-        if (width <= 0) return;
-        for (int x = x1; x < x2; x += step) {
-            float t = (float) (x - x1) / width;
-            int a = Math.round(alphaLeft + (alphaRight - alphaLeft) * t);
-            int xe = Math.min(x + step, x2);
-            context.fill(x, 0, xe, y2, (a << 24) | rgb);
-        }
+    public static void drawVignette(GuiGraphicsExtractor context, int w, int h, int wash, int bandH, int bandW, int edge, int clear) {
+        RenderHelper.fillQuad(context, 0, 0, w, h, wash, wash, wash, wash);
+        RenderHelper.fillQuad(context, 0, 0, w, bandH, edge, clear, clear, edge);
+        RenderHelper.fillQuad(context, 0, h - bandH, w, h, clear, edge, edge, clear);
+        RenderHelper.fillQuad(context, 0, 0, bandW, h, edge, edge, clear, clear);
+        RenderHelper.fillQuad(context, w - bandW, 0, w, h, clear, clear, edge, edge);
     }
 
-    private void renderContent(GuiGraphicsExtractor context, int w, int h) {
+    private void renderContent(GuiGraphicsExtractor context, int w, int h, long now) {
         Minecraft mc = Minecraft.getInstance();
         Font font = mc.font;
 
@@ -306,71 +262,131 @@ public class SleepOverlayRenderer {
                 : 0.0f;
         float textBlockShift = VIRTUAL_TEXT_BLOCK * (1.0f - config.getOverlayTextScale());
         int groupShift = Math.round((imageBlockShift + textBlockShift) * baseScale / 2.0f);
-        int imageTop = Math.round(h * GROUP_TOP_PERCENT) + groupShift;
-
-        int textTop = imageTop + (showImage ? imageSize + gap : 0);
+        boolean showProgress = config.isShowSlideProgress();
+        float progressScale = showImage ? imageScale : baseScale;
+        int progressHeight = Math.max(1, Math.round(VIRTUAL_PROGRESS_HEIGHT * progressScale));
+        int aboveText = showImage
+                ? imageSize + gap
+                : showProgress ? progressHeight + Math.round(VIRTUAL_PROGRESS_GAP * baseScale) : 0;
+        int imageTop;
+        if (showImage) {
+            imageTop = Math.round(h * GROUP_TOP_PERCENT) + groupShift;
+        } else {
+            float barHeight = PROGRESS_TEXTURE_HEIGHT * progressTexel(progressScale) / RenderUtils.guiScale();
+            imageTop = centeredTop(h, RenderUtils.pixelScale(VIRTUAL_TEXT_SCALE * textScale), aboveText,
+                    showProgress ? (progressHeight - barHeight) / 2.0f : 0.0f, lineHeight, font.lineHeight);
+        }
+        float fullTextScale = RenderUtils.pixelScale(VIRTUAL_TEXT_SCALE * textScale);
+        int fullText = Math.round(((MAX_TEXT_LINES - 1) * lineHeight + font.lineHeight) * fullTextScale);
+        imageTop -= liftAboveLeaveBed(h, imageTop, imageTop + aboveText + fullText);
+        int progressTop = showImage
+                ? imageTop + imageSize + Math.max(0, (gap - progressHeight) / 2)
+                : imageTop;
+        int textTop = imageTop + aboveText;
         List<OverlayRect> contentZones = contentZones(centerX, imageTop, imageSize, showImage,
-                textTop, textAreaWidth, lineHeight, textScale, baseScale);
+                textTop, textAreaWidth, lineHeight, textScale, baseScale,
+                showProgress ? progressTop : -1, progressHeight, progressScale);
 
         if (isNightmareOverlay) {
             if (config.isEnableStarDust()) {
-                nightmareField.render(context, w, h);
+                nightmareField.render(context, w, h, overlayAlpha);
             }
         } else {
             boolean space = config.isEnableSpaceObjects();
             if (space) {
                 spaceField.layout(w, h, baseScale, contentZones);
-                spaceField.render(context);
+                spaceField.render(context, overlayAlpha);
             }
             if (config.isEnableStarDust()) {
-                starField.render(context, w, h, contentZones, baseScale, space ? spaceField : null);
+                starField.render(context, w, h, contentZones, baseScale, space ? spaceField : null, overlayAlpha);
             }
         }
 
         if (showImage) {
-            renderImage(context, centerX - imageSize / 2, imageTop, imageSize);
+            renderImage(context, centerX, imageTop, imageSize);
         }
 
-        if (outgoingSlide != null && outgoingAlpha > 0.01f) {
-            TextLayout outgoing = outgoingCache.get(outgoingSlide, font, textAreaWidth, textScale);
-            drawLayout(context, font, outgoing, centerX, textTop, lineHeight, outgoingAlpha);
+        float outgoingAlpha = slides.outgoingAlpha();
+        if (slides.outgoing() != null && outgoingAlpha > 0.01f) {
+            TextLayout outgoing = outgoingCache.get(slides.outgoing(), font, textAreaWidth, textScale);
+            float drift = VIRTUAL_TEXT_DRIFT * baseScale * (1f - outgoingAlpha);
+            drawLayout(context, font, outgoing, centerX - drift, textTop, lineHeight, outgoingAlpha * overlayAlpha);
         }
 
-        TextLayout currentLayout = null;
-        if (currentSlide != null && incomingAlpha > 0.01f) {
-            currentLayout = currentCache.get(currentSlide, font, textAreaWidth, textScale);
-            drawLayout(context, font, currentLayout, centerX, textTop, lineHeight, incomingAlpha);
+        float incomingAlpha = slides.incomingAlpha();
+        if (slides.current() != null && incomingAlpha > 0.01f) {
+            TextLayout currentLayout = currentCache.get(slides.current(), font, textAreaWidth, textScale);
+            float drift = VIRTUAL_TEXT_DRIFT * baseScale * (1f - incomingAlpha);
+            drawLayout(context, font, currentLayout, centerX + drift, textTop, lineHeight, incomingAlpha * overlayAlpha);
         }
 
-        if (config.isShowSlideProgress() && slideState == SlideState.VISIBLE && currentLayout != null) {
-            int textBottom = textTop + Math.round(currentLayout.lines().size() * lineHeight * currentLayout.scale());
-            drawProgress(context, centerX, textBottom + Math.round(18 * baseScale), baseScale, slideProgress());
+        if (showProgress && slides.active()) {
+            drawProgress(context, centerX, progressTop, progressHeight, progressScale, slides.progress(now), incomingAlpha * overlayAlpha);
         }
     }
 
-    private static List<OverlayRect> contentZones(int centerX, int imageTop, int imageSize, boolean showImage,
-                                                  int textTop, int textAreaWidth, int lineHeight,
-                                                  float textScale, float baseScale) {
-        List<OverlayRect> zones = new ArrayList<>(2);
+    public static int centeredTop(int h, float textPixelScale, int aboveText, float topInset, int lineHeight, int glyphHeight) {
+        float text = ((CENTERED_LINES - 1) * lineHeight + glyphHeight) * textPixelScale;
+        return Math.round((h - topInset - aboveText - text) / 2.0f);
+    }
+
+    public static int liftAboveLeaveBed(int h, int top, int textBottom) {
+        int overlap = textBottom - (h - LEAVE_BED_OFFSET - LEAVE_BED_MARGIN);
+        return Math.clamp(overlap, 0, Math.max(0, top));
+    }
+
+    public static List<OverlayRect> contentZones(int centerX, int imageTop, int imageSize, boolean showImage,
+            int textTop, int textAreaWidth, int lineHeight,
+            float textScale, float baseScale,
+            int progressTop, int progressHeight, float progressScale) {
+        List<OverlayRect> zones = new ArrayList<>(3);
         if (showImage) {
             zones.add(new OverlayRect(centerX - imageSize / 2, imageTop,
                     centerX + imageSize / 2, imageTop + imageSize));
         }
-        float nominalTextScale = VIRTUAL_TEXT_SCALE * textScale;
-        int textBlockHeight = Math.round(MAX_TEXT_LINES * lineHeight * nominalTextScale);
-        int progressWidth = Math.max(20, Math.round(VIRTUAL_PROGRESS_WIDTH * baseScale));
-        int halfWidth = Math.max(textAreaWidth, progressWidth) / 2;
-        int bottom = textTop + textBlockHeight + Math.round(18 * baseScale) + Math.max(1, Math.round(2 * baseScale));
-        zones.add(new OverlayRect(centerX - halfWidth, textTop, centerX + halfWidth, bottom));
+        if (progressTop >= 0) {
+            int halfProgress = Math.round(VIRTUAL_PROGRESS_WIDTH * progressScale) / 2;
+            zones.add(new OverlayRect(centerX - halfProgress, progressTop,
+                    centerX + halfProgress, progressTop + progressHeight));
+        }
+        float drawnTextScale = RenderUtils.pixelScale(VIRTUAL_TEXT_SCALE * textScale);
+        int textBlockHeight = Math.round(MAX_TEXT_LINES * lineHeight * drawnTextScale);
+        int bottom = textTop + textBlockHeight + Math.round(18 * baseScale);
+        zones.add(new OverlayRect(centerX - textAreaWidth / 2, textTop, centerX + textAreaWidth / 2, bottom));
         return zones;
     }
 
-    private void renderImage(GuiGraphicsExtractor context, int x, int y, int size) {
+    private void renderImage(GuiGraphicsExtractor context, int centerX, int top, int size) {
         Identifier texture = isNightmareOverlay
                 ? SKULL_TEXTURE
                 : MOON_PHASE_TEXTURES[Math.floorMod(moonPhase, MOON_PHASE_TEXTURES.length)];
+        int textureSize = isNightmareOverlay ? SKULL_TEXTURE_SIZE : MOON_TEXTURE_SIZE;
 
-        RenderHelper.blitTexture(context, texture, x, y, size, size, config.getImageOpacity());
+        float guiScale = RenderUtils.guiScale();
+        int pixelSize = textureSize * snappedTexel(size * guiScale / textureSize);
+        int x = centeredPixel(centerX, guiScale, pixelSize);
+        int y = centeredPixel(top + size / 2f, guiScale, pixelSize);
+
+        enterScreenPixels(context, guiScale);
+        RenderHelper.blitTexture(context, texture, x, y, pixelSize, pixelSize, config.getImageOpacity() * overlayAlpha);
+        context.pose().popMatrix();
+    }
+
+    private static int centeredPixel(float center, float guiScale, int size) {
+        return Math.round(center * guiScale) - size / 2;
+    }
+
+    private static void enterScreenPixels(GuiGraphicsExtractor context, float guiScale) {
+        context.pose().pushMatrix();
+        context.pose().scale(1.0f / guiScale, 1.0f / guiScale);
+    }
+
+    private static int snappedTexel(float pixelsPerTexel) {
+        return Math.max(1, Math.round(pixelsPerTexel));
+    }
+
+    private static int progressTexel(float uiScale) {
+        return snappedTexel(VIRTUAL_PROGRESS_WIDTH * uiScale * RenderUtils.guiScale() / PROGRESS_TEXTURE_WIDTH);
     }
 
     private static TextLayout layoutText(String text, Font font, int textAreaWidth, float uiScale) {
@@ -393,17 +409,31 @@ public class SleepOverlayRenderer {
             scale = trial;
             lines = trialLines;
         }
+        float snapped = RenderUtils.pixelScale(scale);
+        if (snapped != scale) {
+            List<String> snappedLines = wrapText(text, font, Math.max(1, Math.round(textAreaWidth / snapped)));
+            if (snappedLines.size() > Math.max(lines.size(), MAX_TEXT_LINES)) {
+                float gui = RenderUtils.guiScale();
+                snapped = Math.max(1.0f, (float) Math.floor(scale * gui)) / gui;
+                snappedLines = wrapText(text, font, Math.max(1, Math.round(textAreaWidth / snapped)));
+            }
+            scale = snapped;
+            lines = snappedLines;
+        }
         return new TextLayout(lines, scale);
     }
 
-    private void drawLayout(GuiGraphicsExtractor context, Font font, TextLayout layout, int centerX, int top, int lineHeight, float alpha01) {
+    private void drawLayout(GuiGraphicsExtractor context, Font font, TextLayout layout, float centerX, int top, int lineHeight, float alpha01) {
         int a = RenderUtils.alphaByte(config.getTextOpacity() * alpha01);
-        if (a <= 0) return;
+        if (a < RenderUtils.MIN_FONT_ALPHA) return;
         int textColor = (a << 24) | 0xFFFFFF;
 
+        float gui = RenderUtils.guiScale();
+        int pixel = Math.max(1, Math.round(layout.scale() * gui));
         context.pose().pushMatrix();
-        context.pose().translate(centerX, top);
-        context.pose().scale(layout.scale(), layout.scale());
+        context.pose().scale(1.0f / gui, 1.0f / gui);
+        context.pose().translate(Math.round(centerX * gui), Math.round(top * gui));
+        context.pose().scale(pixel, pixel);
         List<String> lines = layout.lines();
         for (int i = 0; i < lines.size(); i++) {
             String line = lines.get(i);
@@ -413,26 +443,26 @@ public class SleepOverlayRenderer {
         context.pose().popMatrix();
     }
 
-    private void drawProgress(GuiGraphicsExtractor context, int centerX, int y, float uiScale, float frac) {
-        int barWidth = Math.max(20, Math.round(VIRTUAL_PROGRESS_WIDTH * uiScale));
-        int barHeight = Math.max(1, Math.round(2 * uiScale));
-        int x = centerX - barWidth / 2;
+    private void drawProgress(GuiGraphicsExtractor context, int centerX, int y, int height, float uiScale,
+            float frac, float fillAlpha) {
+        float guiScale = RenderUtils.guiScale();
+        int texel = progressTexel(uiScale);
+        int barWidth = PROGRESS_TEXTURE_WIDTH * texel;
+        int barHeight = PROGRESS_TEXTURE_HEIGHT * texel;
+        int x = centeredPixel(centerX, guiScale, barWidth);
+        int top = centeredPixel(y + height / 2f, guiScale, barHeight);
 
-        int trackA = RenderUtils.alphaByte(0.18f);
-        int fillA = RenderUtils.alphaByte(0.65f);
-        context.fill(x, y, x + barWidth, y + barHeight, (trackA << 24) | 0xFFFFFF);
-        int fw = Math.round(barWidth * (1f - frac));
-        if (fw > 0) context.fill(x, y, x + fw, y + barHeight, (fillA << 24) | 0xFFFFFF);
+        enterScreenPixels(context, guiScale);
+        Identifier texture = isNightmareOverlay ? NIGHTMARE_PROGRESS_TEXTURE : PROGRESS_TEXTURE;
+        RenderHelper.blitTexture(context, texture, x, top, barWidth, barHeight, PROGRESS_TRACK_ALPHA * overlayAlpha);
+        RenderHelper.blitTextureLeft(context, texture, x, top, barWidth, barHeight,
+                barWidth * (1f - frac), fillAlpha);
+        context.pose().popMatrix();
     }
 
-    private float slideProgress() {
-        if (currentSlideDuration <= 0) return 0f;
-        long elapsed = System.currentTimeMillis() - visibleStartTime;
-        return clamp01(elapsed / (float) currentSlideDuration);
-    }
-
-    static List<String> wrapText(String text, Font font, int maxWidth) {
+    public static List<String> wrapText(String raw, Font font, int maxWidth) {
         List<String> lines = new ArrayList<>();
+        String text = raw == null ? null : ChatFormatting.stripFormatting(raw);
         if (text == null || text.isEmpty()) return lines;
 
         StringBuilder currentLine = new StringBuilder();
@@ -482,14 +512,14 @@ public class SleepOverlayRenderer {
     }
 
     public boolean shouldHideCrosshair() {
-        return isShowing();
+        return presence.showing();
     }
 
     public boolean shouldHideChat() {
-        return config.isHideChatWhenSleeping() && isShowing();
+        return config.isHideChatWhenSleeping() && presence.showing();
     }
 
     public boolean shouldHideHudMessages() {
-        return config.isHideHudMessagesWhenSleeping() && isShowing();
+        return config.isHideHudMessagesWhenSleeping() && presence.showing();
     }
 }

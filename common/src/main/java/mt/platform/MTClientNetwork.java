@@ -1,14 +1,17 @@
 package mt.platform;
 
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import mt.network.MTPacket;
+
+import java.util.function.BooleanSupplier;
 
 public final class MTClientNetwork {
 
     public interface Bridge {
-        void sendToServer(CustomPacketPayload payload);
+        void sendToServer(MTPacket packet);
     }
 
     private static Bridge bridge = _ -> {};
+    private static BooleanSupplier serverHasMod = () -> true;
 
     private MTClientNetwork() {}
 
@@ -16,7 +19,15 @@ public final class MTClientNetwork {
         bridge = value;
     }
 
-    public static void sendToServer(CustomPacketPayload payload) {
-        bridge.sendToServer(payload);
+    public static void setServerCheck(BooleanSupplier check) {
+        serverHasMod = check;
+    }
+
+    public static void sendToServer(MTPacket packet) {
+        bridge.sendToServer(packet);
+    }
+
+    public static boolean serverHasMod() {
+        return serverHasMod.getAsBoolean();
     }
 }
