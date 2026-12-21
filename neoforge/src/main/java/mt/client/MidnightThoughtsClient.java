@@ -65,7 +65,7 @@ public final class MidnightThoughtsClient {
                 (graphics, deltaTracker) -> MTClient.renderSleepOverlay(graphics));
         event.registerBelow(VanillaGuiLayers.CHAT, layerId("sleeping_players_hud"),
                 (graphics, deltaTracker) -> MTClient.renderSleepingPlayersHud(graphics));
-        event.registerAbove(VanillaGuiLayers.CROSSHAIR, layerId("comfort_tooltip"), (graphics, deltaTracker) -> MTClient.renderComfortTooltip(graphics));
+        event.registerAbove(VanillaGuiLayers.CHAT, layerId("comfort_tooltip"), (graphics, deltaTracker) -> MTClient.renderComfortTooltip(graphics));
     }
 
     private static ResourceLocation layerId(String name) {

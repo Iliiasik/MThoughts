@@ -180,7 +180,7 @@ public final class ComfortTooltip {
         int dim = RenderUtils.mix(style.color(), background(), MISSING_MIX);
         int left = x + INSET;
         graphics.pose().pushPose();
-        graphics.pose().translate(0, 0, 400);
+        graphics.pose().translate(0, 0, 100);
         RenderHelper.blitNineSlice(graphics, SummaryConstants.getTooltipTexture(), x, y, width, height,
                 SummaryConstants.TOOLTIP_TEXTURE_WIDTH, SummaryConstants.TOOLTIP_TEXTURE_HEIGHT,
                 SummaryConstants.TOOLTIP_BORDER, 1, shownAlpha);
