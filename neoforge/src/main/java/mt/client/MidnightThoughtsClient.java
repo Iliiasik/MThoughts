@@ -93,7 +93,7 @@ public final class MidnightThoughtsClient {
                 (graphics, _) -> MTClient.renderSleepOverlay(graphics));
         event.registerBelow(VanillaGuiLayers.CHAT, layerId("sleeping_players_hud"),
                 (graphics, _) -> MTClient.renderSleepingPlayersHud(graphics));
-        event.registerBelow(VanillaGuiLayers.CHAT, layerId("comfort_tooltip"), (graphics, _) -> MTClient.renderComfortTooltip(graphics));
+        event.registerAbove(VanillaGuiLayers.CHAT, layerId("comfort_tooltip"), (graphics, _) -> MTClient.renderComfortTooltip(graphics));
     }
 
     private static Identifier layerId(String name) {

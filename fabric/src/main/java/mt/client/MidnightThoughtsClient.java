@@ -30,7 +30,7 @@ public class MidnightThoughtsClient implements ClientModInitializer {
                 (graphics, _) -> MTClient.renderSleepOverlay(graphics));
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, layerId("sleeping_players_hud"),
                 (graphics, _) -> MTClient.renderSleepingPlayersHud(graphics));
-        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, layerId("comfort_tooltip"),
+        HudElementRegistry.attachElementAfter(VanillaHudElements.CHAT, layerId("comfort_tooltip"),
                 (graphics, _) -> MTClient.renderComfortTooltip(graphics));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> MTClient.tick(client.player));
