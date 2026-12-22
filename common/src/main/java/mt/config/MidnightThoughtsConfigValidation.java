@@ -46,6 +46,7 @@ public final class MidnightThoughtsConfigValidation {
         validateExperience(config.getExperience());
         validateComfort(config.getComfort());
         validateUi(config.getUi());
+        validatePersonal(config.getPersonal());
     }
 
     private static <T extends Comparable<T>> T clamp(T value, T min, T max, String field) {
@@ -74,9 +75,9 @@ public final class MidnightThoughtsConfigValidation {
 
     private static void validateExperience(MidnightThoughtsConfig.ExperienceSettings experience) {
         experience.experiencePerPoint = clampFloat(experience.experiencePerPoint,
-                0f, MidnightThoughtsConfig.EXPERIENCE_PER_POINT_MAX, 0.03f, "experience.experiencePerPoint");
+                0f, MidnightThoughtsConfig.EXPERIENCE_PER_POINT_MAX, 0.03f, "scoring.experience.experiencePerPoint");
         experience.maxExperiencePerSleep = clampInt(experience.maxExperiencePerSleep,
-                0, MidnightThoughtsConfig.EXPERIENCE_LIMIT_MAX, "experience.maxExperiencePerSleep");
+                0, MidnightThoughtsConfig.EXPERIENCE_LIMIT_MAX, "scoring.experience.maxExperiencePerSleep");
     }
 
     private static void validateSleepOverlay(MidnightThoughtsConfig.SleepOverlaySettings o) {
@@ -188,9 +189,9 @@ public final class MidnightThoughtsConfigValidation {
     }
 
     private static void validateMvp(MidnightThoughtsConfig.MvpSettings mvp) {
-        mvp.minScoreRequired = clampInt(mvp.minScoreRequired, 0, MidnightThoughtsConfig.MVP_MIN_SCORE_MAX, "mvp.minScoreRequired");
+        mvp.minScoreRequired = clampInt(mvp.minScoreRequired, 0, MidnightThoughtsConfig.MVP_MIN_SCORE_MAX, "scoring.mvp.minScoreRequired");
         mvp.wellRestedDurationMinutes = clampInt(mvp.wellRestedDurationMinutes, 1,
-                MidnightThoughtsConfig.WELL_RESTED_DURATION_MAX, "mvp.wellRestedDurationMinutes");
+                MidnightThoughtsConfig.WELL_RESTED_DURATION_MAX, "scoring.mvp.wellRestedDurationMinutes");
     }
 
     private static void validateComfort(MidnightThoughtsConfig.ComfortSettings comfort) {
@@ -230,7 +231,10 @@ public final class MidnightThoughtsConfigValidation {
                     ui.wellRestedHudStyle, MidnightThoughtsConfig.HUD_STYLE_MOONLIGHT);
             ui.wellRestedHudStyle = MidnightThoughtsConfig.HUD_STYLE_MOONLIGHT;
         }
-        ui.summaryScale = clampInt(ui.summaryScale, MidnightThoughtsConfig.SUMMARY_SCALE_AUTO,
-                MidnightThoughtsConfig.SUMMARY_SCALE_MAX, "ui.summaryScale");
+    }
+
+    private static void validatePersonal(MidnightThoughtsConfig.PersonalSettings personal) {
+        personal.summaryScale = clampInt(personal.summaryScale, MidnightThoughtsConfig.SUMMARY_SCALE_AUTO,
+                MidnightThoughtsConfig.SUMMARY_SCALE_MAX, "personal.summaryScale");
     }
 }

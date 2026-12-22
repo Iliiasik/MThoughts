@@ -5,98 +5,130 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import org.junit.jupiter.api.Test;
 
-import java.util.List;
-import java.util.Set;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ConfigMigrationTest {
 
-    private static MidnightThoughtsConfig read(String json) {
-        return new Gson().fromJson(ConfigMigration.upgrade(json), MidnightThoughtsConfig.class);
+    private static JsonObject json(String text) {
+        return JsonParser.parseString(text).getAsJsonObject();
+    }
+
+    private static void assertUpgraded(String expected, String old) {
+        assertEquals(json(expected), json(ConfigMigration.upgrade(old)));
     }
 
     @Test
-    void aSummarySwitchedOffInsideTheOverlayStaysOff() {
-        String old = "{\"sleepOverlay\": {\"enableDailySummaryScreen\": false, \"fadeInDurationMs\": 777}}";
-
-        assertFalse(read(old).getSummary().enabled);
-        assertEquals(777, read(old).getSleepOverlay().fadeInDurationMs);
-        assertFalse(ConfigMigration.upgrade(old).contains("enableDailySummaryScreen"));
-        assertTrue(read("{\"sleepOverlay\": {\"enableDailySummaryScreen\": true}}").getSummary().enabled);
+    void everyMovedKeyOfAnOldFileKeepsItsValue() {
+        assertUpgraded("""
+                {
+                  "sleepOverlay": { "fadeInDurationMs": 777, "enableStarDust": false, "enabled": false, "enableNightmareGlow": false },
+                  "ui": { "theme": "tech", "showSummary": false },
+                  "personal": { "summaryScale": 3, "showComfortTooltip": false },
+                  "scoring": {
+                    "pointsPerDistance100": 11, "pointsPerBlock": 12, "pointsPerMob": 13, "pointsPerJump10": 14, "penaltyPerDeath": 15,
+                    "mvp": { "enabled": false, "minScoreRequired": 42, "wellRestedDurationMinutes": 92 },
+                    "experience": { "enabled": false, "experiencePerPoint": 0.5, "maxExperiencePerSleep": 7 }
+                  },
+                  "comfort": { "scanRadius": 4 }
+                }
+                """, """
+                {
+                  "sleepOverlay": { "fadeInDurationMs": 777, "enableStarDust": false, "enableOverlay": false, "enableDailySummaryScreen": false },
+                  "ui": { "theme": "tech", "summaryScale": 3, "showComfortTooltip": false },
+                  "mvp": {
+                    "enabled": false, "minScoreRequired": 42, "mvpWellRestedDurationMinutes": 92,
+                    "pointsPerDistance100": 11, "pointsPerBlock": 12, "pointsPerMob": 13, "pointsPerJump10": 14, "penaltyPerDeath": 15
+                  },
+                  "experience": { "enabled": false, "experiencePerPoint": 0.5, "maxExperiencePerSleep": 7 },
+                  "comfort": { "scanRadius": 4 }
+                }
+                """);
     }
 
     @Test
-    void theNewSummarySectionWinsOverTheOldSwitch() {
-        assertTrue(read("{\"sleepOverlay\": {\"enableDailySummaryScreen\": false}, \"summary\": {\"enabled\": true}}")
-                .getSummary().enabled);
+    void everyNewPlaceIsARealOption() {
+        JsonObject known = json(MidnightThoughtsConfig.defaults().toJson());
+        JsonObject moved = json(ConfigMigration.upgrade("""
+                {
+                  "sleepOverlay": { "enableOverlay": true, "enableDailySummaryScreen": true, "enableStarDust": true },
+                  "ui": { "summaryScale": 1, "showComfortTooltip": true },
+                  "mvp": {
+                    "enabled": true, "minScoreRequired": 10, "mvpWellRestedDurationMinutes": 21,
+                    "pointsPerDistance100": 2, "pointsPerBlock": 3, "pointsPerMob": 15, "pointsPerJump10": 1, "penaltyPerDeath": 30
+                  },
+                  "experience": { "enabled": true, "experiencePerPoint": 0.03, "maxExperiencePerSleep": 0 }
+                }
+                """));
+
+        for (String section : moved.keySet()) {
+            JsonObject options = moved.getAsJsonObject(section);
+            for (String option : options.keySet()) {
+                assertEquals(known.getAsJsonObject(section).get(option), options.get(option), section + "." + option);
+            }
+        }
+        assertEquals(known.get("scoring"), moved.get("scoring"));
+        assertEquals(known.get("personal"), moved.get("personal"));
     }
 
     @Test
-    void pointsSetInsideMvpMoveToScoring() {
-        String old = "{\"mvp\": {\"minScoreRequired\": 42, \"pointsPerDistance100\": 11, \"pointsPerBlock\": 12, "
-                + "\"pointsPerMob\": 13, \"pointsPerJump10\": 14, \"penaltyPerDeath\": 15}}";
-        MidnightThoughtsConfig.ScoringSettings scoring = read(old).getScoring();
-
-        assertEquals(List.of(11, 12, 13, 14, 15), List.of(scoring.pointsPerDistance100, scoring.pointsPerBlock,
-                scoring.pointsPerMob, scoring.pointsPerJump10, scoring.penaltyPerDeath));
-        assertEquals(42, read(old).getMvp().minScoreRequired);
-        JsonObject moved = JsonParser.parseString(ConfigMigration.upgrade(old)).getAsJsonObject();
-        assertEquals(Set.of("minScoreRequired"), moved.getAsJsonObject("mvp").keySet());
+    void theNewPlaceWinsOverTheOldOne() {
+        assertUpgraded("""
+                {
+                  "sleepOverlay": { "enabled": true, "enableStarDust": false, "enableNightmareGlow": true },
+                  "ui": { "showSummary": true },
+                  "personal": { "summaryScale": 4 },
+                  "scoring": { "pointsPerMob": 7, "mvp": { "minScoreRequired": 5 }, "experience": {} }
+                }
+                """, """
+                {
+                  "sleepOverlay": {
+                    "enabled": true, "enableOverlay": false, "enableDailySummaryScreen": false,
+                    "enableStarDust": false, "enableNightmareGlow": true
+                  },
+                  "ui": { "showSummary": true, "summaryScale": 2 },
+                  "personal": { "summaryScale": 4 },
+                  "mvp": { "pointsPerMob": 77, "minScoreRequired": 99 },
+                  "experience": { "enabled": false },
+                  "scoring": { "pointsPerMob": 7, "mvp": { "minScoreRequired": 5 }, "experience": {} }
+                }
+                """);
     }
 
     @Test
-    void theNewScoringSectionWinsOverPointsLeftInsideMvp() {
-        assertEquals(7, read("{\"mvp\": {\"pointsPerMob\": 77}, \"scoring\": {\"pointsPerMob\": 7}}").getScoring().pointsPerMob);
-    }
-
-    @Test
-    void theNightmareGlowStartsWithTheValueOfTheStarDust() {
-        MidnightThoughtsConfig.SleepOverlaySettings off = read("{\"sleepOverlay\": {\"enableStarDust\": false}}").getSleepOverlay();
-        assertFalse(off.enableStarDust);
-        assertFalse(off.enableNightmareGlow);
-
-        MidnightThoughtsConfig.SleepOverlaySettings split = read(
-                "{\"sleepOverlay\": {\"enableStarDust\": false, \"enableNightmareGlow\": true}}").getSleepOverlay();
-        assertFalse(split.enableStarDust);
-        assertTrue(split.enableNightmareGlow);
-    }
-
-    @Test
-    void renamedKeysAreReadByTheirOldNamesAndSavedByTheNewOnes() {
-        MidnightThoughtsConfig config = read(
-                "{\"sleepOverlay\": {\"enableOverlay\": false}, \"mvp\": {\"mvpWellRestedDurationMinutes\": 42}}");
-        assertFalse(config.getSleepOverlay().enabled);
-        assertEquals(42, config.getMvp().wellRestedDurationMinutes);
-
-        JsonObject saved = JsonParser.parseString(config.toJson()).getAsJsonObject();
-        assertFalse(saved.getAsJsonObject("sleepOverlay").get("enabled").getAsBoolean());
-        assertFalse(saved.getAsJsonObject("sleepOverlay").has("enableOverlay"));
-        assertEquals(42, saved.getAsJsonObject("mvp").get("wellRestedDurationMinutes").getAsInt());
-        assertFalse(saved.getAsJsonObject("mvp").has("mvpWellRestedDurationMinutes"));
-    }
-
-    @Test
-    void theNewNameWinsOverTheOldOne() {
-        assertEquals("{\"sleepOverlay\":{\"enabled\":true}}", ConfigMigration.upgrade("{\"sleepOverlay\":{\"enableOverlay\":true}}"));
-        assertTrue(read("{\"sleepOverlay\": {\"enabled\": true, \"enableOverlay\": false}}").getSleepOverlay().enabled);
+    void aSectionWrittenAsNullStillReceivesAMovedValue() {
+        assertUpgraded("{\"sleepOverlay\": {}, \"ui\": {\"showSummary\": false}}",
+                "{\"sleepOverlay\": {\"enableDailySummaryScreen\": false}, \"ui\": null}");
     }
 
     @Test
     void aFileWithNothingToMoveIsLeftUntouched() {
-        for (String json : new String[]{"", "[]", "{}", "{\"mvp\":null}", "{\"mvp\":{}}", "{\"mvp\":7}", "{\"sleepOverlay\":5}",
-                "{\"sleepOverlay\":{}}", "{\"sleepOverlay\":null,\"ui\":null}", "{\"mvp\":{\"minScoreRequired\":5}}"}) {
-            assertEquals(json, ConfigMigration.upgrade(json));
+        for (String text : new String[]{"", "[]", "{}", "7", "{\"sleepOverlay\":5}", "{\"sleepOverlay\":{}}",
+                "{\"sleepOverlay\":null,\"ui\":null}", "{\"ui\":7}", "{\"scoring\":{\"mvp\":{\"minScoreRequired\":5}}}"}) {
+            assertEquals(text, ConfigMigration.upgrade(text));
         }
         String current = MidnightThoughtsConfig.defaults().toJson();
-        assertEquals(JsonParser.parseString(current), JsonParser.parseString(ConfigMigration.upgrade(current)));
+        assertEquals(json(current), json(ConfigMigration.upgrade(current)));
     }
 
     @Test
-    void sectionsWrittenAsNullStayNullWhileMoving() {
-        assertTrue(ConfigMigration.upgrade("{\"sleepOverlay\": {\"enableStarDust\": true}, \"mvp\": null}")
-                .contains("\"mvp\":null"));
+    void aBrokenSectionIsNotReplacedWhileMoving() {
+        assertEquals("{\"sleepOverlay\":{},\"ui\":7}",
+                ConfigMigration.upgrade("{\"sleepOverlay\":{\"enableDailySummaryScreen\":false},\"ui\":7}"));
+        assertEquals("{\"scoring\":{\"mvp\":7}}", ConfigMigration.upgrade("{\"mvp\":7}"));
+    }
+
+    @Test
+    void anUpgradedFileIsReadWithTheOldChoices() {
+        MidnightThoughtsConfig config = new Gson().fromJson(ConfigMigration.upgrade(
+                "{\"sleepOverlay\": {\"enableStarDust\": false}, \"mvp\": {\"enabled\": false, \"pointsPerMob\": 40}}"),
+                MidnightThoughtsConfig.class);
+
+        assertFalse(config.getSleepOverlay().enableStarDust);
+        assertFalse(config.getSleepOverlay().enableNightmareGlow);
+        assertFalse(config.getMvp().enabled);
+        assertEquals(40, config.getScoring().pointsPerMob);
+        assertTrue(config.getExperience().enabled);
     }
 }

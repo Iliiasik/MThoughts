@@ -80,7 +80,7 @@ final class MenuClientTests {
         test.press(OPTION + "enable_daily_summary");
         test.press(OPTION + "sleeping_hud_position");
         test.press(SAVE);
-        test.check("the summary should be disabled in the file", () -> !test.savedConfig().getSummary().enabled);
+        test.check("the summary should be disabled in the file", () -> !test.savedConfig().getUi().showSummary);
         test.check("the sleeping players HUD should be on the right in the file",
                 () -> test.savedConfig().getUi().sleepingPlayersHudPosition.equals(MidnightThoughtsConfig.HUD_POSITION_RIGHT));
         test.press("gui.done");

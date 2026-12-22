@@ -29,7 +29,7 @@ final class SwitchedOffGameTests {
                 "hidden HUDs get no counters and no countdown, and catch up as soon as they are shown again")));
 
         cases.add(new GameTestCase(ID, "no_stats", "Nothing counts stats while nobody uses them", 1200, ctx -> {
-            ctx.config().getSummary().enabled = false;
+            ctx.config().getUi().showSummary = false;
             ctx.config().getMvp().enabled = false;
             ctx.config().getExperience().enabled = false;
             Bed bed = SleepGameTests.litBed(ctx, 10);
@@ -45,7 +45,7 @@ final class SwitchedOffGameTests {
                         ctx.equal(0, player.get().totalExperience, "experience");
                         ctx.check(StatsStorage.loadPlayerStats(ctx.server(), player.uuid()) == null, "stats were stored");
                         ctx.check(WellRestedEffect.hasEffect(player.get()), "Well Rested has its own switch and must still work");
-                        ctx.config().getSummary().enabled = true;
+                        ctx.config().getUi().showSummary = true;
                     })
                     .idle(2)
                     .then(() -> {
@@ -67,7 +67,7 @@ final class SwitchedOffGameTests {
             ctx.idle(2).then(() -> {
                 player[0].leave();
                 ctx.check(stored(ctx, player[0]).hasBase, "no base was stored on leaving");
-                ctx.config().getSummary().enabled = false;
+                ctx.config().getUi().showSummary = false;
                 ctx.config().getMvp().enabled = false;
                 ctx.config().getExperience().enabled = false;
             }).idle(2).then(() -> {
@@ -75,7 +75,7 @@ final class SwitchedOffGameTests {
                 player[0] = ctx.rejoin(player[0], bed.standingSpot());
                 player[0].get().awardStat(Stats.JUMP, 50);
                 player[0].leave();
-                ctx.config().getSummary().enabled = true;
+                ctx.config().getUi().showSummary = true;
             }).idle(2).then(() -> {
                 player[0] = ctx.rejoin(player[0], bed.standingSpot());
                 player[0].get().awardStat(Stats.JUMP, 3);
@@ -88,7 +88,7 @@ final class SwitchedOffGameTests {
         cases.add(new GameTestCase(ID, "no_summary_no_achievements", "Without the summary achievements are not unlocked", 1200, ctx -> {
             CommandGameTests.writeAchievements("{\"achievements\":[{\"id\":\"jumper\",\"name\":\"Jumper\",\"conditions\":{\"jumpsMin\":10}}]}");
             AchievementLoader.reload();
-            ctx.config().getSummary().enabled = false;
+            ctx.config().getUi().showSummary = false;
             Bed bed = SleepGameTests.litBed(ctx, 10);
             MockPlayer player = ctx.joinAt("Hopper", bed);
             player.get().awardStat(Stats.JUMP, 15);
@@ -102,7 +102,7 @@ final class SwitchedOffGameTests {
                         ctx.equal(0, ApiEventLog.of("achievement", player.uuid()).size(), "achievement events");
                         ctx.equal(1, ApiEventLog.of("night", player.uuid()).size(), "completed nights");
                         ctx.check(player.get().totalExperience > 0, "experience has its own switch and must still work");
-                        ctx.config().getSummary().enabled = true;
+                        ctx.config().getUi().showSummary = true;
                         player.get().awardStat(Stats.JUMP, 15);
                         ctx.night();
                     })
@@ -141,7 +141,7 @@ final class SwitchedOffGameTests {
             MockPlayer[] player = new MockPlayer[1];
             ctx.then(() -> {
                 ctx.config().getSleepOverlay().enabled = false;
-                ctx.config().getSummary().enabled = false;
+                ctx.config().getUi().showSummary = false;
                 MTServer.syncConfig(ctx.server());
                 player[0] = ctx.join("Newcomer");
                 ctx.equal(0, ctx.sent(player[0], UserContentPacket.class).size(), "slides sent with the overlay off");
@@ -150,7 +150,7 @@ final class SwitchedOffGameTests {
                 MTServer.syncConfig(ctx.server());
                 ctx.equal(1, ctx.sent(player[0], UserContentPacket.class).size(), "slides sent after switching the overlay on");
                 ctx.equal(0, ctx.sent(player[0], SyncAchievementsPacket.class).size(), "achievements sent with the overlay on");
-                ctx.config().getSummary().enabled = true;
+                ctx.config().getUi().showSummary = true;
                 MTServer.syncConfig(ctx.server());
                 MTServer.syncConfig(ctx.server());
                 ctx.equal(1, ctx.sent(player[0], UserContentPacket.class).size(), "slides sent in total");

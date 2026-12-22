@@ -109,12 +109,12 @@ final class HudClientTests {
     }
 
     static void comfortTooltip(ClientTestContext test) {
-        test.config(config -> config.getUi().showComfortTooltip = false);
+        test.config(config -> config.getPersonal().showComfortTooltip = false);
         test.then(() -> test.player().lookAt(EntityAnchorArgument.Anchor.EYES, ClientTestWorld.BED_CENTER));
         test.hold(test.minecraft.options.keyShift);
         test.idle(HEALTH_BLINK);
         List<Picture> without = test.keep(() -> test.picture("option-off"));
-        test.config(config -> config.getUi().showComfortTooltip = true);
+        test.config(config -> config.getPersonal().showComfortTooltip = true);
         test.idle(HEALTH_BLINK);
         test.then(() -> test.checkChanged("the tooltip is shown", without.getFirst(), test.picture("shown"), ABOVE_HOTBAR, true));
         test.config(config -> config.getComfort().enabled = false);

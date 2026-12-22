@@ -58,12 +58,12 @@ final class ConfigOptions {
         ConfigOptions options = new ConfigOptions(page, editable, changed, showOverlay);
         switch (tab) {
             case OVERLAY -> options.overlay(draft.getSleepOverlay());
-            case INTERFACE -> options.ui(draft.getUi(), draft.getSummary());
-            case SCORING -> options.scoring(draft.getScoring(), draft.getMvp(), draft.getExperience());
+            case INTERFACE -> options.ui(draft.getUi());
+            case SCORING -> options.scoring(draft.getScoring());
             case COMFORT -> options.comfort(draft.getComfort());
             case SERVER -> options.server(draft.getServer());
             case INTEGRATIONS -> options.integrations(draft.getIntegrations());
-            case PERSONAL -> options.personal(draft.getUi());
+            case PERSONAL -> options.personal(draft.getPersonal());
             default -> {}
         }
     }
@@ -110,10 +110,10 @@ final class ConfigOptions {
         });
     }
 
-    private void ui(MidnightThoughtsConfig.UISettings ui, MidnightThoughtsConfig.SummarySettings summary) {
+    private void ui(MidnightThoughtsConfig.UISettings ui) {
         choice("theme", MidnightThoughtsConfig.THEMES, THEME_PREFIX, ui.theme, value -> ui.theme = value);
         section("summary");
-        flag("enable_daily_summary", summary.enabled, value -> summary.enabled = value);
+        flag("enable_daily_summary", ui.showSummary, value -> ui.showSummary = value);
         section("well_rested_hud");
         flag("hide_well_rested_hud", ui.hideWellRestedHud, value -> ui.hideWellRestedHud = value);
         under(() -> !ui.hideWellRestedHud, () -> {
@@ -129,14 +129,14 @@ final class ConfigOptions {
                 value -> ui.sleepingPlayersHudPosition = value));
     }
 
-    private void personal(MidnightThoughtsConfig.UISettings ui) {
+    private void personal(MidnightThoughtsConfig.PersonalSettings personal) {
         slider("summary_scale", MidnightThoughtsConfig.SUMMARY_SCALE_AUTO, MidnightThoughtsConfig.SUMMARY_SCALE_MAX,
-                ui.summaryScale,
+                personal.summaryScale,
                 value -> value == MidnightThoughtsConfig.SUMMARY_SCALE_AUTO
                         ? Component.translatable(SUMMARY_SCALE_AUTO_KEY)
                         : Component.translatable(SCALE_KEY, value),
-                value -> ui.summaryScale = value);
-        flag("show_comfort_tooltip", ui.showComfortTooltip, value -> ui.showComfortTooltip = value);
+                value -> personal.summaryScale = value);
+        flag("show_comfort_tooltip", personal.showComfortTooltip, value -> personal.showComfortTooltip = value);
     }
 
     private void integrations(MidnightThoughtsConfig.IntegrationSettings integrations) {
@@ -145,8 +145,9 @@ final class ConfigOptions {
                 value -> integrations.eclipticSeasons = value);
     }
 
-    private void scoring(MidnightThoughtsConfig.ScoringSettings scoring, MidnightThoughtsConfig.MvpSettings mvp,
-            MidnightThoughtsConfig.ExperienceSettings experience) {
+    private void scoring(MidnightThoughtsConfig.ScoringSettings scoring) {
+        MidnightThoughtsConfig.MvpSettings mvp = scoring.mvp;
+        MidnightThoughtsConfig.ExperienceSettings experience = scoring.experience;
         under(() -> mvp.enabled || experience.enabled, () -> {
             section("scoring");
             number("points_distance", null, 0, MidnightThoughtsConfig.POINTS_MAX, scoring.pointsPerDistance100,

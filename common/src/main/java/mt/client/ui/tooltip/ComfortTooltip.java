@@ -122,7 +122,7 @@ public final class ComfortTooltip {
     private static boolean wanted(Minecraft minecraft) {
         return minecraft.screen == null && minecraft.player != null && !minecraft.player.isSleeping()
                 && minecraft.options.keyShift.isDown()
-                && MidnightThoughtsConfig.getInstance().getUi().showComfortTooltip
+                && MidnightThoughtsConfig.getInstance().getPersonal().showComfortTooltip
                 && MidnightThoughtsConfig.getInstance().isComfortEnabled();
     }
 

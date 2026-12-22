@@ -7,49 +7,59 @@ import com.google.gson.JsonParser;
 import java.util.List;
 
 final class ConfigMigration {
-    private static final List<String> POINTS = List.of("pointsPerDistance100", "pointsPerBlock", "pointsPerMob",
-            "pointsPerJump10", "penaltyPerDeath");
+    private static final List<Move> MOVES = List.of(
+            new Move("sleepOverlay.enableOverlay", "sleepOverlay.enabled"),
+            new Move("sleepOverlay.enableDailySummaryScreen", "ui.showSummary"),
+            new Move("ui.summaryScale", "personal.summaryScale"),
+            new Move("ui.showComfortTooltip", "personal.showComfortTooltip"),
+            new Move("mvp.pointsPerDistance100", "scoring.pointsPerDistance100"),
+            new Move("mvp.pointsPerBlock", "scoring.pointsPerBlock"),
+            new Move("mvp.pointsPerMob", "scoring.pointsPerMob"),
+            new Move("mvp.pointsPerJump10", "scoring.pointsPerJump10"),
+            new Move("mvp.penaltyPerDeath", "scoring.penaltyPerDeath"),
+            new Move("mvp.mvpWellRestedDurationMinutes", "mvp.wellRestedDurationMinutes"),
+            new Move("mvp", "scoring.mvp"),
+            new Move("experience", "scoring.experience"));
+
+    private record Move(String from, String to) {}
 
     private ConfigMigration() {}
 
     static String upgrade(String text) {
         if (!(JsonParser.parseString(text) instanceof JsonObject root)) return text;
-        if (root.get("mvp") instanceof JsonObject mvp) {
-            rename(mvp, "mvpWellRestedDurationMinutes", "wellRestedDurationMinutes");
-            movePoints(root, mvp);
-        }
-        if (root.get("sleepOverlay") instanceof JsonObject overlay) {
-            rename(overlay, "enableOverlay", "enabled");
-            splitOverlay(root, overlay);
-        }
+        splitNightmareGlow(root);
+        for (Move move : MOVES) apply(root, move);
         return root.toString();
     }
 
-    private static void rename(JsonObject section, String from, String to) {
-        JsonElement value = section.remove(from);
-        if (value != null && !section.has(to)) section.add(to, value);
-    }
-
-    private static void movePoints(JsonObject root, JsonObject mvp) {
-        JsonObject scoring = new JsonObject();
-        for (String key : POINTS) {
-            JsonElement points = mvp.remove(key);
-            if (points != null) scoring.add(key, points);
-        }
-        if (!scoring.isEmpty() && !root.has("scoring")) root.add("scoring", scoring);
-    }
-
-    private static void splitOverlay(JsonObject root, JsonObject overlay) {
-        JsonElement summary = overlay.remove("enableDailySummaryScreen");
-        if (summary != null && !root.has("summary")) {
-            JsonObject section = new JsonObject();
-            section.add("enabled", summary);
-            root.add("summary", section);
-        }
-
+    private static void splitNightmareGlow(JsonObject root) {
+        if (!(root.get("sleepOverlay") instanceof JsonObject overlay)) return;
         JsonElement starDust = overlay.get("enableStarDust");
-        if (starDust != null && !overlay.has("enableNightmareGlow")) {
-            overlay.add("enableNightmareGlow", starDust);
-        }
+        if (starDust != null && !overlay.has("enableNightmareGlow")) overlay.add("enableNightmareGlow", starDust);
+    }
+
+    private static void apply(JsonObject root, Move move) {
+        JsonObject source = section(root, move.from);
+        JsonElement value = source == null ? null : source.remove(key(move.from));
+        if (value == null) return;
+        createSection(root, move.to);
+        JsonObject target = section(root, move.to);
+        if (target != null && !target.has(key(move.to))) target.add(key(move.to), value);
+    }
+
+    private static JsonObject section(JsonObject root, String path) {
+        int dot = path.indexOf('.');
+        if (dot < 0) return root;
+        return root.get(path.substring(0, dot)) instanceof JsonObject section ? section : null;
+    }
+
+    private static void createSection(JsonObject root, String path) {
+        String name = path.substring(0, path.indexOf('.'));
+        JsonElement present = root.get(name);
+        if (present == null || present.isJsonNull()) root.add(name, new JsonObject());
+    }
+
+    private static String key(String path) {
+        return path.substring(path.indexOf('.') + 1);
     }
 }

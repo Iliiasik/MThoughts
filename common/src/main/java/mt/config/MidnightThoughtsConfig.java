@@ -72,14 +72,12 @@ public final class MidnightThoughtsConfig {
     private static MidnightThoughtsConfig instance;
 
     private SleepOverlaySettings sleepOverlay = new SleepOverlaySettings();
-    private SummarySettings summary = new SummarySettings();
     private WellRestedSettings wellRested = new WellRestedSettings();
     private ScoringSettings scoring = new ScoringSettings();
-    private MvpSettings mvp = new MvpSettings();
-    private ExperienceSettings experience = new ExperienceSettings();
     private ComfortSettings comfort = new ComfortSettings();
     private ServerSettings server = new ServerSettings();
     private UISettings ui = new UISettings();
+    private PersonalSettings personal = new PersonalSettings();
     private IntegrationSettings integrations = new IntegrationSettings();
 
     private MidnightThoughtsConfig() {}
@@ -155,24 +153,23 @@ public final class MidnightThoughtsConfig {
     public void resetSection(String section) {
         switch (section) {
             case "sleepOverlay" -> sleepOverlay = new SleepOverlaySettings();
-            case "scoring" -> {
-                scoring = new ScoringSettings();
-                mvp = new MvpSettings();
-                experience = new ExperienceSettings();
-            }
+            case "scoring" -> scoring = new ScoringSettings();
             case "comfort" -> comfort = new ComfortSettings();
             case "server" -> server = new ServerSettings();
             case "integrations" -> integrations = new IntegrationSettings();
             case "wellRested" -> wellRested = new WellRestedSettings();
-            case "ui" -> {
-                UISettings fresh = new UISettings();
-                fresh.copyPersonal(ui);
-                ui = fresh;
-                summary = new SummarySettings();
-            }
-            case "personal" -> ui.copyPersonal(new UISettings());
+            case "ui" -> ui = new UISettings();
+            case "personal" -> personal = new PersonalSettings();
             default -> {}
         }
+    }
+
+    public void copyPersonal(MidnightThoughtsConfig other) {
+        personal = GSON.fromJson(GSON.toJson(other.personal), PersonalSettings.class);
+    }
+
+    public boolean samePersonal(MidnightThoughtsConfig other) {
+        return GSON.toJson(personal).equals(GSON.toJson(other.personal));
     }
 
     public static MidnightThoughtsConfig defaults() {
@@ -218,14 +215,12 @@ public final class MidnightThoughtsConfig {
             return;
         }
         instance.sleepOverlay = fresh.sleepOverlay;
-        instance.summary = fresh.summary;
         instance.wellRested = fresh.wellRested;
         instance.scoring = fresh.scoring;
-        instance.mvp = fresh.mvp;
-        instance.experience = fresh.experience;
         instance.comfort = fresh.comfort;
         instance.server = fresh.server;
         instance.ui = fresh.ui;
+        instance.personal = fresh.personal;
         instance.integrations = fresh.integrations;
     }
 
@@ -240,15 +235,15 @@ public final class MidnightThoughtsConfig {
 
     private void validate() {
         if (sleepOverlay == null) sleepOverlay = new SleepOverlaySettings();
-        if (summary == null) summary = new SummarySettings();
         if (wellRested == null) wellRested = new WellRestedSettings();
         if (scoring == null) scoring = new ScoringSettings();
-        if (mvp == null) mvp = new MvpSettings();
-        if (experience == null) experience = new ExperienceSettings();
+        if (scoring.mvp == null) scoring.mvp = new MvpSettings();
+        if (scoring.experience == null) scoring.experience = new ExperienceSettings();
         if (comfort == null) comfort = new ComfortSettings();
         if (comfort.weights == null) comfort.weights = new ComfortWeights();
         if (server == null) server = new ServerSettings();
         if (ui == null) ui = new UISettings();
+        if (personal == null) personal = new PersonalSettings();
         if (integrations == null) integrations = new IntegrationSettings();
 
         MidnightThoughtsConfigValidation.apply(this);
@@ -267,14 +262,14 @@ public final class MidnightThoughtsConfig {
     }
 
     public SleepOverlaySettings getSleepOverlay() { return sleepOverlay; }
-    public SummarySettings getSummary() { return summary; }
     public WellRestedSettings getWellRested() { return wellRested; }
     public ScoringSettings getScoring() { return scoring; }
-    public MvpSettings getMvp() { return mvp; }
-    public ExperienceSettings getExperience() { return experience; }
+    public MvpSettings getMvp() { return scoring.mvp; }
+    public ExperienceSettings getExperience() { return scoring.experience; }
     public ComfortSettings getComfort() { return comfort; }
     public ServerSettings getServer() { return server; }
     public UISettings getUi() { return ui; }
+    public PersonalSettings getPersonal() { return personal; }
     public IntegrationSettings getIntegrations() { return integrations; }
 
     public String getWellRestedHudPosition() {
@@ -334,7 +329,7 @@ public final class MidnightThoughtsConfig {
     }
 
     public boolean isEnableDailySummaryScreen() {
-        return synced(SyncConfigPacket::enableDailySummaryScreen, summary.enabled);
+        return synced(SyncConfigPacket::enableDailySummaryScreen, ui.showSummary);
     }
 
     public boolean isUserContentReplaces() {
@@ -425,10 +420,6 @@ public final class MidnightThoughtsConfig {
         public float imageScale = 1.0f;
     }
 
-    public static class SummarySettings {
-        public boolean enabled = true;
-    }
-
     public static class WellRestedSettings {
         public boolean enabled = true;
         public Map<String, WellRestedLevel> levels = new HashMap<>();
@@ -514,6 +505,8 @@ public final class MidnightThoughtsConfig {
         public int pointsPerMob = 15;
         public int pointsPerJump10 = 1;
         public int penaltyPerDeath = 30;
+        public MvpSettings mvp = new MvpSettings();
+        public ExperienceSettings experience = new ExperienceSettings();
     }
 
     public static class MvpSettings {
@@ -561,21 +554,16 @@ public final class MidnightThoughtsConfig {
 
     public static class UISettings {
         public String theme = "classic";
+        public boolean showSummary = true;
         public String wellRestedHudPosition = HUD_POSITION_LEFT;
         public String wellRestedHudStyle = HUD_STYLE_MOONLIGHT;
         public boolean hideWellRestedHud = false;
         public boolean hideSleepingPlayersHud = false;
         public String sleepingPlayersHudPosition = HUD_POSITION_LEFT;
+    }
+
+    public static class PersonalSettings {
         public int summaryScale = 1;
         public boolean showComfortTooltip = true;
-
-        public void copyPersonal(UISettings other) {
-            summaryScale = other.summaryScale;
-            showComfortTooltip = other.showComfortTooltip;
-        }
-
-        public boolean samePersonal(UISettings other) {
-            return summaryScale == other.summaryScale && showComfortTooltip == other.showComfortTooltip;
-        }
     }
 }

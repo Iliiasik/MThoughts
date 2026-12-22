@@ -22,7 +22,7 @@ public class DailyStatsManager {
 
     private static boolean statsNeeded() {
         MidnightThoughtsConfig config = MidnightThoughtsConfig.getInstance();
-        return config.getSummary().enabled || config.getMvp().enabled || config.getExperience().enabled;
+        return config.getUi().showSummary || config.getMvp().enabled || config.getExperience().enabled;
     }
 
     private static void switchCounting(MinecraftServer server) {
@@ -65,7 +65,7 @@ public class DailyStatsManager {
 
     public static void showDailySummaryAndReset(MinecraftServer server, Set<UUID> sleepingPlayers) {
         boolean counted = statsNeeded();
-        boolean summary = MidnightThoughtsConfig.getInstance().getSummary().enabled;
+        boolean summary = MidnightThoughtsConfig.getInstance().getUi().showSummary;
         List<Sleeper> sleepers = new ArrayList<>();
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             if (sleepingPlayers.contains(player.getUUID())) sleepers.add(Sleeper.of(server, player, counted));

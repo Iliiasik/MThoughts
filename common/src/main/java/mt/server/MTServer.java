@@ -40,7 +40,7 @@ public final class MTServer {
     }
 
     private static boolean achievementsUsed() {
-        return MidnightThoughtsConfig.getInstance().getSummary().enabled;
+        return MidnightThoughtsConfig.getInstance().getUi().showSummary;
     }
 
     public static void tick(MinecraftServer server) {

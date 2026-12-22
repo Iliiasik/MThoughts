@@ -142,7 +142,7 @@ public final class ConfigEditing {
         }
         if (data.config != null) {
             if (!server.isSingleplayerOwner(player.getGameProfile())) {
-                data.config.getUi().copyPersonal(MidnightThoughtsConfig.getInstance().getUi());
+                data.config.copyPersonal(MidnightThoughtsConfig.getInstance());
             }
             if (data.backup) MidnightThoughtsConfig.backupCurrent();
             MidnightThoughtsConfig.applyEdited(data.config);

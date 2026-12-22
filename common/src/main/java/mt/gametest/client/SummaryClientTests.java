@@ -26,7 +26,7 @@ final class SummaryClientTests {
     }
 
     static void disabled(ClientTestContext test) {
-        test.config(config -> config.getSummary().enabled = false);
+        test.config(config -> config.getUi().showSummary = false);
         ClientTestWorld.fallAsleep(test, true);
         test.waitFor("the night to end", NIGHT_TIMEOUT, () -> !test.player().isSleeping());
         test.idle(COUNTING);

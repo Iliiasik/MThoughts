@@ -53,7 +53,7 @@ public record SyncConfigPacket(
                 o.specialSlideChance,
                 o.enabled,
                 o.enableImage,
-                cfg.getSummary().enabled,
+                ui.showSummary,
                 o.userContentReplaces,
                 o.hideChatWhenSleeping,
                 ui.theme,

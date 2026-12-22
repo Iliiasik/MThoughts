@@ -113,9 +113,9 @@ final class EditSession {
         if (data == null || data.config == null) return false;
         if (data.slides == null) data.slides = new LinkedHashMap<>();
         if (data.achievements == null) data.achievements = new ArrayList<>();
-        data.config.getUi().copyPersonal(port.localConfig().getUi());
+        data.config.copyPersonal(port.localConfig());
         EditorDraft fresh = EditorDraft.of(data);
-        fresh.config.getUi().copyPersonal(draft.config.getUi());
+        fresh.config.copyPersonal(draft.config);
         if (fresh.dirty()) fresh.touch();
         draft = fresh;
         revision = packet.revision();
@@ -237,7 +237,7 @@ final class EditSession {
 
     void resetAll() {
         MidnightThoughtsConfig fresh = MidnightThoughtsConfig.defaults();
-        if (mode == Mode.EDIT && !port.hostsWorld()) fresh.getUi().copyPersonal(draft.config.getUi());
+        if (mode == Mode.EDIT && !port.hostsWorld()) fresh.copyPersonal(draft.config);
         draft.config = fresh;
         draft.backup = true;
         draft.touch();
@@ -254,18 +254,18 @@ final class EditSession {
 
     private boolean personalDirty() {
         MidnightThoughtsConfig saved = draft.savedConfig();
-        return saved == null || !draft.config.getUi().samePersonal(saved.getUi());
+        return saved == null || !draft.config.samePersonal(saved);
     }
 
     private void savePersonal() {
         MidnightThoughtsConfig local = port.localConfig().copy();
-        local.getUi().copyPersonal(draft.config.getUi());
+        local.copyPersonal(draft.config);
         port.applyConfig(local);
     }
 
     private static String serverPart(MidnightThoughtsConfig config) {
         MidnightThoughtsConfig copy = config.copy();
-        copy.getUi().copyPersonal(new MidnightThoughtsConfig.UISettings());
+        copy.resetSection(ConfigTab.PERSONAL.section());
         return copy.toJson();
     }
 }

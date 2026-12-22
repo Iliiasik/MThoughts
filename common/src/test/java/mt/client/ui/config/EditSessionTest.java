@@ -136,7 +136,7 @@ class EditSessionTest {
     }
 
     private static void changePersonal(EditSession session) {
-        session.draft().config.getUi().summaryScale = 3;
+        session.draft().config.getPersonal().summaryScale = 3;
         session.draft().touch();
     }
 
@@ -230,7 +230,7 @@ class EditSessionTest {
         changePersonal(session);
         session.onSnapshot(new ConfigSnapshotPacket(2, true, data().toJson()));
 
-        assertEquals(3, session.draft().config.getUi().summaryScale);
+        assertEquals(3, session.draft().config.getPersonal().summaryScale);
         assertTrue(session.hasUnsavedChanges());
     }
 
@@ -389,7 +389,7 @@ class EditSessionTest {
         assertEquals(EditSession.Outcome.DONE, session.save());
         assertTrue(port.uploads.isEmpty(), "personal settings never go to the server");
         assertEquals(1, port.applied.size());
-        assertEquals(3, port.applied.getFirst().getUi().summaryScale);
+        assertEquals(3, port.applied.getFirst().getPersonal().summaryScale);
         assertFalse(session.hasUnsavedChanges());
     }
 
@@ -411,14 +411,14 @@ class EditSessionTest {
         EditSession session = remote(port, true);
         changePersonal(session);
         session.resetAll();
-        assertEquals(3, session.draft().config.getUi().summaryScale);
+        assertEquals(3, session.draft().config.getPersonal().summaryScale);
 
         FakePort hostPort = new FakePort();
         hostPort.host = true;
         EditSession hosted = remote(hostPort, true);
         changePersonal(hosted);
         hosted.resetAll();
-        assertEquals(1, hosted.draft().config.getUi().summaryScale);
+        assertEquals(1, hosted.draft().config.getPersonal().summaryScale);
     }
 
     @Test
@@ -626,13 +626,13 @@ class EditSessionTest {
     @Test
     void snapshotMeasuresPersonalSettingsAgainstTheLocalConfig() {
         FakePort port = new FakePort();
-        port.local.getUi().summaryScale = 4;
+        port.local.getPersonal().summaryScale = 4;
         EditorData mine = data();
-        mine.config.getUi().summaryScale = 4;
+        mine.config.getPersonal().summaryScale = 4;
         EditSession session = new EditSession(port, EditorDraft.of(mine), true);
         session.onSnapshot(new ConfigSnapshotPacket(1, true, data().toJson()));
 
-        assertEquals(4, session.draft().config.getUi().summaryScale);
+        assertEquals(4, session.draft().config.getPersonal().summaryScale);
         assertFalse(session.hasUnsavedChanges(), "the server's copy of personal settings is not an edit");
     }
 
