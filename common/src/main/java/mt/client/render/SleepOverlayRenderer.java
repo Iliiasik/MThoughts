@@ -135,7 +135,11 @@ public class SleepOverlayRenderer {
     }
 
     public void tick() {
-        if (!config.isEnableOverlay()) return;
+        if (!config.isEnableOverlay()) {
+            switchOff();
+            return;
+        }
+        slideService.prepare();
         warmTextures();
 
         long now = Util.getMillis();
@@ -153,6 +157,12 @@ public class SleepOverlayRenderer {
         }
     }
 
+    private void switchOff() {
+        if (presence.visible()) onSleepEnd();
+        presence.reset();
+        slideService.release();
+    }
+
     private void warmTextures() {
         if (texturesWarm) return;
         TextureManager textures = Minecraft.getInstance().getTextureManager();
@@ -160,7 +170,7 @@ public class SleepOverlayRenderer {
         textures.getTexture(PROGRESS_TEXTURE);
         textures.getTexture(NIGHTMARE_PROGRESS_TEXTURE);
         for (ResourceLocation moon : MOON_PHASE_TEXTURES) textures.getTexture(moon);
-        SpaceField.warmTextures(textures);
+        if (config.isEnableSpaceObjects()) SpaceField.warmTextures(textures);
         texturesWarm = true;
     }
 
@@ -188,7 +198,7 @@ public class SleepOverlayRenderer {
 
     private void onSleepStart(long now) {
         MTClientNetwork.sendToServer(new RequestMoonPhasePacket());
-        prewarmSummaryHeads();
+        if (config.isEnableDailySummaryScreen()) prewarmSummaryHeads();
         isNightmareOverlay = WellRestedClientState.isNightmareMode();
         startSlides(now);
     }
@@ -290,7 +300,7 @@ public class SleepOverlayRenderer {
                 showProgress ? progressTop : -1, progressHeight, progressScale);
 
         if (isNightmareOverlay) {
-            if (config.isEnableStarDust()) {
+            if (config.isEnableNightmareGlow()) {
                 nightmareField.render(context, w, h, overlayAlpha);
             }
         } else {

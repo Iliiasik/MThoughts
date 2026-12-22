@@ -148,7 +148,7 @@ final class OverlayPreview {
                 o.showSlideProgress ? progressTop : -1, progressHeight, progressScale);
 
         if (nightmare) {
-            if (o.enableStarDust) nightmares.render(graphics, w, h, presence);
+            if (o.enableNightmareGlow) nightmares.render(graphics, w, h, presence);
         } else {
             if (o.enableSpaceObjects) {
                 space.layout(w, h, base, zones);

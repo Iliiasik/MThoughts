@@ -20,20 +20,12 @@ public class DailyPlayerStats {
             Stats.MINECART_ONE_CM, Stats.AVIATE_ONE_CM, Stats.STRIDER_ONE_CM);
 
     private final UUID playerUuid;
-    private Totals base = Totals.ZERO;
-    private boolean hasLoadedFromFile = false;
+    private Totals base;
 
-    public DailyPlayerStats(UUID playerUuid) {
-        this.playerUuid = playerUuid;
-    }
-
-    public void loadFromStorage(MinecraftServer server) {
-        if (hasLoadedFromFile) return;
-        StatsStorage.SavedPlayerStats saved = StatsStorage.loadPlayerStats(server, playerUuid);
-        if (saved != null) {
-            base = Totals.of(saved);
-            hasLoadedFromFile = true;
-        }
+    public DailyPlayerStats(ServerPlayer player) {
+        this.playerUuid = player.getUUID();
+        StatsStorage.SavedPlayerStats saved = StatsStorage.loadPlayerStats(player.server, playerUuid);
+        this.base = saved != null && saved.hasBase ? Totals.of(saved) : Totals.of(player.getStats());
     }
 
     public void saveToStorage(MinecraftServer server) {
@@ -58,11 +50,11 @@ public class DailyPlayerStats {
             int deaths,
             int jumps,
             int damageDealt
-    ) {}
+    ) {
+        static final DailyDelta NONE = new DailyDelta(0, 0, 0, 0, 0, 0);
+    }
 
     private record Totals(int blocks, int distance, int mobs, int deaths, int jumps, int damage) {
-        static final Totals ZERO = new Totals(0, 0, 0, 0, 0, 0);
-
         static Totals of(StatsCounter stats) {
             return new Totals(
                     blocksMined(stats),
@@ -79,6 +71,7 @@ public class DailyPlayerStats {
         }
 
         void writeTo(StatsStorage.SavedPlayerStats saved) {
+            saved.hasBase = true;
             saved.baseBlocksDestroyed = blocks;
             saved.baseDistanceWalked = distance;
             saved.baseMobsKilled = mobs;

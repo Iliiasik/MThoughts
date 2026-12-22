@@ -27,6 +27,12 @@ neoForge {
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
             gameDirectory = this.mkdir(this.file('runs/gametest'))
         }
+        clientTest {
+            client()
+            systemProperty 'midnightthoughts.clientTests', providers.gradleProperty('clientTests').getOrElse('all')
+            programArguments.addAll('--width', '1920', '--height', '1080')
+            gameDirectory = this.mkdir(this.file('runs/clienttest'))
+        }
     }
 
     mods {

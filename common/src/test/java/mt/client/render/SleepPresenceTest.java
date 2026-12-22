@@ -123,4 +123,17 @@ class SleepPresenceTest {
             assertTrue(presence.presence() >= 0f && presence.presence() <= 1f, "presence at " + time);
         }
     }
+
+    @Test
+    void switchingTheOverlayOffHidesItAtOnce() {
+        SleepPresence presence = asleep();
+        presence.fade(START + FADE_IN, Phase.ASLEEP, FADE_IN, FADE_OUT);
+        assertTrue(presence.showing());
+
+        presence.reset();
+
+        assertFalse(presence.visible());
+        assertFalse(presence.showing());
+        assertEquals(0f, presence.presence());
+    }
 }

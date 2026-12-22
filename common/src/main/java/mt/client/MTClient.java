@@ -93,7 +93,7 @@ public final class MTClient {
     public static void reloadSlides(ResourceManager manager) {
         if (slideRepository == null) return;
         slideRepository.clearCache();
-        slideRepository.loadAllSlides(manager);
+        if (MidnightThoughtsConfig.getInstance().isEnableOverlay()) slideRepository.loadAllSlides(manager);
     }
 
     public static void onDisconnect() {

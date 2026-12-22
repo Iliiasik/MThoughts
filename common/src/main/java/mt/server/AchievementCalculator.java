@@ -113,13 +113,13 @@ public class AchievementCalculator {
     }
 
     public static int score(PlayerSummaryData player) {
-        MidnightThoughtsConfig.MvpSettings mvp = CONFIG.getMvp();
+        MidnightThoughtsConfig.ScoringSettings scoring = CONFIG.getScoring();
         int score = 0;
-        score += (player.distanceWalked() / 100) / 100 * mvp.pointsPerDistance100;
-        score += player.blocksDestroyed() * mvp.pointsPerBlock;
-        score += player.mobsKilled() * mvp.pointsPerMob;
-        score += player.jumps() / 10 * mvp.pointsPerJump10;
-        score -= player.deaths() * mvp.penaltyPerDeath;
+        score += (player.distanceWalked() / 100) / 100 * scoring.pointsPerDistance100;
+        score += player.blocksDestroyed() * scoring.pointsPerBlock;
+        score += player.mobsKilled() * scoring.pointsPerMob;
+        score += player.jumps() / 10 * scoring.pointsPerJump10;
+        score -= player.deaths() * scoring.penaltyPerDeath;
         return Math.max(0, score);
     }
 

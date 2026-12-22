@@ -465,7 +465,7 @@ public class MidnightThoughtsConfigScreen extends Screen {
         int x = left + (columnWidth - previewWidth) / 2;
         int top = area.top() + Math.max(0, (column - previewHeight * 2 - GRID_GAP) / 2);
         MidnightThoughtsConfig.SleepOverlaySettings overlay = session.draft().config.getSleepOverlay();
-        Reveal lit = new Reveal(() -> overlay.enableOverlay, ConfigStyle.DIM_MS);
+        Reveal lit = new Reveal(() -> overlay.enabled, ConfigStyle.DIM_MS);
         int lower = top + previewHeight + GRID_GAP;
         view.painters.add((graphics, mouseX, mouseY, alpha) -> {
             int dim = ConfigStyle.argb(ConfigStyle.SKY_DEEP, alpha * (1.0f - ConfigStyle.DISABLED) * (1.0f - (float) lit.getAsDouble()));

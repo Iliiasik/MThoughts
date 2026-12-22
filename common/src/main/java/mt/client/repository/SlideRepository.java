@@ -125,9 +125,8 @@ public class SlideRepository {
         }
     }
 
-    private void ensureLoaded() {
+    public void ensureLoaded() {
         if (!slideCache.isEmpty()) return;
-        LOGGER.warn("Slides were requested before the resource reload finished, loading them now");
         loadAllSlides(Minecraft.getInstance().getResourceManager());
     }
 

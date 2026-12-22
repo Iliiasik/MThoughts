@@ -20,7 +20,7 @@ class SyncConfigPacketTest {
             "magic",
             "bar",
             "amber",
-            true, true, false, true, false, 0.75f, 1.25f, true, true, false, 300, 200
+            true, true, false, true, false, 0.75f, 1.25f, true, true, false, 300, 200, false, "right", true
     );
 
     private static SyncConfigPacket roundTrip(SyncConfigPacket packet) {
@@ -51,7 +51,7 @@ class SyncConfigPacketTest {
                 0.0f, 0.5f, 1.0f, 0.25f,
                 value, value, value, value, value,
                 "magic", "bar", "amber",
-                value, value, value, value, value, 0.75f, 1.25f, value, value, value, 5, 6
+                value, value, value, value, value, 0.75f, 1.25f, value, value, value, 5, 6, value, "left", value
         );
     }
 
@@ -61,7 +61,7 @@ class SyncConfigPacketTest {
                 0.1f, 0.2f, 0.3f, 0.4f,
                 true, false, true, false, true,
                 theme, "bar", "amber",
-                true, true, false, true, false, 0.75f, 1.25f, true, true, false, 300, 200
+                true, true, false, true, false, 0.75f, 1.25f, true, true, false, 300, 200, false, "right", true
         );
     }
 
@@ -71,7 +71,7 @@ class SyncConfigPacketTest {
                 0.1f, 0.2f, 0.3f, 0.4f,
                 true, false, true, false, true,
                 "magic", position, "amber",
-                true, true, false, true, false, 0.75f, 1.25f, true, true, false, 300, 200
+                true, true, false, true, false, 0.75f, 1.25f, true, true, false, 300, 200, false, "right", true
         );
     }
 
@@ -81,7 +81,7 @@ class SyncConfigPacketTest {
                 0.1f, 0.2f, 0.3f, 0.4f,
                 true, false, true, false, true,
                 "magic", "bar", style,
-                true, true, false, true, false, 0.75f, 1.25f, true, true, false, 300, 200
+                true, true, false, true, false, 0.75f, 1.25f, true, true, false, 300, 200, false, "right", true
         );
     }
 
@@ -95,7 +95,7 @@ class SyncConfigPacketTest {
 
     @Test
     void theRecordStillCarriesEveryConfiguredValue() {
-        assertEquals(28, SyncConfigPacket.class.getRecordComponents().length,
+        assertEquals(31, SyncConfigPacket.class.getRecordComponents().length,
                 "a config field was added or removed without updating the wire format");
     }
 
@@ -140,12 +140,13 @@ class SyncConfigPacketTest {
 
         int sixVarInts = 2 + 2 + 2 + 2 + 2 + 2;
         int sixFloats = 6 * 4;
-        int thirteenBooleans = 13;
+        int fifteenBooleans = 15;
         int theme = 1 + "magic".getBytes(StandardCharsets.UTF_8).length;
         int hudPosition = 1 + "bar".getBytes(StandardCharsets.UTF_8).length;
         int hudStyle = 1 + "amber".getBytes(StandardCharsets.UTF_8).length;
+        int sleepingHudPosition = 1 + "right".getBytes(StandardCharsets.UTF_8).length;
 
-        assertEquals(sixVarInts + sixFloats + thirteenBooleans + theme + hudPosition + hudStyle,
+        assertEquals(sixVarInts + sixFloats + fifteenBooleans + theme + hudPosition + hudStyle + sleepingHudPosition,
                 buf.readableBytes(),
                 "wire format changed, bump the protocol version before shipping this");
     }
@@ -167,7 +168,8 @@ class SyncConfigPacketTest {
                 Float.MIN_VALUE, Float.MAX_VALUE, -0.0f, 1.0E-10f,
                 true, false, true, false, true,
                 "classic", "left", "moonlight",
-                true, true, false, true, false, -0.0f, 1.0E-10f, false, false, true, Integer.MIN_VALUE, Integer.MAX_VALUE
+                true, true, false, true, false, -0.0f, 1.0E-10f, false, false, true, Integer.MIN_VALUE, Integer.MAX_VALUE,
+                true, "left", false
         );
 
         assertEquals(packet, roundTrip(packet));

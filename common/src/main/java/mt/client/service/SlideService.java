@@ -24,6 +24,14 @@ public class SlideService {
         this.config = config;
     }
 
+    public void prepare() {
+        slideRepository.ensureLoaded();
+    }
+
+    public void release() {
+        slideRepository.clearCache();
+    }
+
     public Slide next(String language, SlideCategory category) {
         List<Slide> builtIn = slideRepository.getSlidesByCategory(language, category);
         List<Slide> custom = custom(language, category);

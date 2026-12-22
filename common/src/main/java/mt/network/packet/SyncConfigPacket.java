@@ -33,7 +33,10 @@ public record SyncConfigPacket(
         boolean sereneSeasonsIntegration,
         boolean eclipticSeasonsIntegration,
         int overlayFadeInMs,
-        int overlayFadeOutMs
+        int overlayFadeOutMs,
+        boolean enableNightmareGlow,
+        String sleepingPlayersHudPosition,
+        boolean comfortEnabled
 ) implements MTPacket {
     public static SyncConfigPacket of(mt.config.MidnightThoughtsConfig cfg) {
         mt.config.MidnightThoughtsConfig.SleepOverlaySettings o = cfg.getSleepOverlay();
@@ -48,9 +51,9 @@ public record SyncConfigPacket(
                 o.textOpacity,
                 o.imageOpacity,
                 o.specialSlideChance,
-                o.enableOverlay,
+                o.enabled,
                 o.enableImage,
-                o.enableDailySummaryScreen,
+                cfg.getSummary().enabled,
                 o.userContentReplaces,
                 o.hideChatWhenSleeping,
                 ui.theme,
@@ -67,7 +70,10 @@ public record SyncConfigPacket(
                 integrations.sereneSeasons,
                 integrations.eclipticSeasons,
                 o.overlayFadeInMs,
-                o.overlayFadeOutMs
+                o.overlayFadeOutMs,
+                o.enableNightmareGlow,
+                ui.sleepingPlayersHudPosition,
+                cfg.getComfort().enabled
         );
     }
 
@@ -103,7 +109,10 @@ public record SyncConfigPacket(
                 buf.readBoolean(),
                 buf.readBoolean(),
                 buf.readVarInt(),
-                buf.readVarInt()
+                buf.readVarInt(),
+                buf.readBoolean(),
+                buf.readUtf(),
+                buf.readBoolean()
         );
     }
 
@@ -137,6 +146,9 @@ public record SyncConfigPacket(
         buf.writeBoolean(eclipticSeasonsIntegration());
         buf.writeVarInt(overlayFadeInMs());
         buf.writeVarInt(overlayFadeOutMs());
+        buf.writeBoolean(enableNightmareGlow());
+        buf.writeUtf(sleepingPlayersHudPosition());
+        buf.writeBoolean(comfortEnabled());
     }
 
     @Override

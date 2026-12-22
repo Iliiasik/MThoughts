@@ -37,6 +37,11 @@ final class SleepPresence {
         return Change.NONE;
     }
 
+    void reset() {
+        visible = false;
+        presence = 0f;
+    }
+
     boolean visible() {
         return visible;
     }

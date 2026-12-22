@@ -25,6 +25,7 @@ final class ConfigOptions {
     private static final String SUMMARY_SCALE_AUTO_KEY = OPTION_PREFIX + "summary_scale.auto";
     private static final String THEME_PREFIX = "midnightthoughts.theme.";
     private static final String HUD_POSITION_PREFIX = OPTION_PREFIX + "hud_position.";
+    private static final String SLEEPING_HUD_POSITION_PREFIX = OPTION_PREFIX + "sleeping_hud_position.";
     private static final String HUD_STYLE_PREFIX = OPTION_PREFIX + "hud_style.";
 
     private static final float EXPERIENCE_STEPS = 100f;
@@ -57,8 +58,8 @@ final class ConfigOptions {
         ConfigOptions options = new ConfigOptions(page, editable, changed, showOverlay);
         switch (tab) {
             case OVERLAY -> options.overlay(draft.getSleepOverlay());
-            case INTERFACE -> options.ui(draft.getUi());
-            case MVP -> options.mvp(draft.getMvp(), draft.getExperience());
+            case INTERFACE -> options.ui(draft.getUi(), draft.getSummary());
+            case SCORING -> options.scoring(draft.getScoring(), draft.getMvp(), draft.getExperience());
             case COMFORT -> options.comfort(draft.getComfort());
             case SERVER -> options.server(draft.getServer());
             case INTEGRATIONS -> options.integrations(draft.getIntegrations());
@@ -68,9 +69,8 @@ final class ConfigOptions {
     }
 
     private void overlay(MidnightThoughtsConfig.SleepOverlaySettings o) {
-        flag("enable_daily_summary", o.enableDailySummaryScreen, value -> o.enableDailySummaryScreen = value);
-        flag("enable_overlay", o.enableOverlay, value -> o.enableOverlay = value);
-        under(() -> o.enableOverlay, () -> {
+        flag("enable_overlay", o.enabled, value -> o.enabled = value);
+        under(() -> o.enabled, () -> {
             section("image");
             flag("enable_image", o.enableImage, value -> o.enableImage = value);
             under(() -> o.enableImage, () -> {
@@ -78,8 +78,6 @@ final class ConfigOptions {
                 percent("image_scale", SCALE_MIN, SCALE_MAX, o.imageScale, value -> o.imageScale = value);
             });
             section("background");
-            flag("enable_star_dust", o.enableStarDust, value -> o.enableStarDust = value);
-            flag("enable_space_objects", o.enableSpaceObjects, value -> o.enableSpaceObjects = value);
             percent("overlay_opacity", 0, 100, o.overlayOpacity, value -> o.overlayOpacity = value);
             fade("overlay_fade_in", o.overlayFadeInMs, value -> o.overlayFadeInMs = value);
             fade("overlay_fade_out", o.overlayFadeOutMs, value -> o.overlayFadeOutMs = value);
@@ -89,6 +87,11 @@ final class ConfigOptions {
                 PageKit.option(page.block(PageKit.OPTION_HEIGHT, enabled), page.contentWidth(), name("overlay_fade_preview"),
                         Component.translatable(OPTION_PREFIX + "overlay_fade_preview" + TOOLTIP_SUFFIX), true, show);
             }
+            section("ordinary_night");
+            flag("enable_star_dust", o.enableStarDust, value -> o.enableStarDust = value);
+            flag("enable_space_objects", o.enableSpaceObjects, value -> o.enableSpaceObjects = value);
+            section("nightmares");
+            flag("enable_nightmare_glow", o.enableNightmareGlow, value -> o.enableNightmareGlow = value);
             section("slides");
             flag("show_slide_progress", o.showSlideProgress, value -> o.showSlideProgress = value);
             flag("user_content_replaces", o.userContentReplaces, value -> o.userContentReplaces = value);
@@ -107,14 +110,23 @@ final class ConfigOptions {
         });
     }
 
-    private void ui(MidnightThoughtsConfig.UISettings ui) {
+    private void ui(MidnightThoughtsConfig.UISettings ui, MidnightThoughtsConfig.SummarySettings summary) {
         choice("theme", MidnightThoughtsConfig.THEMES, THEME_PREFIX, ui.theme, value -> ui.theme = value);
-        choice("hud_position", MidnightThoughtsConfig.HUD_POSITIONS, HUD_POSITION_PREFIX, ui.wellRestedHudPosition,
-                value -> ui.wellRestedHudPosition = value);
-        choice("hud_style", MidnightThoughtsConfig.HUD_STYLES, HUD_STYLE_PREFIX, ui.wellRestedHudStyle,
-                value -> ui.wellRestedHudStyle = value);
+        section("summary");
+        flag("enable_daily_summary", summary.enabled, value -> summary.enabled = value);
+        section("well_rested_hud");
         flag("hide_well_rested_hud", ui.hideWellRestedHud, value -> ui.hideWellRestedHud = value);
+        under(() -> !ui.hideWellRestedHud, () -> {
+            choice("hud_position", MidnightThoughtsConfig.HUD_POSITIONS, HUD_POSITION_PREFIX, ui.wellRestedHudPosition,
+                    value -> ui.wellRestedHudPosition = value);
+            choice("hud_style", MidnightThoughtsConfig.HUD_STYLES, HUD_STYLE_PREFIX, ui.wellRestedHudStyle,
+                    value -> ui.wellRestedHudStyle = value);
+        });
+        section("sleeping_players_hud");
         flag("hide_sleeping_players_hud", ui.hideSleepingPlayersHud, value -> ui.hideSleepingPlayersHud = value);
+        under(() -> !ui.hideSleepingPlayersHud, () -> choice("sleeping_hud_position",
+                MidnightThoughtsConfig.SLEEPING_HUD_POSITIONS, SLEEPING_HUD_POSITION_PREFIX, ui.sleepingPlayersHudPosition,
+                value -> ui.sleepingPlayersHudPosition = value));
     }
 
     private void personal(MidnightThoughtsConfig.UISettings ui) {
@@ -133,24 +145,28 @@ final class ConfigOptions {
                 value -> integrations.eclipticSeasons = value);
     }
 
-    private void mvp(MidnightThoughtsConfig.MvpSettings mvp, MidnightThoughtsConfig.ExperienceSettings experience) {
+    private void scoring(MidnightThoughtsConfig.ScoringSettings scoring, MidnightThoughtsConfig.MvpSettings mvp,
+            MidnightThoughtsConfig.ExperienceSettings experience) {
+        under(() -> mvp.enabled || experience.enabled, () -> {
+            section("scoring");
+            number("points_distance", null, 0, MidnightThoughtsConfig.POINTS_MAX, scoring.pointsPerDistance100,
+                    value -> scoring.pointsPerDistance100 = value);
+            number("points_block", null, 0, MidnightThoughtsConfig.POINTS_MAX, scoring.pointsPerBlock,
+                    value -> scoring.pointsPerBlock = value);
+            number("points_mob", null, 0, MidnightThoughtsConfig.MOB_POINTS_MAX, scoring.pointsPerMob,
+                    value -> scoring.pointsPerMob = value);
+            number("points_jump", null, 0, MidnightThoughtsConfig.POINTS_MAX, scoring.pointsPerJump10,
+                    value -> scoring.pointsPerJump10 = value);
+            number("death_penalty", null, 0, MidnightThoughtsConfig.DEATH_PENALTY_MAX, scoring.penaltyPerDeath,
+                    value -> scoring.penaltyPerDeath = value);
+        });
         section("mvp");
         flag("mvp_enabled", mvp.enabled, value -> mvp.enabled = value);
         under(() -> mvp.enabled, () -> {
             number("mvp_min_score", null, 0, MidnightThoughtsConfig.MVP_MIN_SCORE_MAX, mvp.minScoreRequired,
                     value -> mvp.minScoreRequired = value);
-            number("mvp_points_distance", null, 0, MidnightThoughtsConfig.MVP_POINTS_MAX, mvp.pointsPerDistance100,
-                    value -> mvp.pointsPerDistance100 = value);
-            number("mvp_points_block", null, 0, MidnightThoughtsConfig.MVP_POINTS_MAX, mvp.pointsPerBlock,
-                    value -> mvp.pointsPerBlock = value);
-            number("mvp_points_mob", null, 0, MidnightThoughtsConfig.MVP_MOB_POINTS_MAX, mvp.pointsPerMob,
-                    value -> mvp.pointsPerMob = value);
-            number("mvp_points_jump", null, 0, MidnightThoughtsConfig.MVP_POINTS_MAX, mvp.pointsPerJump10,
-                    value -> mvp.pointsPerJump10 = value);
-            number("mvp_death_penalty", null, 0, MidnightThoughtsConfig.MVP_DEATH_PENALTY_MAX, mvp.penaltyPerDeath,
-                    value -> mvp.penaltyPerDeath = value);
             number("mvp_well_rested_duration", MINUTES_KEY, 1, MidnightThoughtsConfig.WELL_RESTED_DURATION_MAX,
-                    mvp.mvpWellRestedDurationMinutes, value -> mvp.mvpWellRestedDurationMinutes = value);
+                    mvp.wellRestedDurationMinutes, value -> mvp.wellRestedDurationMinutes = value);
         });
         section("experience");
         flag("experience_enabled", experience.enabled, value -> experience.enabled = value);

@@ -5,6 +5,7 @@ import mt.integration.eclipticseasons.EclipticSeasonsCompat;
 import mt.integration.sereneseasons.SeasonsCompat;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 
 import java.util.ArrayList;
@@ -30,7 +31,7 @@ public final class ClockTooltip {
         if (level != null) lines.add(Component.translatable(MOON_KEY + PHASES[sleptPhase(level.getDayTime())]).getString());
 
         SeasonsCompat.SeasonInfo season = config.isSereneSeasonsIntegration() ? SeasonsCompat.current() : null;
-        if (season != null) {
+        if (season != null && I18n.exists(season.nameKey())) {
             lines.add(Component.translatable(season.nameKey()).getString());
             lines.add(Component.translatable(SeasonsCompat.DAY_KEY, season.day(), season.totalDays()).getString());
         }

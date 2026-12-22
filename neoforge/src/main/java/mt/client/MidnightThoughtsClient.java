@@ -2,6 +2,7 @@ package mt.client;
 
 import mt.MTConstants;
 import mt.client.ui.config.MidnightThoughtsConfigScreen;
+import mt.gametest.client.ClientTestRunner;
 import mt.platform.MTClientNetwork;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
@@ -11,6 +12,7 @@ import net.minecraft.util.profiling.ProfilerFiller;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
@@ -41,6 +43,9 @@ public final class MidnightThoughtsClient {
         MTClient.init();
         MTClientNetwork.setBridge(PacketDistributor::sendToServer);
         NeoForge.EVENT_BUS.register(new NeoForgeClientEvents());
+        if (!FMLEnvironment.production && ClientTestRunner.requested()) {
+            NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> ClientTestRunner.tick("NeoForge"));
+        }
         LOGGER.info("[MidnightThoughtsClient] Midnight Thoughts initialized successfully!");
     }
 

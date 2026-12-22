@@ -120,4 +120,20 @@ class SleepingPlayersHudTest {
         assertEquals(0.4f, SleepingPlayersHud.advance(0.5f, false, 0.1f), 1e-6f);
         assertEquals(0.0f, SleepingPlayersHud.advance(0.05f, false, 0.1f));
     }
+
+    @Test
+    void theHudSitsInTheChosenUpperCorner() {
+        assertEquals(10, SleepingPlayersHud.left(false, 400, 60, 10));
+        assertEquals(330, SleepingPlayersHud.left(true, 400, 60, 10));
+    }
+
+    @Test
+    void onTheRightTheHudStaysBelowTheEffectIcons() {
+        assertEquals(10, SleepingPlayersHud.top(true, false, false, 10));
+        assertEquals(29, SleepingPlayersHud.top(true, true, false, 10));
+        assertEquals(55, SleepingPlayersHud.top(true, false, true, 10));
+        assertEquals(55, SleepingPlayersHud.top(true, true, true, 10));
+        assertEquals(80, SleepingPlayersHud.top(true, true, false, 80));
+        assertEquals(10, SleepingPlayersHud.top(false, true, true, 10), "there are no icons on the left");
+    }
 }

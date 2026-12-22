@@ -30,6 +30,10 @@ public final class MidnightThoughtsConfigValidation {
         return position != null && MidnightThoughtsConfig.HUD_POSITIONS.contains(position);
     }
 
+    public static boolean isValidSleepingHudPosition(String position) {
+        return position != null && MidnightThoughtsConfig.SLEEPING_HUD_POSITIONS.contains(position);
+    }
+
     public static boolean isValidHudStyle(String style) {
         return style != null && MidnightThoughtsConfig.HUD_STYLES.contains(style);
     }
@@ -37,6 +41,7 @@ public final class MidnightThoughtsConfigValidation {
     public static void apply(MidnightThoughtsConfig config) {
         validateSleepOverlay(config.getSleepOverlay());
         validateWellRested(config.getWellRested());
+        validateScoring(config.getScoring());
         validateMvp(config.getMvp());
         validateExperience(config.getExperience());
         validateComfort(config.getComfort());
@@ -174,15 +179,18 @@ public final class MidnightThoughtsConfigValidation {
         return result;
     }
 
+    private static void validateScoring(MidnightThoughtsConfig.ScoringSettings scoring) {
+        scoring.pointsPerDistance100 = clampInt(scoring.pointsPerDistance100, 0, MidnightThoughtsConfig.POINTS_MAX, "scoring.pointsPerDistance100");
+        scoring.pointsPerBlock = clampInt(scoring.pointsPerBlock, 0, MidnightThoughtsConfig.POINTS_MAX, "scoring.pointsPerBlock");
+        scoring.pointsPerMob = clampInt(scoring.pointsPerMob, 0, MidnightThoughtsConfig.MOB_POINTS_MAX, "scoring.pointsPerMob");
+        scoring.pointsPerJump10 = clampInt(scoring.pointsPerJump10, 0, MidnightThoughtsConfig.POINTS_MAX, "scoring.pointsPerJump10");
+        scoring.penaltyPerDeath = clampInt(scoring.penaltyPerDeath, 0, MidnightThoughtsConfig.DEATH_PENALTY_MAX, "scoring.penaltyPerDeath");
+    }
+
     private static void validateMvp(MidnightThoughtsConfig.MvpSettings mvp) {
         mvp.minScoreRequired = clampInt(mvp.minScoreRequired, 0, MidnightThoughtsConfig.MVP_MIN_SCORE_MAX, "mvp.minScoreRequired");
-        mvp.pointsPerDistance100 = clampInt(mvp.pointsPerDistance100, 0, MidnightThoughtsConfig.MVP_POINTS_MAX, "mvp.pointsPerDistance100");
-        mvp.pointsPerBlock = clampInt(mvp.pointsPerBlock, 0, MidnightThoughtsConfig.MVP_POINTS_MAX, "mvp.pointsPerBlock");
-        mvp.pointsPerMob = clampInt(mvp.pointsPerMob, 0, MidnightThoughtsConfig.MVP_MOB_POINTS_MAX, "mvp.pointsPerMob");
-        mvp.pointsPerJump10 = clampInt(mvp.pointsPerJump10, 0, MidnightThoughtsConfig.MVP_POINTS_MAX, "mvp.pointsPerJump10");
-        mvp.penaltyPerDeath = clampInt(mvp.penaltyPerDeath, 0, MidnightThoughtsConfig.MVP_DEATH_PENALTY_MAX, "mvp.penaltyPerDeath");
-        mvp.mvpWellRestedDurationMinutes = clampInt(mvp.mvpWellRestedDurationMinutes, 1,
-                MidnightThoughtsConfig.WELL_RESTED_DURATION_MAX, "mvp.mvpWellRestedDurationMinutes");
+        mvp.wellRestedDurationMinutes = clampInt(mvp.wellRestedDurationMinutes, 1,
+                MidnightThoughtsConfig.WELL_RESTED_DURATION_MAX, "mvp.wellRestedDurationMinutes");
     }
 
     private static void validateComfort(MidnightThoughtsConfig.ComfortSettings comfort) {
@@ -211,6 +219,11 @@ public final class MidnightThoughtsConfigValidation {
             LOGGER.warn("Config value ui.wellRestedHudPosition was '{}', reset to '{}'",
                     ui.wellRestedHudPosition, MidnightThoughtsConfig.HUD_POSITION_LEFT);
             ui.wellRestedHudPosition = MidnightThoughtsConfig.HUD_POSITION_LEFT;
+        }
+        if (!isValidSleepingHudPosition(ui.sleepingPlayersHudPosition)) {
+            LOGGER.warn("Config value ui.sleepingPlayersHudPosition was '{}', reset to '{}'",
+                    ui.sleepingPlayersHudPosition, MidnightThoughtsConfig.HUD_POSITION_LEFT);
+            ui.sleepingPlayersHudPosition = MidnightThoughtsConfig.HUD_POSITION_LEFT;
         }
         if (!isValidHudStyle(ui.wellRestedHudStyle)) {
             LOGGER.warn("Config value ui.wellRestedHudStyle was '{}', reset to '{}'",

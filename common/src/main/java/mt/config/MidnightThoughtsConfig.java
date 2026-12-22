@@ -25,6 +25,7 @@ public final class MidnightThoughtsConfig {
     public static final String HUD_POSITION_BAR = "bar";
     public static final String HUD_POSITION_RIGHT = "right";
     public static final List<String> HUD_POSITIONS = List.of(HUD_POSITION_LEFT, HUD_POSITION_BAR, HUD_POSITION_RIGHT);
+    public static final List<String> SLEEPING_HUD_POSITIONS = List.of(HUD_POSITION_LEFT, HUD_POSITION_RIGHT);
     public static final String HUD_STYLE_MOONLIGHT = "moonlight";
     public static final String HUD_STYLE_AMBER = "amber";
     public static final List<String> HUD_STYLES = List.of(HUD_STYLE_MOONLIGHT, HUD_STYLE_AMBER);
@@ -41,9 +42,9 @@ public final class MidnightThoughtsConfig {
     public static final float OVERLAY_SCALE_MIN = 0.5f;
     public static final float OVERLAY_SCALE_MAX = 1.5f;
     public static final int MVP_MIN_SCORE_MAX = 500;
-    public static final int MVP_POINTS_MAX = 50;
-    public static final int MVP_MOB_POINTS_MAX = 100;
-    public static final int MVP_DEATH_PENALTY_MAX = 500;
+    public static final int POINTS_MAX = 50;
+    public static final int MOB_POINTS_MAX = 100;
+    public static final int DEATH_PENALTY_MAX = 500;
     public static final int WELL_RESTED_DURATION_MAX = 1440;
     public static final float ATTRIBUTE_BONUS_MAX = 10000f;
     public static final int EFFECT_AMPLIFIER_MAX = 255;
@@ -71,7 +72,9 @@ public final class MidnightThoughtsConfig {
     private static MidnightThoughtsConfig instance;
 
     private SleepOverlaySettings sleepOverlay = new SleepOverlaySettings();
+    private SummarySettings summary = new SummarySettings();
     private WellRestedSettings wellRested = new WellRestedSettings();
+    private ScoringSettings scoring = new ScoringSettings();
     private MvpSettings mvp = new MvpSettings();
     private ExperienceSettings experience = new ExperienceSettings();
     private ComfortSettings comfort = new ComfortSettings();
@@ -93,7 +96,7 @@ public final class MidnightThoughtsConfig {
             String stored = null;
             try {
                 String text = Files.readString(configPath);
-                config = GSON.fromJson(text, MidnightThoughtsConfig.class);
+                config = GSON.fromJson(ConfigMigration.upgrade(text), MidnightThoughtsConfig.class);
                 stored = GSON.toJson(JsonParser.parseString(text));
             } catch (IOException e) {
                 LOGGER.error("Failed to read configuration: {}", e.getMessage());
@@ -152,7 +155,8 @@ public final class MidnightThoughtsConfig {
     public void resetSection(String section) {
         switch (section) {
             case "sleepOverlay" -> sleepOverlay = new SleepOverlaySettings();
-            case "mvp" -> {
+            case "scoring" -> {
+                scoring = new ScoringSettings();
                 mvp = new MvpSettings();
                 experience = new ExperienceSettings();
             }
@@ -164,6 +168,7 @@ public final class MidnightThoughtsConfig {
                 UISettings fresh = new UISettings();
                 fresh.copyPersonal(ui);
                 ui = fresh;
+                summary = new SummarySettings();
             }
             case "personal" -> ui.copyPersonal(new UISettings());
             default -> {}
@@ -213,7 +218,9 @@ public final class MidnightThoughtsConfig {
             return;
         }
         instance.sleepOverlay = fresh.sleepOverlay;
+        instance.summary = fresh.summary;
         instance.wellRested = fresh.wellRested;
+        instance.scoring = fresh.scoring;
         instance.mvp = fresh.mvp;
         instance.experience = fresh.experience;
         instance.comfort = fresh.comfort;
@@ -233,7 +240,9 @@ public final class MidnightThoughtsConfig {
 
     private void validate() {
         if (sleepOverlay == null) sleepOverlay = new SleepOverlaySettings();
+        if (summary == null) summary = new SummarySettings();
         if (wellRested == null) wellRested = new WellRestedSettings();
+        if (scoring == null) scoring = new ScoringSettings();
         if (mvp == null) mvp = new MvpSettings();
         if (experience == null) experience = new ExperienceSettings();
         if (comfort == null) comfort = new ComfortSettings();
@@ -258,7 +267,9 @@ public final class MidnightThoughtsConfig {
     }
 
     public SleepOverlaySettings getSleepOverlay() { return sleepOverlay; }
+    public SummarySettings getSummary() { return summary; }
     public WellRestedSettings getWellRested() { return wellRested; }
+    public ScoringSettings getScoring() { return scoring; }
     public MvpSettings getMvp() { return mvp; }
     public ExperienceSettings getExperience() { return experience; }
     public ComfortSettings getComfort() { return comfort; }
@@ -272,6 +283,14 @@ public final class MidnightThoughtsConfig {
 
     public String getWellRestedHudStyle() {
         return synced(SyncConfigPacket::wellRestedHudStyle, ui.wellRestedHudStyle);
+    }
+
+    public String getSleepingPlayersHudPosition() {
+        return synced(SyncConfigPacket::sleepingPlayersHudPosition, ui.sleepingPlayersHudPosition);
+    }
+
+    public boolean isComfortEnabled() {
+        return synced(SyncConfigPacket::comfortEnabled, comfort.enabled);
     }
 
     public int getFadeInDurationMs() {
@@ -307,7 +326,7 @@ public final class MidnightThoughtsConfig {
     }
 
     public boolean isEnableOverlay() {
-        return synced(SyncConfigPacket::enableOverlay, sleepOverlay.enableOverlay);
+        return synced(SyncConfigPacket::enableOverlay, sleepOverlay.enabled);
     }
 
     public boolean isEnableImage() {
@@ -315,7 +334,7 @@ public final class MidnightThoughtsConfig {
     }
 
     public boolean isEnableDailySummaryScreen() {
-        return synced(SyncConfigPacket::enableDailySummaryScreen, sleepOverlay.enableDailySummaryScreen);
+        return synced(SyncConfigPacket::enableDailySummaryScreen, summary.enabled);
     }
 
     public boolean isUserContentReplaces() {
@@ -350,6 +369,10 @@ public final class MidnightThoughtsConfig {
         return synced(SyncConfigPacket::enableStarDust, sleepOverlay.enableStarDust);
     }
 
+    public boolean isEnableNightmareGlow() {
+        return synced(SyncConfigPacket::enableNightmareGlow, sleepOverlay.enableNightmareGlow);
+    }
+
     public boolean isEnableSpaceObjects() {
         return synced(SyncConfigPacket::enableSpaceObjects, sleepOverlay.enableSpaceObjects);
     }
@@ -379,6 +402,7 @@ public final class MidnightThoughtsConfig {
     }
 
     public static class SleepOverlaySettings {
+        public boolean enabled = true;
         public int minSlideDisplayTimeMs = 6000;
         public int maxSlideDisplayTimeMs = 8000;
         public int fadeInDurationMs = 300;
@@ -390,16 +414,19 @@ public final class MidnightThoughtsConfig {
         public float imageOpacity = 0.6f;
         public float specialSlideChance = 0.05f;
         public boolean enableStarDust = true;
+        public boolean enableNightmareGlow = true;
         public boolean enableSpaceObjects = true;
         public boolean showSlideProgress = true;
-        public boolean enableOverlay = true;
         public boolean enableImage = true;
-        public boolean enableDailySummaryScreen = true;
         public boolean userContentReplaces = false;
         public boolean hideChatWhenSleeping = true;
         public boolean hideHudMessagesWhenSleeping = true;
         public float textScale = 1.0f;
         public float imageScale = 1.0f;
+    }
+
+    public static class SummarySettings {
+        public boolean enabled = true;
     }
 
     public static class WellRestedSettings {
@@ -481,15 +508,18 @@ public final class MidnightThoughtsConfig {
         public int phase3 = -1;
     }
 
-    public static class MvpSettings {
-        public boolean enabled = true;
-        public int minScoreRequired = 10;
+    public static class ScoringSettings {
         public int pointsPerDistance100 = 2;
         public int pointsPerBlock = 3;
         public int pointsPerMob = 15;
         public int pointsPerJump10 = 1;
         public int penaltyPerDeath = 30;
-        public int mvpWellRestedDurationMinutes = 21;
+    }
+
+    public static class MvpSettings {
+        public boolean enabled = true;
+        public int minScoreRequired = 10;
+        public int wellRestedDurationMinutes = 21;
     }
 
     public static class ExperienceSettings {
@@ -535,6 +565,7 @@ public final class MidnightThoughtsConfig {
         public String wellRestedHudStyle = HUD_STYLE_MOONLIGHT;
         public boolean hideWellRestedHud = false;
         public boolean hideSleepingPlayersHud = false;
+        public String sleepingPlayersHudPosition = HUD_POSITION_LEFT;
         public int summaryScale = 1;
         public boolean showComfortTooltip = true;
 

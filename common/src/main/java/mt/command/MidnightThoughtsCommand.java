@@ -7,8 +7,6 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import mt.MTConstants;
 import mt.config.MidnightThoughtsConfig;
 import mt.network.packet.ComfortInfoPacket;
-import mt.network.packet.SyncAchievementsPacket;
-import mt.platform.MTNetwork;
 import mt.server.AchievementDefinition;
 import mt.server.AchievementLoader;
 import mt.server.ComfortCalculator;
@@ -249,7 +247,7 @@ public final class MidnightThoughtsCommand {
     private static int doReloadAchievements(MinecraftServer server) {
         List<AchievementDefinition> achievements = AchievementLoader.reload();
         ConfigEditing.changed(server);
-        MTNetwork.sendToAll(server, new SyncAchievementsPacket(achievements));
+        MTServer.shareAchievements(server);
         return achievements.size();
     }
 
@@ -257,7 +255,7 @@ public final class MidnightThoughtsCommand {
         UserContentInitializer.writeDefaultFiles();
         UserContentInitializer.invalidateCache();
         ConfigEditing.changed(server);
-        MTNetwork.sendToAll(server, UserContentInitializer.buildPacket());
+        MTServer.shareSlides(server);
     }
 
     private static MutableComponent prefix() {
