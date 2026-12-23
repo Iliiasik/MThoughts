@@ -85,6 +85,7 @@ public final class ClientTestRunner {
         minecraft.options.getSoundSourceOptionInstance(SoundSource.MASTER).set(0.0);
         minecraft.getTutorial().setStep(TutorialSteps.NONE);
         LanguageWatch.install();
+        ClientPacketLog.install();
         MidnightThoughtsConfig.applyEdited(MidnightThoughtsConfig.defaults());
         cleanFiles = TestHarness.snapshotFiles();
         cases = selected();
@@ -135,6 +136,8 @@ public final class ClientTestRunner {
             context.then(() -> {
                 minecraft.setScreen(null);
                 minecraft.gui.getChat().clearMessages(true);
+                minecraft.gui.clear();
+                minecraft.gui.resetTitleTimes();
             });
         }
         context.idle(SETTLE);

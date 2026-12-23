@@ -323,6 +323,7 @@
   "midnightthoughts.comfort.macabre": "阴森装饰",
   "midnightthoughts.comfort.hostile": "敌对方块",
   "midnightthoughts.comfort.dark": "深色石头",
+  "midnightthoughts.comfort.nothing": "这里没有影响舒适度的方块",
   "midnightthoughts.comfort.calm": "安稳入睡",
   "midnightthoughts.comfort.nightmare": "这里会做噩梦",
   "midnightthoughts.comfort.blocked": "太不舒适，无法入睡",

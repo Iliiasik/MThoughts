@@ -4,7 +4,6 @@ import mt.client.manager.WellRestedClientState;
 import mt.client.ui.hud.SleepingPlayersHud;
 import mt.config.MidnightThoughtsConfig;
 import mt.server.WellRestedEffect;
-import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 
@@ -110,13 +109,23 @@ final class HudClientTests {
 
     static void comfortTooltip(ClientTestContext test) {
         test.config(config -> config.getPersonal().showComfortTooltip = false);
-        test.then(() -> test.player().lookAt(EntityAnchorArgument.Anchor.EYES, ClientTestWorld.BED_CENTER));
+        test.then(() -> ClientTestWorld.lookAtBed(test));
         test.hold(test.minecraft.options.keyShift);
         test.idle(HEALTH_BLINK);
         List<Picture> without = test.keep(() -> test.picture("option-off"));
         test.config(config -> config.getPersonal().showComfortTooltip = true);
         test.idle(HEALTH_BLINK);
         test.then(() -> test.checkChanged("the tooltip is shown", without.getFirst(), test.picture("shown"), ABOVE_HOTBAR, true));
+        test.config(config -> {
+            MidnightThoughtsConfig.ComfortWeights weights = config.getComfort().weights;
+            weights.lighting = -1;
+            weights.carpet = -1;
+            weights.furniture = -1;
+            weights.decoration = -1;
+            weights.structure = -1;
+        });
+        test.idle(HEALTH_BLINK);
+        test.then(() -> test.checkChanged("the tooltip with nothing to list", without.getFirst(), test.picture("nothing"), ABOVE_HOTBAR, true));
         test.config(config -> config.getComfort().enabled = false);
         test.idle(HEALTH_BLINK);
         test.then(() -> test.checkChanged("comfort is disabled", without.getFirst(), test.picture("comfort-off"), ABOVE_HOTBAR, false));

@@ -4,6 +4,7 @@ import mt.server.WellRestedEffect;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -39,7 +40,7 @@ final class ClientTestWorld {
     private static final BlockPos FOOT = new BlockPos(0, 100, 0);
     private static final BlockPos HEAD = FOOT.relative(Direction.SOUTH);
     private static final Vec3 STANDING_SPOT = new Vec3(2.5, 100.0, 1.0);
-    static final Vec3 BED_CENTER = new Vec3(0.5, 100.4, 1.0);
+    private static final Vec3 BED_CENTER = new Vec3(0.5, 100.4, 1.0);
 
     private ClientTestWorld() {}
 
@@ -106,6 +107,10 @@ final class ClientTestWorld {
         player.getFoodData().setFoodLevel(20);
         player.getFoodData().setSaturation(20.0F);
         player.teleportTo(level, STANDING_SPOT.x, STANDING_SPOT.y, STANDING_SPOT.z, 90.0F, 20.0F);
+    }
+
+    static void lookAtBed(ClientTestContext test) {
+        test.player().lookAt(EntityAnchorArgument.Anchor.EYES, BED_CENTER);
     }
 
     static void fallAsleep(ClientTestContext test, boolean skipNight) {

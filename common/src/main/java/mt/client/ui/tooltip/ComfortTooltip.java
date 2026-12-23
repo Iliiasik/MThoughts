@@ -145,6 +145,7 @@ public final class ComfortTooltip {
             String name = translate.apply(KEY + ComfortInfoPacket.CATEGORIES[i]);
             rows.add(new Row((weight > 0 ? "+" : "") + weight + "  " + name, found));
         }
+        if (rows.isEmpty()) rows.add(new Row(translate.apply(KEY + "nothing"), false));
         String status = packet.sleepBlocked() ? "blocked" : packet.nightmare() ? "nightmare" : "calm";
         return new Layout(title, level, rows, translate.apply(KEY + status));
     }

@@ -22,7 +22,9 @@ final class ClientTestCatalog {
                     true, MenuClientTests::inWorld),
             new ClientTestCase("sleep.hides_hud", "sleep hides the chat and the crosshair, waking brings them back",
                     true, SleepClientTests::hidesHud),
-            new ClientTestCase("sleep.overlay_off", "disabling the overlay during sleep brings the chat back",
+            new ClientTestCase("sleep.messages", "titles and the action bar are hidden during sleep and have their own option",
+                    true, SleepClientTests::messages),
+            new ClientTestCase("sleep.overlay_off", "the overlay can be switched off and on again during sleep",
                     true, SleepClientTests::overlayOff),
             new ClientTestCase("sleep.star_dust", "star dust is drawn on an ordinary night and has its own option",
                     true, SleepClientTests::starDust),
@@ -41,7 +43,11 @@ final class ClientTestCatalog {
             new ClientTestCase("hud.well_rested_timer", "the timer is right after the HUD was hidden",
                     true, HudClientTests::wellRestedTimer),
             new ClientTestCase("hud.comfort_tooltip", "the comfort tooltip follows its option and the comfort module",
-                    true, HudClientTests::comfortTooltip)
+                    true, HudClientTests::comfortTooltip),
+            new ClientTestCase("modules.slides", "slides are in memory only while the overlay is on",
+                    true, SwitchedOffClientTests::slides),
+            new ClientTestCase("modules.comfort_requests", "the client asks for comfort only while something shows it",
+                    true, SwitchedOffClientTests::comfortRequests)
     );
 
     private ClientTestCatalog() {}

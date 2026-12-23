@@ -33,6 +33,23 @@ class ComfortTooltipTest {
         assertEquals(List.of(true, false, false, false, true), layout.rows().stream().map(ComfortTooltip.Row::found).toList());
     }
 
+    private static List<String> rows(List<Integer> weights, int found) {
+        return layout(new ComfortInfoPacket(BlockPos.ZERO, 0, found, weights, false, false)).rows().stream()
+                .map(ComfortTooltip.Row::text).toList();
+    }
+
+    @Test
+    void anEmptyListSaysThatNothingAffectsComfort() {
+        List<Integer> negative = List.of(-1, -1, -1, -1, -1, -1, -1, -1);
+        List<String> nothing = List.of("midnightthoughts.comfort.nothing");
+        assertEquals(nothing, rows(negative, 0));
+        ComfortInfoPacket empty = new ComfortInfoPacket(BlockPos.ZERO, 0, 0, negative, false, false);
+        assertFalse(layout(empty).rows().getFirst().found(), "the note is drawn as quietly as missing rows");
+        assertEquals(nothing, rows(List.of(0, 0, 0, 0, 0, 0, 0, 0), 0xFF), "zero weights change nothing even when found");
+        assertEquals(List.of("-1  midnightthoughts.comfort.carpet"), rows(negative, 0b10));
+        assertEquals(List.of("+3  midnightthoughts.comfort.lighting"), rows(List.of(3, -1, -1, -1, -1, -1, -1, -1), 0));
+    }
+
     @Test
     void levelPipsStayWithinTheWellRestedRange() {
         assertEquals(0, layout(packet(-4, 0, false, false)).level());

@@ -3,11 +3,14 @@ package mt.integration.eclipticseasons;
 import mt.MTConstants;
 import mt.platform.MTPlatform;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.world.level.Level;
 import org.slf4j.Logger;
 
 import java.lang.reflect.Method;
+import java.util.function.Predicate;
 
 public final class EclipticSeasonsCompat {
     public record TermInfo(String name, int day, int totalDays) {}
@@ -41,7 +44,7 @@ public final class EclipticSeasonsCompat {
 
             Object term = getSolarTerm.invoke(api, level);
             if (!(term instanceof Enum<?> value) || NO_TERM.equals(value.name())) return null;
-            if (!(getTranslation.invoke(term) instanceof Component name)) return null;
+            if (!(getTranslation.invoke(term) instanceof Component name) || !isReadable(name, I18n::exists)) return null;
 
             int totalDays = Math.max(1, (Integer) getLastingDaysOfEachTerm.invoke(api, level));
             int day = Math.clamp((Integer) getDayInTerm.invoke(api, level) + 1, 1, totalDays);
@@ -51,6 +54,11 @@ public final class EclipticSeasonsCompat {
             disable(error);
             return null;
         }
+    }
+
+    static boolean isReadable(Component name, Predicate<String> translated) {
+        return !(name.getContents() instanceof TranslatableContents contents)
+                || contents.getFallback() != null || translated.test(contents.getKey());
     }
 
     private static void resolve() {
