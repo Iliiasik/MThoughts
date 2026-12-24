@@ -72,6 +72,16 @@ class ComfortTooltipTest {
     }
 
     @Test
+    void pipsAreCenteredOnTheLettersOfTheTitle() {
+        assertEquals(0.0f, ComfortTooltip.pipShift("Comfort", false));
+        assertEquals(0.5f, ComfortTooltip.pipShift("Comfort", true), "the shadow makes the line one pixel taller");
+        assertEquals(0.5f, ComfortTooltip.pipShift("Комфорт", false), "two letters reach below the line");
+        assertEquals(1.0f, ComfortTooltip.pipShift("Комфорт", true));
+        assertEquals(0.5f, ComfortTooltip.pipShift("Cosiness rating", false));
+        for (String tall : List.of("快適さ", "편안함", "舒适度")) assertEquals(0.5f, ComfortTooltip.pipShift(tall, false), tall);
+    }
+
+    @Test
     void tooltipPrefersTheSpotAboveTheCrosshair() {
         assertEquals(new ComfortTooltip.Placement(180, 65), ComfortTooltip.place(480, 270, 120, 60));
     }

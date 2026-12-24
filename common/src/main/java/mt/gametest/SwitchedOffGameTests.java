@@ -24,6 +24,7 @@ final class SwitchedOffGameTests {
         categories.add(new TestCatalog.Category(ID, "Switched off modules", List.of(
                 "without the summary, the MVP and experience no stats are kept, later nights start counting from zero",
                 "without the summary achievements are neither unlocked nor announced, everything else still works",
+                "without the summary the MVP and experience still count the real stats of the day",
                 "with Well Rested off nobody gets the effect and a running one ends with its bonuses",
                 "slides and achievements are sent only while the overlay and the summary use them",
                 "hidden HUDs get no counters and no countdown, and catch up as soon as they are shown again")));
@@ -111,6 +112,34 @@ final class SwitchedOffGameTests {
                     .sleepThroughTheNight("the night with the summary back on", player)
                     .then(() -> ctx.check(ctx.summaryLine(ctx.lastSummary(player), player).achievements().contains("jumper"),
                             "the achievement was used up while the summary was off"));
+        }));
+
+        cases.add(new GameTestCase(ID, "no_summary_still_scores", "Without the summary the MVP and experience use real stats", 1200, ctx -> {
+            ctx.config().getUi().showSummary = false;
+            ctx.config().getExperience().experiencePerPoint = 0.5f;
+            Bed firstBed = SleepGameTests.litBed(ctx, 4);
+            Bed secondBed = SleepGameTests.litBed(ctx, 16);
+            MockPlayer first = ctx.joinAt("Runner", firstBed);
+            MockPlayer second = ctx.joinAt("Sitter", secondBed);
+            first.get().awardStat(Stats.JUMP, 200);
+            ctx.night();
+            ctx.idle(2).then(() -> {
+                ctx.sleepOrFail(first, firstBed);
+                ctx.sleepOrFail(second, secondBed);
+            }).waitFor("the first morning", 400, () -> ctx.level().isDay() && !first.get().isSleeping()).idle(2).then(() -> {
+                SleepGameTests.expectNoSummary(ctx, first);
+                ctx.equal(1, ApiEventLog.of("mvp", first.uuid()).size(), "MVP events for 20 points");
+                ctx.check(WellRestedEffect.isMvp(first.get()), "the MVP got no MVP bonus");
+                ctx.equal(10, first.get().totalExperience, "experience for 20 points at 0.5");
+                ctx.equal(0, second.get().totalExperience, "experience for an idle day");
+                ctx.night();
+            }).idle(2).then(() -> {
+                ctx.sleepOrFail(first, firstBed);
+                ctx.sleepOrFail(second, secondBed);
+            }).waitFor("the second morning", 400, () -> ctx.level().isDay() && !first.get().isSleeping()).idle(2).then(() -> {
+                ctx.equal(1, ApiEventLog.of("mvp", first.uuid()).size(), "MVP events after a day without points");
+                ctx.equal(10, first.get().totalExperience, "the points of the first day were counted twice");
+            });
         }));
 
         cases.add(new GameTestCase(ID, "no_well_rested", "With Well Rested off nobody gets or keeps the effect", 600, ctx -> {

@@ -2,6 +2,7 @@ package mt.gametest.client;
 
 import mt.client.manager.WellRestedClientState;
 import mt.client.ui.hud.SleepingPlayersHud;
+import mt.common.SupportedLanguages;
 import mt.config.MidnightThoughtsConfig;
 import mt.server.WellRestedEffect;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -116,6 +117,12 @@ final class HudClientTests {
         test.config(config -> config.getPersonal().showComfortTooltip = true);
         test.idle(HEALTH_BLINK);
         test.then(() -> test.checkChanged("the tooltip is shown", without.getFirst(), test.picture("shown"), ABOVE_HOTBAR, true));
+        for (String language : List.of("ru_ru", "zh_cn")) {
+            test.language(language);
+            test.idle(HEALTH_BLINK);
+            test.then(() -> test.picture("shown-" + language));
+        }
+        test.language(SupportedLanguages.DEFAULT);
         test.config(config -> {
             MidnightThoughtsConfig.ComfortWeights weights = config.getComfort().weights;
             weights.lighting = -1;

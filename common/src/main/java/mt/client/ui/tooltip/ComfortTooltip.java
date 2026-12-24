@@ -47,7 +47,8 @@ public final class ComfortTooltip {
     private static final int TITLE_PIPS_GAP = 6;
     private static final int PIP_SIZE = 7;
     private static final int PIP_GAP = 2;
-    private static final float SHADOW_PIP_SHIFT = 0.5f;
+    private static final String LOW_LETTERS = "gjpqyçşДФЦЩдруфцщ";
+    private static final int FIRST_EAST_ASIAN = 0x2E80;
     private static final float MIN_VISIBLE = 0.1f;
     private static final float FRONT_Z = 1.0f;
     private static final float SHADOW_Z = 0.5f;
@@ -192,14 +193,12 @@ public final class ComfortTooltip {
         graphics.pose().translate(left, top, 0);
         graphics.pose().scale(titleScale, titleScale, 1.0f);
         text(graphics, font, shown.title(), 0, style.color(), style.shadow(), shownAlpha);
-        int pipX = font.width(shown.title()) + TITLE_PIPS_GAP;
-        if (style.shadow()) {
-            float screenPerTexel = titleScale * guiScale;
-            graphics.pose().translate(0, Math.round(SHADOW_PIP_SHIFT * screenPerTexel) / screenPerTexel, 0);
-        }
+        float screenPerTexel = titleScale * guiScale;
+        graphics.pose().translate(contentWidth / titleScale - pipsWidth,
+                Math.round(pipShift(shown.title(), style.shadow()) * screenPerTexel) / screenPerTexel, 0);
         for (int i = 0; i < WellRestedEffect.MAX_LEVEL; i++) {
             RenderHelper.blitTexture(graphics, SummaryConstants.getComfortTexture(i < shown.level()),
-                    pipX + i * (PIP_SIZE + PIP_GAP), 0, PIP_SIZE, PIP_SIZE, shownAlpha);
+                    i * (PIP_SIZE + PIP_GAP), 0, PIP_SIZE, PIP_SIZE, shownAlpha);
         }
         graphics.pose().popPose();
         top += titleHeight;
@@ -261,6 +260,11 @@ public final class ComfortTooltip {
 
     private static int shadowOf(int rgb) {
         return (rgb & 0xFCFCFC) >> 2;
+    }
+
+    static float pipShift(String title, boolean shadow) {
+        boolean low = title.codePoints().anyMatch(letter -> letter >= FIRST_EAST_ASIAN || LOW_LETTERS.indexOf(letter) >= 0);
+        return ((low ? 1 : 0) + (shadow ? 1 : 0)) / 2.0f;
     }
 
     static Placement place(int screenWidth, int screenHeight, int width, int height) {
