@@ -462,7 +462,7 @@ public class MidnightThoughtsConfigScreen extends Screen {
         int previewHeight = Math.min(columnWidth * 9 / 16, (column - GRID_GAP) / 2);
         if (previewHeight < 40) return;
         int previewWidth = Math.min(columnWidth, previewHeight * 16 / 9);
-        int x = left + (columnWidth - previewWidth) / 2;
+        int x = area.right() - previewWidth;
         int top = area.top() + Math.max(0, (column - previewHeight * 2 - GRID_GAP) / 2);
         MidnightThoughtsConfig.SleepOverlaySettings overlay = session.draft().config.getSleepOverlay();
         Reveal lit = new Reveal(() -> overlay.enabled, ConfigStyle.DIM_MS);

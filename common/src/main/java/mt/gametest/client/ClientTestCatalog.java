@@ -24,6 +24,8 @@ final class ClientTestCatalog {
                     true, SleepClientTests::hidesHud),
             new ClientTestCase("sleep.messages", "titles and the action bar are hidden during sleep and have their own option",
                     true, SleepClientTests::messages),
+            new ClientTestCase("sleep.fade_out", "the text and the space objects fade out to the very end",
+                    true, SleepClientTests::fadeOut),
             new ClientTestCase("sleep.overlay_off", "the overlay can be switched off and on again during sleep",
                     true, SleepClientTests::overlayOff),
             new ClientTestCase("sleep.star_dust", "star dust is drawn on an ordinary night and has its own option",

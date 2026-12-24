@@ -17,7 +17,7 @@ public abstract class GuiRenderMixin {
         MTClient.renderWellRestedHud(guiGraphics);
     }
 
-    @Inject(method = "renderSleepOverlay", at = @At("TAIL"))
+    @Inject(method = "renderSleepOverlay", at = @At("RETURN"))
     private void midnightthoughts$renderSleepOverlay(GuiGraphics guiGraphics, DeltaTracker deltaTracker, CallbackInfo ci) {
         MTClient.renderSleepOverlay(guiGraphics);
     }

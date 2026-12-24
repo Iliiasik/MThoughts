@@ -81,14 +81,25 @@ final class ClientTestWorld {
     private static void build(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
         for (BlockPos pos : BlockPos.betweenClosed(ROOM_FROM, ROOM_TO)) {
-            boolean wall = pos.getX() == ROOM_FROM.getX() || pos.getX() == ROOM_TO.getX()
-                    || pos.getY() == ROOM_FROM.getY() || pos.getY() == ROOM_TO.getY()
-                    || pos.getZ() == ROOM_FROM.getZ() || pos.getZ() == ROOM_TO.getZ();
-            level.setBlock(pos, (wall ? Blocks.SPRUCE_PLANKS : Blocks.AIR).defaultBlockState(), Block.UPDATE_ALL);
+            level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
         }
+        paintWalls(player, Blocks.SPRUCE_PLANKS);
         BlockState bed = Blocks.RED_BED.defaultBlockState().setValue(BedBlock.FACING, Direction.SOUTH);
         level.setBlock(HEAD, bed.setValue(BedBlock.PART, BedPart.HEAD), Block.UPDATE_ALL);
         level.setBlock(FOOT, bed.setValue(BedBlock.PART, BedPart.FOOT), Block.UPDATE_ALL);
+    }
+
+    static void paintWalls(ServerPlayer player, Block walls) {
+        ServerLevel level = player.serverLevel();
+        for (BlockPos pos : BlockPos.betweenClosed(ROOM_FROM, ROOM_TO)) {
+            if (isWall(pos)) level.setBlock(pos, walls.defaultBlockState(), Block.UPDATE_ALL);
+        }
+    }
+
+    private static boolean isWall(BlockPos pos) {
+        return pos.getX() == ROOM_FROM.getX() || pos.getX() == ROOM_TO.getX()
+                || pos.getY() == ROOM_FROM.getY() || pos.getY() == ROOM_TO.getY()
+                || pos.getZ() == ROOM_FROM.getZ() || pos.getZ() == ROOM_TO.getZ();
     }
 
     static void tidy(ServerPlayer player) {
@@ -100,6 +111,7 @@ final class ClientTestWorld {
         rules.getRule(GameRules.RULE_PLAYERS_SLEEPING_PERCENTAGE).set(NEVER_SKIP_NIGHT, player.server);
         level.setWeatherParameters(1_000_000, 0, false, false);
         level.setDayTime(DAY);
+        paintWalls(player, Blocks.SPRUCE_PLANKS);
         WellRestedEffect.clear(player);
         player.removeAllEffects();
         player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, MobEffectInstance.INFINITE_DURATION, 0, false, false, false));

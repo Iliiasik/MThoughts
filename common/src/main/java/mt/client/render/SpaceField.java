@@ -197,11 +197,12 @@ public class SpaceField {
         for (int i = 0; i < placed; i++) {
             if (drawn[i]) continue;
             BufferBuilder buffer = null;
+            RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, peakAlpha[i] * fade);
             for (int j = i; j < placed; j++) {
                 if (drawn[j] || !texture[j].equals(texture[i])) continue;
                 drawn[j] = true;
                 float wave = settle(0.5f + 0.5f * (float) Math.sin(elapsed * fadeSpeed[j] + phase[j]), elapsed);
-                int alpha = RenderUtils.alphaByte(peakAlpha[j] * wave * fade);
+                int alpha = RenderUtils.alphaByte(wave);
                 if (alpha <= 2) continue;
                 if (buffer == null) buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
                 quad(buffer, pose, x[j], y[j], size[j], alpha);
@@ -211,6 +212,7 @@ public class SpaceField {
                 BufferUploader.drawWithShader(buffer.buildOrThrow());
             }
         }
+        RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
         RenderSystem.disableBlend();
     }
 

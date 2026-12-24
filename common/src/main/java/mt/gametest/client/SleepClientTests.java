@@ -4,8 +4,11 @@ import mt.client.MTClient;
 import mt.client.manager.WellRestedClientState;
 import mt.config.MidnightThoughtsConfig;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.level.block.Blocks;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 
 final class SleepClientTests {
     private static final int OVERLAY_TIMEOUT = 40;
@@ -15,7 +18,12 @@ final class SleepClientTests {
     private static final Picture.Area LEFT_SIDE = new Picture.Area(0.0, 0.0, 0.2, 0.85);
     private static final Picture.Area TITLE = new Picture.Area(0.25, 0.3, 0.75, 0.6);
     private static final Picture.Area ACTION_BAR = new Picture.Area(0.25, 0.7, 0.75, 0.8);
+    private static final Picture.Area TEXT = new Picture.Area(0.25, 0.3, 0.47, 0.7);
+    private static final Picture.Area SPACE = new Picture.Area(0.0, 0.25, 0.2, 0.65);
     private static final int TITLE_TICKS = 200;
+    private static final int FADE_FRAMES = 40;
+    private static final int CAMERA_NOISE = 3;
+    private static final int ALMOST_INVISIBLE = 16;
 
     private SleepClientTests() {}
 
@@ -99,6 +107,41 @@ final class SleepClientTests {
         test.then(() -> test.picture("asleep-with-overlay-again"));
         ClientTestWorld.getUp(test);
         test.waitFor("the chat and the crosshair to come back after waking", OVERLAY_TIMEOUT, SleepClientTests::shown);
+    }
+
+    static void fadeOut(ClientTestContext test) {
+        test.server("paint the walls black", player -> ClientTestWorld.paintWalls(player, Blocks.BLACK_CONCRETE));
+        checkFadesToNothing(test, "text", TEXT, overlay -> overlay.enableSpaceObjects = false);
+        checkFadesToNothing(test, "space objects", SPACE, overlay -> overlay.textOpacity = 0.0f);
+    }
+
+    private static void checkFadesToNothing(ClientTestContext test, String name, Picture.Area area,
+            Consumer<MidnightThoughtsConfig.SleepOverlaySettings> change) {
+        test.config(config -> {
+            MidnightThoughtsConfig.SleepOverlaySettings overlay = config.getSleepOverlay();
+            overlay.overlayFadeOutMs = MidnightThoughtsConfig.FADE_MAX_MS;
+            overlay.overlayOpacity = 0.0f;
+            overlay.enableStarDust = false;
+            overlay.enableSpaceObjects = true;
+            overlay.enableImage = false;
+            overlay.showSlideProgress = false;
+            overlay.textOpacity = 1.0f;
+            change.accept(overlay);
+        });
+        ClientTestWorld.fallAsleep(test, false);
+        test.idle(VANILLA_DARKENING);
+        test.then(() -> test.minecraft.gui.getChat().clearMessages(true));
+        ClientTestWorld.getUp(test);
+        List<Picture> frames = new ArrayList<>();
+        for (int i = 0; i < FADE_FRAMES; i++) test.then(() -> frames.add(Picture.look(test.minecraft, area)));
+        test.then(() -> {
+            List<Integer> strength = frames.stream().map(frames.getLast()::strongestChange).toList();
+            test.note(name + " while fading out: " + strength);
+            int last = strength.stream().filter(value -> value > CAMERA_NOISE).reduce(0, (first, second) -> second);
+            if (last > ALMOST_INVISIBLE) {
+                throw new AssertionError(name + " vanished at once instead of fading out, the last visible strength was " + last);
+            }
+        });
     }
 
     static void starDust(ClientTestContext test) {
