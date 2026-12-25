@@ -20,8 +20,10 @@ final class SwitchedOffClientTests {
         test.waitFor("the slides to load with the overlay on", REACTION_TIMEOUT, SwitchedOffClientTests::slidesLoaded);
         test.config(config -> config.getSleepOverlay().enabled = false);
         test.waitFor("the slides to leave the memory", REACTION_TIMEOUT, () -> !slidesLoaded());
-        test.then(() -> MTClient.reloadSlides(test.minecraft.getResourceManager()));
-        test.check("a resource reload should not load slides while the overlay is off", () -> !slidesLoaded());
+        test.check("a resource reload should not load slides while the overlay is off", () -> {
+            MTClient.reloadSlides(test.minecraft.getResourceManager());
+            return !slidesLoaded();
+        });
         test.config(config -> config.getSleepOverlay().enabled = true);
         test.waitFor("the slides to load again", REACTION_TIMEOUT, SwitchedOffClientTests::slidesLoaded);
     }

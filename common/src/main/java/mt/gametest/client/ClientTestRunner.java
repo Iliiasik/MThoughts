@@ -1,6 +1,7 @@
 package mt.gametest.client;
 
 import mt.MTConstants;
+import mt.client.ui.hud.SleepingPlayersHud;
 import mt.config.MidnightThoughtsConfig;
 import mt.gametest.TestHarness;
 import mt.server.AchievementLoader;
@@ -138,6 +139,7 @@ public final class ClientTestRunner {
                 minecraft.gui.getChat().clearMessages(true);
                 minecraft.gui.clear();
                 minecraft.gui.resetTitleTimes();
+                SleepingPlayersHud.reset();
             });
         }
         context.idle(SETTLE);
