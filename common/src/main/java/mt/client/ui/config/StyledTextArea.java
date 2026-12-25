@@ -1,6 +1,7 @@
 package mt.client.ui.config;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import mt.client.ui.engine.RenderUtils;
 import mt.mixin.MultiLineEditBoxAccessor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -93,7 +94,7 @@ class StyledTextArea extends MultiLineEditBox {
         int top = getY() + (getHeight() - placeholder.size() * font.lineHeight) / 2 + 1;
         for (int i = 0; i < placeholder.size(); i++) {
             FormattedCharSequence line = placeholder.get(i);
-            ConfigStyle.text(graphics, font, line, getX() + (getWidth() - font.width(line)) / 2, top + i * font.lineHeight,
+            ConfigStyle.text(graphics, font, line, RenderUtils.centeredX(getX(), getWidth(), font.width(line)), top + i * font.lineHeight,
                     alpha * ConfigStyle.QUIET);
         }
     }

@@ -20,6 +20,7 @@ final class PageKit {
     static final int GAP = 4;
     static final int TRAILING_SIZE = 16;
     static final int SECTION_HEIGHT = 28;
+    static final int FIRST_SECTION_HEIGHT = 22;
 
     private static final int DESCRIPTION_LINES = 2;
     private static final int LABEL_GAP = 12;
@@ -67,12 +68,12 @@ final class PageKit {
         Font font = Minecraft.getInstance().font;
         String text = title.getString().toUpperCase(Locale.ROOT);
         int textWidth = font.width(text);
-        block.paint(0, (graphics, x, top, w, alpha, mouseX, mouseY) -> {
+        block.paint(block.height() - SECTION_HEIGHT, (graphics, x, top, w, alpha, mouseX, mouseY) -> {
             int center = x + w / 2;
             int lineY = top + SECTION_HEIGHT / 2 - SECTION_LINE / 2;
             int line = ConfigStyle.argb(ConfigStyle.TEXT, alpha * SECTION_LINE_ALPHA);
             graphics.fill(x, lineY, center - textWidth / 2 - SECTION_TEXT_GAP, lineY + SECTION_LINE, line);
-            graphics.fill(center + textWidth / 2 + SECTION_TEXT_GAP, lineY, x + w, lineY + SECTION_LINE, line);
+            graphics.fill(center + (textWidth - 1) / 2 + SECTION_TEXT_GAP, lineY, x + w, lineY + SECTION_LINE, line);
             ConfigStyle.text(graphics, font, text, center - textWidth / 2, top + (SECTION_HEIGHT - font.lineHeight) / 2 + 1,
                     ConfigStyle.TEXT, alpha);
         });
@@ -128,7 +129,8 @@ final class PageKit {
         String shown = text.getString();
         int width = font.width(shown);
         block.paint(y,
-                (graphics, x, top, w, alpha, mouseX, mouseY) -> ConfigStyle.text(graphics, font, shown, x + (w - width) / 2, top + 8, ConfigStyle.TEXT, alpha * ConfigStyle.QUIET));
+                (graphics, x, top, w, alpha, mouseX, mouseY) -> ConfigStyle.text(graphics, font, shown, RenderUtils.centeredX(x, w, width), top + 8, ConfigStyle.TEXT,
+                        alpha * ConfigStyle.QUIET));
         return y + ROW;
     }
 

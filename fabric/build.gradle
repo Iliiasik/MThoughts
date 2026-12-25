@@ -56,6 +56,14 @@ loom {
             runDir('runs/gametest')
             vmArg('-Dfabric-api.gametest')
         }
+        clientTest {
+            client()
+            setConfigName('Fabric Client Test')
+            ideConfigGenerated(true)
+            runDir('runs/clienttest')
+            vmArg("-Dmidnightthoughts.clientTests=${providers.gradleProperty('clientTests').getOrElse('all')}")
+            programArgs('--width', '1920', '--height', '1080')
+        }
     }
 }
 

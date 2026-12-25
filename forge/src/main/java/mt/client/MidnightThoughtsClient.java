@@ -1,7 +1,9 @@
 package mt.client;
 
 import mt.MTConstants;
+import mt.client.render.SleepOverlayRenderer;
 import mt.client.ui.config.MidnightThoughtsConfigScreen;
+import mt.gametest.client.ClientTestRunner;
 import mt.network.NetworkHandler;
 import mt.platform.MTClientNetwork;
 import net.minecraft.client.Minecraft;
@@ -12,12 +14,15 @@ import net.minecraftforge.client.ConfigScreenHandler;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
 import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
+import net.minecraftforge.client.event.RenderGuiOverlayEvent;
+import net.minecraftforge.client.gui.overlay.NamedGuiOverlay;
 import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.fml.loading.FMLEnvironment;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 
@@ -41,6 +46,11 @@ public final class MidnightThoughtsClient {
         MTClient.init();
         MTClientNetwork.setBridge(NetworkHandler::sendToServer);
         MinecraftForge.EVENT_BUS.register(new ForgeClientEvents());
+        if (!FMLEnvironment.production && ClientTestRunner.requested()) {
+            MinecraftForge.EVENT_BUS.addListener((TickEvent.ClientTickEvent event) -> {
+                if (event.phase == TickEvent.Phase.END) ClientTestRunner.tick("Forge");
+            });
+        }
         LOGGER.info("[MidnightThoughtsClient] Midnight Thoughts initialized successfully!");
     }
 
@@ -74,6 +84,14 @@ public final class MidnightThoughtsClient {
         @SubscribeEvent
         public void onClientTick(TickEvent.ClientTickEvent event) {
             if (event.phase == TickEvent.Phase.END) MTClient.tick(Minecraft.getInstance().player);
+        }
+
+        @SubscribeEvent
+        public void onRenderOverlay(RenderGuiOverlayEvent.Pre event) {
+            NamedGuiOverlay drawn = event.getOverlay();
+            if (drawn != VanillaGuiOverlay.RECORD_OVERLAY.type() && drawn != VanillaGuiOverlay.TITLE_TEXT.type()) return;
+            SleepOverlayRenderer overlay = MTClient.overlay();
+            if (overlay != null && overlay.shouldHideHudMessages()) event.setCanceled(true);
         }
 
         @SubscribeEvent

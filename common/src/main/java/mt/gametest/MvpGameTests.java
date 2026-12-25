@@ -63,8 +63,8 @@ final class MvpGameTests {
                 }, Winner.NOBODY));
 
         cases.add(new GameTestCase(ID, "configured_points", "Changed point values are used", 600, ctx -> {
-            ctx.config().getMvp().pointsPerBlock = 0;
-            ctx.config().getMvp().pointsPerJump10 = 20;
+            ctx.config().getScoring().pointsPerBlock = 0;
+            ctx.config().getScoring().pointsPerJump10 = 20;
             play(ctx, new Day((first, second) -> {
                 mine(first, 10);
                 second.awardStat(Stats.JUMP, 10);

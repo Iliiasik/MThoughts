@@ -154,12 +154,12 @@ class AchievementCalculatorTest {
 
     @Test
     void scoreCountsEveryStatWithItsWeight() {
-        MidnightThoughtsConfig.MvpSettings mvp = MidnightThoughtsConfig.getInstance().getMvp();
-        mvp.pointsPerDistance100 = 2;
-        mvp.pointsPerBlock = 3;
-        mvp.pointsPerMob = 5;
-        mvp.pointsPerJump10 = 7;
-        mvp.penaltyPerDeath = 11;
+        MidnightThoughtsConfig.ScoringSettings scoring = MidnightThoughtsConfig.getInstance().getScoring();
+        scoring.pointsPerDistance100 = 2;
+        scoring.pointsPerBlock = 3;
+        scoring.pointsPerMob = 5;
+        scoring.pointsPerJump10 = 7;
+        scoring.penaltyPerDeath = 11;
         assertEquals(2 * 2 + 3 * 4 + 5 * 6 + 7 * 3 - 11,
                 AchievementCalculator.score(new AchievementCalculator.PlayerSummaryData("P", 4, 20_000, 6, 1, 39)));
         assertEquals(0, AchievementCalculator.score(new AchievementCalculator.PlayerSummaryData("P", 0, 0, 0, 3, 0)),
@@ -168,7 +168,7 @@ class AchievementCalculatorTest {
 
     @Test
     void aLimitOfOneExperienceIsStillALimit() {
-        MidnightThoughtsConfig.getInstance().getMvp().pointsPerBlock = 1;
+        MidnightThoughtsConfig.getInstance().getScoring().pointsPerBlock = 1;
         MidnightThoughtsConfig.getInstance().getExperience().maxExperiencePerSleep = 1;
         assertEquals(1, AchievementCalculator.experienceFor(new AchievementCalculator.PlayerSummaryData("P", 5000, 0, 0, 0, 0)));
         MidnightThoughtsConfig.getInstance().getExperience().maxExperiencePerSleep = 0;
@@ -180,7 +180,7 @@ class AchievementCalculatorTest {
     void anMvpNeedsExactlyTheMinimumScore() {
         MidnightThoughtsConfig.MvpSettings mvp = MidnightThoughtsConfig.getInstance().getMvp();
         mvp.minScoreRequired = 4;
-        mvp.pointsPerBlock = 1;
+        MidnightThoughtsConfig.getInstance().getScoring().pointsPerBlock = 1;
         AchievementCalculator.PlayerSummaryData idle = new AchievementCalculator.PlayerSummaryData("Idle", 0, 0, 0, 0, 0);
         assertEquals("Miner", AchievementCalculator.determineMvp(
                 List.of(new AchievementCalculator.PlayerSummaryData("Miner", 4, 0, 0, 0, 0), idle)));

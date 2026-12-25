@@ -99,7 +99,7 @@ public final class TestHarness {
         PacketLog.clear();
     }
 
-    private static Map<Path, String> snapshotFiles() {
+    public static Map<Path, String> snapshotFiles() {
         Map<Path, String> files = new HashMap<>();
         Path dir = MidnightThoughtsConfig.getConfigDir();
         if (!Files.isDirectory(dir)) return files;
@@ -113,7 +113,7 @@ public final class TestHarness {
         return files;
     }
 
-    private static void restoreFiles(Map<Path, String> files) {
+    public static void restoreFiles(Map<Path, String> files) {
         Path dir = MidnightThoughtsConfig.getConfigDir();
         try {
             if (Files.isDirectory(dir)) {

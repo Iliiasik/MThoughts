@@ -114,7 +114,7 @@ public class WellRestedEffect {
     }
 
     private static int mvpDurationTicks() {
-        return minutesToTicks(CONFIG.getMvp().mvpWellRestedDurationMinutes);
+        return minutesToTicks(CONFIG.getMvp().wellRestedDurationMinutes);
     }
 
     private static int minutesToTicks(int minutes) {

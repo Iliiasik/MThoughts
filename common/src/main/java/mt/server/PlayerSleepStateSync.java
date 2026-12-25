@@ -1,5 +1,6 @@
 package mt.server;
 
+import mt.config.MidnightThoughtsConfig;
 import mt.network.packet.PlayerSleepStatePacket;
 import mt.platform.MTNetwork;
 import net.minecraft.server.level.ServerPlayer;
@@ -45,7 +46,8 @@ public final class PlayerSleepStateSync {
         long now = player.level().getGameTime();
 
         boolean stateChanged = prev == null || !prev.sameState(active, level, totalTicks, phase, nightmare, mvp);
-        boolean resyncDue = prev == null || (now - prev.lastSendTick()) >= RESYNC_INTERVAL_TICKS;
+        boolean resyncDue = !MidnightThoughtsConfig.getInstance().getUi().hideWellRestedHud
+                && (prev == null || (now - prev.lastSendTick()) >= RESYNC_INTERVAL_TICKS);
 
         if (stateChanged || (active && resyncDue)) {
             MTNetwork.sendToPlayer(player,

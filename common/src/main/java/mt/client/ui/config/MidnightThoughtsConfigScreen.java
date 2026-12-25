@@ -462,10 +462,10 @@ public class MidnightThoughtsConfigScreen extends Screen {
         int previewHeight = Math.min(columnWidth * 9 / 16, (column - GRID_GAP) / 2);
         if (previewHeight < 40) return;
         int previewWidth = Math.min(columnWidth, previewHeight * 16 / 9);
-        int x = left + (columnWidth - previewWidth) / 2;
+        int x = area.right() - previewWidth;
         int top = area.top() + Math.max(0, (column - previewHeight * 2 - GRID_GAP) / 2);
         MidnightThoughtsConfig.SleepOverlaySettings overlay = session.draft().config.getSleepOverlay();
-        Reveal lit = new Reveal(() -> overlay.enableOverlay, ConfigStyle.DIM_MS);
+        Reveal lit = new Reveal(() -> overlay.enabled, ConfigStyle.DIM_MS);
         int lower = top + previewHeight + GRID_GAP;
         view.painters.add((graphics, mouseX, mouseY, alpha) -> {
             int dim = ConfigStyle.argb(ConfigStyle.SKY_DEEP, alpha * (1.0f - ConfigStyle.DISABLED) * (1.0f - (float) lit.getAsDouble()));
@@ -699,8 +699,8 @@ public class MidnightThoughtsConfigScreen extends Screen {
         boolean described = lines.size() > titleLines;
         int textWidth = 0;
         for (FormattedCharSequence line : lines) textWidth = Math.max(textWidth, font.width(line));
-        int boxWidth = textWidth + TOOLTIP_PADDING * 2;
-        int boxHeight = lines.size() * TOOLTIP_LINE + (described ? TOOLTIP_FIRST_GAP : 0) - 1 + TOOLTIP_PADDING * 2;
+        int boxWidth = textWidth - 1 + TOOLTIP_PADDING * 2;
+        int boxHeight = lines.size() * TOOLTIP_LINE + (described ? TOOLTIP_FIRST_GAP : 0) - 2 + TOOLTIP_PADDING * 2;
         int x = mouseX + TOOLTIP_OFFSET;
         if (x + boxWidth > width - TOOLTIP_EDGE) x = mouseX - TOOLTIP_OFFSET - boxWidth;
         x = Math.max(TOOLTIP_EDGE, x);

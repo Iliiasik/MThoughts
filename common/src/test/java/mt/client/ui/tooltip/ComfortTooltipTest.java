@@ -33,6 +33,23 @@ class ComfortTooltipTest {
         assertEquals(List.of(true, false, false, false, true), layout.rows().stream().map(ComfortTooltip.Row::found).toList());
     }
 
+    private static List<String> rows(List<Integer> weights, int found) {
+        return layout(new ComfortInfoPacket(BlockPos.ZERO, 0, found, weights, false, false)).rows().stream()
+                .map(ComfortTooltip.Row::text).toList();
+    }
+
+    @Test
+    void anEmptyListSaysThatNothingAffectsComfort() {
+        List<Integer> negative = List.of(-1, -1, -1, -1, -1, -1, -1, -1);
+        List<String> nothing = List.of("midnightthoughts.comfort.nothing");
+        assertEquals(nothing, rows(negative, 0));
+        ComfortInfoPacket empty = new ComfortInfoPacket(BlockPos.ZERO, 0, 0, negative, false, false);
+        assertFalse(layout(empty).rows().get(0).found(), "the note is drawn as quietly as missing rows");
+        assertEquals(nothing, rows(List.of(0, 0, 0, 0, 0, 0, 0, 0), 0xFF), "zero weights change nothing even when found");
+        assertEquals(List.of("-1  midnightthoughts.comfort.carpet"), rows(negative, 0b10));
+        assertEquals(List.of("+3  midnightthoughts.comfort.lighting"), rows(List.of(3, -1, -1, -1, -1, -1, -1, -1), 0));
+    }
+
     @Test
     void levelPipsStayWithinTheWellRestedRange() {
         assertEquals(0, layout(packet(-4, 0, false, false)).level());
@@ -52,6 +69,16 @@ class ComfortTooltipTest {
         List<Integer> longer = List.of(1, 1, 1, 1, 1, -1, -1, -1, 9, 9);
         ComfortTooltip.Layout layout = layout(new ComfortInfoPacket(BlockPos.ZERO, 1, 0xFF, longer, false, false));
         assertEquals(8, layout.rows().size());
+    }
+
+    @Test
+    void pipsAreCenteredOnTheLettersOfTheTitle() {
+        assertEquals(0.0f, ComfortTooltip.pipShift("Comfort", false));
+        assertEquals(0.5f, ComfortTooltip.pipShift("Comfort", true), "the shadow makes the line one pixel taller");
+        assertEquals(0.5f, ComfortTooltip.pipShift("Комфорт", false), "two letters reach below the line");
+        assertEquals(1.0f, ComfortTooltip.pipShift("Комфорт", true));
+        assertEquals(0.5f, ComfortTooltip.pipShift("Cosiness rating", false));
+        for (String tall : List.of("快適さ", "편안함", "舒适度")) assertEquals(0.5f, ComfortTooltip.pipShift(tall, false), tall);
     }
 
     @Test

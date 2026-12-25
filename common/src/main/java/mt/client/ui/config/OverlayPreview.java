@@ -5,6 +5,7 @@ import mt.client.render.OverlayRect;
 import mt.client.render.SleepOverlayRenderer;
 import mt.client.render.SpaceField;
 import mt.client.render.StarField;
+import mt.client.ui.engine.FadingText;
 import mt.client.ui.engine.RenderHelper;
 import mt.client.ui.engine.RenderUtils;
 import mt.config.MidnightThoughtsConfig;
@@ -148,7 +149,7 @@ final class OverlayPreview {
                 o.showSlideProgress ? progressTop : -1, progressHeight, progressScale);
 
         if (nightmare) {
-            if (o.enableStarDust) nightmares.render(graphics, w, h, presence);
+            if (o.enableNightmareGlow) nightmares.render(graphics, w, h, presence);
         } else {
             if (o.enableSpaceObjects) {
                 space.layout(w, h, base, zones);
@@ -188,8 +189,6 @@ final class OverlayPreview {
 
     private void drawText(GuiGraphics graphics, Font font, String text, float centerX, int top, int width,
             float textScale, float alpha) {
-        int a = RenderUtils.alphaByte(alpha);
-        if (a < 4) return;
         float gui = RenderUtils.guiScale();
         float scale = RenderUtils.pixelScale(VIRTUAL_TEXT_SCALE * textScale);
         List<String> lines = wrap(font, text, Math.max(1, Math.round(width / scale)));
@@ -202,7 +201,7 @@ final class OverlayPreview {
         graphics.pose().scale(scale, scale, 1.0f);
         for (int i = 0; i < lines.size(); i++) {
             String line = lines.get(i);
-            graphics.drawString(font, line, -font.width(line) / 2, i * lineHeight, (a << 24) | 0xFFFFFF, true);
+            FadingText.draw(graphics, font, line, -font.width(line) / 2, i * lineHeight, alpha);
         }
         graphics.pose().popPose();
     }

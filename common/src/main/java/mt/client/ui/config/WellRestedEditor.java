@@ -1,5 +1,6 @@
 package mt.client.ui.config;
 
+import mt.client.ui.engine.RenderUtils;
 import mt.config.MidnightThoughtsConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -98,7 +99,7 @@ final class WellRestedEditor {
         String levelText = text("well_rested.level").getString();
         int levelWidth = font.width(levelText);
         levels.paint(0, (graphics, x, y, w, alpha, mouseX, mouseY) -> ConfigStyle.text(graphics, font,
-                levelText, x + (w - levelWidth) / 2, y, ConfigStyle.TEXT, alpha * ConfigStyle.QUIET));
+                levelText, RenderUtils.centeredX(x, w, levelWidth), y, ConfigStyle.TEXT, alpha * ConfigStyle.QUIET));
         int levelsWidth = LEVELS.size() * LEVEL_WIDTH + (LEVELS.size() - 1) * PageKit.GAP;
         for (int i = 0; i < LEVELS.size(); i++) {
             int number = LEVELS.get(i);

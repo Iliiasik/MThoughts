@@ -9,6 +9,7 @@
   ],
   "client": [
     "GuiAirBubblesMixin",
+    "GuiMessagesMixin",
     "GuiRenderMixin"
   ],
   "injectors": {

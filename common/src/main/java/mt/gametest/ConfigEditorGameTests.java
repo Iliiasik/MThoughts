@@ -441,14 +441,14 @@ final class ConfigEditorGameTests {
         cases.add(new GameTestCase(ID, "personal_settings_kept", "Personal settings in a save from a server player are ignored", 100, ctx -> {
             MockPlayer admin = ctx.join("Admin");
             ctx.then(() -> withOperator(ctx, admin, () -> {
-                int scale = ctx.config().getUi().summaryScale;
-                boolean tooltip = ctx.config().getUi().showComfortTooltip;
+                int scale = ctx.config().getPersonal().summaryScale;
+                boolean tooltip = ctx.config().getPersonal().showComfortTooltip;
                 EditorData data = withRadius(ctx, ctx.config().getComfort().scanRadius == 3 ? 6 : 3);
-                data.config.getUi().summaryScale = scale == 2 ? 3 : 2;
-                data.config.getUi().showComfortTooltip = !tooltip;
+                data.config.getPersonal().summaryScale = scale == 2 ? 3 : 2;
+                data.config.getPersonal().showComfortTooltip = !tooltip;
                 ctx.equal(SaveConfigResultPacket.Status.SAVED, save(admin, ConfigEditing.revision(), false, data), "result of the save");
-                ctx.equal(scale, ctx.config().getUi().summaryScale, "summary scale on the server");
-                ctx.equal(tooltip, ctx.config().getUi().showComfortTooltip, "comfort tooltip option on the server");
+                ctx.equal(scale, ctx.config().getPersonal().summaryScale, "summary scale on the server");
+                ctx.equal(tooltip, ctx.config().getPersonal().showComfortTooltip, "comfort tooltip option on the server");
             }));
         }));
 

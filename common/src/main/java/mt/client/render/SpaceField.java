@@ -197,11 +197,12 @@ public class SpaceField {
         for (int i = 0; i < placed; i++) {
             if (drawn[i]) continue;
             boolean begun = false;
+            RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, peakAlpha[i] * fade);
             for (int j = i; j < placed; j++) {
                 if (drawn[j] || !texture[j].equals(texture[i])) continue;
                 drawn[j] = true;
                 float wave = settle(0.5f + 0.5f * (float) Math.sin(elapsed * fadeSpeed[j] + phase[j]), elapsed);
-                int alpha = RenderUtils.alphaByte(peakAlpha[j] * wave * fade);
+                int alpha = RenderUtils.alphaByte(wave);
                 if (alpha <= 2) continue;
                 if (!begun) {
                     buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
@@ -214,6 +215,7 @@ public class SpaceField {
                 BufferUploader.drawWithShader(buffer.end());
             }
         }
+        RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
         RenderSystem.disableBlend();
     }
 

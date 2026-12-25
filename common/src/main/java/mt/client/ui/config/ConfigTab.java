@@ -5,7 +5,7 @@ import net.minecraft.network.chat.Component;
 enum ConfigTab {
     OVERLAY("sleep_overlay", "sleepOverlay"),
     INTERFACE("interface", "ui"),
-    MVP("mvp", "mvp"),
+    SCORING("scoring", "scoring"),
     COMFORT("comfort", "comfort"),
     SERVER("server", "server"),
     INTEGRATIONS("integrations", "integrations"),

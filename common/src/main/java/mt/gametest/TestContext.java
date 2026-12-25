@@ -95,7 +95,7 @@ public final class TestContext {
     private static final int TERRAIN_MARGIN = 8;
     private static final List<TagKey<Block>> COMFORT_TAGS = Stream.of(
             "comfort_lighting", "comfort_carpet", "comfort_furniture", "comfort_decoration",
-            "comfort_structure", "comfort_negative_macabre", "comfort_negative_hostile", "comfort_negative_dark")
+            "comfort_structure", "comfort_macabre", "comfort_hostile", "comfort_dark")
             .map(name -> TagKey.create(Registries.BLOCK, MTConstants.id(name)))
             .toList();
 

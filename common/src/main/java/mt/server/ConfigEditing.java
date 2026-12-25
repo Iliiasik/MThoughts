@@ -7,7 +7,6 @@ import mt.network.packet.ConfigRevisionPacket;
 import mt.network.packet.ConfigSnapshotPacket;
 import mt.network.packet.EditorUploadPacket;
 import mt.network.packet.SaveConfigResultPacket;
-import mt.network.packet.SyncAchievementsPacket;
 import mt.platform.MTNetwork;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -131,11 +130,11 @@ public final class ConfigEditing {
         try {
             if (data.slides != null) {
                 UserContentInitializer.writeAll(data.slides);
-                MTNetwork.sendToAll(server, UserContentInitializer.buildPacket());
+                MTServer.shareSlides(server);
             }
             if (data.achievements != null) {
                 AchievementLoader.save(data.achievements);
-                MTNetwork.sendToAll(server, new SyncAchievementsPacket(AchievementLoader.load()));
+                MTServer.shareAchievements(server);
             }
         } catch (IOException exception) {
             LOGGER.error("Failed to save Midnight Thoughts content from the editor: {}", exception.getMessage());
@@ -143,7 +142,7 @@ public final class ConfigEditing {
         }
         if (data.config != null) {
             if (!server.isSingleplayerOwner(player.getGameProfile())) {
-                data.config.getUi().copyPersonal(MidnightThoughtsConfig.getInstance().getUi());
+                data.config.copyPersonal(MidnightThoughtsConfig.getInstance());
             }
             if (data.backup) MidnightThoughtsConfig.backupCurrent();
             MidnightThoughtsConfig.applyEdited(data.config);

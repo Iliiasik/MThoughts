@@ -51,6 +51,18 @@ public class StatsStorage {
         return stats.get(playerUuid.toString());
     }
 
+    public static void forgetBases(MinecraftServer server) {
+        Path savePath = getStatsFilePath(server);
+        if (savePath == null) return;
+        ensureLoaded(savePath);
+        for (SavedPlayerStats saved : stats.values()) {
+            if (saved == null || !saved.hasBase) continue;
+            saved.hasBase = false;
+            dirty = true;
+        }
+        unload();
+    }
+
     public static void flush() {
         if (!dirty || loadedFrom == null) return;
         writeAtomically(loadedFrom);
@@ -110,6 +122,7 @@ public class StatsStorage {
     }
 
     public static class SavedPlayerStats {
+        public boolean hasBase = true;
         public int baseBlocksDestroyed;
         public int baseDistanceWalked;
         public int baseMobsKilled;
@@ -132,12 +145,14 @@ public class StatsStorage {
         @Override
         public JsonElement serialize(SavedPlayerStats src, Type typeOfSrc, JsonSerializationContext context) {
             JsonObject obj = new JsonObject();
-            obj.addProperty("baseBlocksDestroyed", src.baseBlocksDestroyed);
-            obj.addProperty("baseDistanceWalked", src.baseDistanceWalked);
-            obj.addProperty("baseMobsKilled", src.baseMobsKilled);
-            obj.addProperty("baseDeaths", src.baseDeaths);
-            obj.addProperty("baseJumps", src.baseJumps);
-            obj.addProperty("baseDamageDealt", src.baseDamageDealt);
+            if (src.hasBase) {
+                obj.addProperty("baseBlocksDestroyed", src.baseBlocksDestroyed);
+                obj.addProperty("baseDistanceWalked", src.baseDistanceWalked);
+                obj.addProperty("baseMobsKilled", src.baseMobsKilled);
+                obj.addProperty("baseDeaths", src.baseDeaths);
+                obj.addProperty("baseJumps", src.baseJumps);
+                obj.addProperty("baseDamageDealt", src.baseDamageDealt);
+            }
             obj.addProperty("recordBlocks", src.recordBlocks);
             obj.addProperty("recordDistance", src.recordDistance);
             obj.addProperty("recordMobs", src.recordMobs);
@@ -151,6 +166,7 @@ public class StatsStorage {
             JsonObject obj = json.getAsJsonObject();
             SavedPlayerStats stats = new SavedPlayerStats();
 
+            stats.hasBase = obj.keySet().stream().anyMatch(key -> key.startsWith("base"));
             stats.baseBlocksDestroyed = safeGetInt(obj, "baseBlocksDestroyed");
             stats.baseDistanceWalked = safeGetInt(obj, "baseDistanceWalked");
             stats.baseMobsKilled = safeGetInt(obj, "baseMobsKilled");

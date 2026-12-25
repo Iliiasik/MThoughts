@@ -57,8 +57,10 @@ public final class TooltipRenderer {
             }
         }
 
-        int width = textWidth + inset * 2;
-        int height = (fitted.size() - 1) * step + INK_HEIGHT * pixelScale + inset * 2;
+        ThemeColors.TextStyle style = ThemeColors.current().tooltip();
+        int unusedEdge = style.unusedEdge() * pixelScale;
+        int width = textWidth - unusedEdge + inset * 2;
+        int height = (fitted.size() - 1) * step + INK_HEIGHT * pixelScale - unusedEdge + inset * 2;
 
         int offset = CURSOR_OFFSET * pixelScale;
         int x = mouseX + offset;
@@ -75,7 +77,6 @@ public final class TooltipRenderer {
                 SummaryConstants.TOOLTIP_TEXTURE_WIDTH, SummaryConstants.TOOLTIP_TEXTURE_HEIGHT,
                 SummaryConstants.TOOLTIP_BORDER, pixelScale, fadeAlpha);
 
-        ThemeColors.TextStyle style = ThemeColors.current().tooltip();
         int color = style.argb(fadeAlpha);
         int description = style.argb(fadeAlpha * DESCRIPTION_ALPHA);
         for (int i = 0; i < fitted.size(); i++) {

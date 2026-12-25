@@ -9,7 +9,7 @@ import java.util.Optional;
 
 public final class Handshake {
     public static final ResourceLocation ID = MTConstants.id("handshake");
-    public static final String PROTOCOL = "10";
+    public static final String PROTOCOL = "11";
 
     private static final String KEY = "multiplayer.midnightthoughts.";
 

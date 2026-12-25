@@ -22,12 +22,25 @@ import java.util.UUID;
 
 public final class MTServer {
 
+    private static boolean slidesShared;
+    private static boolean achievementsShared;
+
     private MTServer() {}
 
     public static void init() {
         MidnightThoughtsConfig.getInstance();
         AchievementLoader.load();
         UserContentInitializer.writeDefaultFiles();
+        slidesShared = slidesUsed();
+        achievementsShared = achievementsUsed();
+    }
+
+    private static boolean slidesUsed() {
+        return MidnightThoughtsConfig.getInstance().getSleepOverlay().enabled;
+    }
+
+    private static boolean achievementsUsed() {
+        return MidnightThoughtsConfig.getInstance().getUi().showSummary;
     }
 
     public static void tick(MinecraftServer server) {
@@ -73,8 +86,8 @@ public final class MTServer {
 
     public static void onJoin(ServerPlayer player) {
         DailyStatsManager.onPlayerJoin(player);
-        MTNetwork.sendToPlayer(player, UserContentInitializer.buildPacket());
-        MTNetwork.sendToPlayer(player, new SyncAchievementsPacket(AchievementLoader.load()));
+        if (slidesUsed()) MTNetwork.sendToPlayer(player, UserContentInitializer.buildPacket());
+        if (achievementsUsed()) MTNetwork.sendToPlayer(player, new SyncAchievementsPacket(AchievementLoader.load()));
         MTNetwork.sendToPlayer(player, SyncConfigPacket.of(MidnightThoughtsConfig.getInstance()));
     }
 
@@ -99,9 +112,21 @@ public final class MTServer {
         MTNetwork.sendToPlayer(player, MoonPhasePacket.current(player.server));
     }
 
+    public static void shareSlides(MinecraftServer server) {
+        if (slidesUsed()) MTNetwork.sendToAll(server, UserContentInitializer.buildPacket());
+    }
+
+    public static void shareAchievements(MinecraftServer server) {
+        if (achievementsUsed()) MTNetwork.sendToAll(server, new SyncAchievementsPacket(AchievementLoader.load()));
+    }
+
     public static void syncConfig(MinecraftServer server) {
         ConfigEditing.changed(server);
         ComfortCalculator.clearCache();
         MTNetwork.sendToAll(server, SyncConfigPacket.of(MidnightThoughtsConfig.getInstance()));
+        if (!slidesShared) shareSlides(server);
+        if (!achievementsShared) shareAchievements(server);
+        slidesShared = slidesUsed();
+        achievementsShared = achievementsUsed();
     }
 }

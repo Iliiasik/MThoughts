@@ -20,6 +20,7 @@
     "minecraft:potted_wither_rose",
     "minecraft:cobweb",
     "minecraft:gravel",
-    "minecraft:mud"
+    "minecraft:mud",
+    { "id": "#midnightthoughts:comfort_negative_macabre", "required": false }
   ]
 }

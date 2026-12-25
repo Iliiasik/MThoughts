@@ -19,18 +19,6 @@ class WellRestedStateTest {
         return state;
     }
 
-    private static CompoundTag legacy() {
-        CompoundTag data = new CompoundTag();
-        data.putInt(WellRestedState.LEVEL, 2);
-        data.putInt(WellRestedState.TICKS, 500);
-        data.putInt(WellRestedState.PHASE, 1);
-        data.putInt(WellRestedState.MVP, 1);
-        data.putString(WellRestedState.ATTRIBUTES, "minecraft:generic.max_health;minecraft:generic.movement_speed");
-        data.putString(WellRestedState.EFFECTS, "minecraft:regeneration");
-        data.putString("othermod_note", "kept");
-        return data;
-    }
-
     @Test
     void anIdlePlayerSavesNothing() {
         CompoundTag player = new CompoundTag();
@@ -132,37 +120,6 @@ class WellRestedStateTest {
     }
 
     @Test
-    void anEffectSavedByOldForgeIsReadAndOnlyItsKeysAreRemoved() {
-        CompoundTag player = new CompoundTag();
-        player.put(WellRestedState.LEGACY_KEY, legacy());
-
-        WellRestedState state = WellRestedState.read(player);
-
-        assertTrue(state.running());
-        assertEquals(2, state.level());
-        assertEquals(500, state.ticksRemaining());
-        assertEquals(1, state.phase());
-        assertTrue(state.mvp());
-        assertEquals(List.of("minecraft:generic.max_health", "minecraft:generic.movement_speed"), List.copyOf(state.attributes()));
-        assertEquals(Set.of("minecraft:regeneration"), state.effects());
-        assertEquals(Set.of("othermod_note"), player.getCompound(WellRestedState.LEGACY_KEY).getAllKeys());
-    }
-
-    @Test
-    void theNewPlaceWinsOverOldKeysAndTheOldKeysAreStillRemoved() {
-        CompoundTag player = new CompoundTag();
-        player.put(WellRestedState.LEGACY_KEY, legacy());
-        running(4, 100, false).write(player);
-
-        WellRestedState state = WellRestedState.read(player);
-
-        assertEquals(4, state.level());
-        assertEquals(100, state.ticksRemaining());
-        assertFalse(state.mvp());
-        assertEquals(Set.of("othermod_note"), player.getCompound(WellRestedState.LEGACY_KEY).getAllKeys());
-    }
-
-    @Test
     void aPlayerWithoutAnyDataStartsIdleAndNothingIsAdded() {
         CompoundTag player = new CompoundTag();
 
@@ -190,18 +147,6 @@ class WellRestedStateTest {
         assertFalse(loaded.takeReattach());
         assertEquals(23.0F, loaded.takeHealthToRestore());
         assertEquals(0.0F, loaded.takeHealthToRestore());
-    }
-
-    @Test
-    void anEffectSavedByOldForgeAlsoPutsItsBonusesBack() {
-        CompoundTag player = new CompoundTag();
-        player.put(WellRestedState.LEGACY_KEY, legacy());
-        player.putFloat(WellRestedState.HEALTH, 18.5F);
-
-        WellRestedState loaded = WellRestedState.read(player);
-
-        assertTrue(loaded.takeReattach());
-        assertEquals(18.5F, loaded.takeHealthToRestore());
     }
 
     @Test

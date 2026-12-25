@@ -56,6 +56,10 @@ public class ThemeColors {
             return new TextStyle(color, false);
         }
 
+        public int unusedEdge() {
+            return shadow ? 0 : 1;
+        }
+
         public int argb(float alpha) {
             return (Math.max(RenderUtils.MIN_FONT_ALPHA, (int) (alpha * 255)) << 24) | color;
         }

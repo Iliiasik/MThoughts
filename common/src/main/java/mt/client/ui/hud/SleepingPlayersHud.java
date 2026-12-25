@@ -11,6 +11,8 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.player.Player;
 
 public class SleepingPlayersHud {
     private static final int TEXTURE_WIDTH = SummaryConstants.SLEEPING_HUD_TEXTURE_WIDTH;
@@ -22,6 +24,9 @@ public class SleepingPlayersHud {
     private static long lastRenderTime = 0L;
     private static final float FADE_DURATION_MS = 160.0f;
     private static final float MAX_FRAME_DELTA_MS = 100.0f;
+    private static final int GOOD_EFFECTS_BOTTOM = 25;
+    private static final int BAD_EFFECTS_BOTTOM = 51;
+    private static final int EFFECTS_GAP = 4;
 
     public static void updateSleepingCount(int sleeping, int total) {
         sleepingCount = sleeping;
@@ -49,6 +54,22 @@ public class SleepingPlayersHud {
         return delta / FADE_DURATION_MS;
     }
 
+    static int left(boolean onTheRight, int screenWidth, int hudWidth, int margin) {
+        return onTheRight ? screenWidth - margin - hudWidth : margin;
+    }
+
+    static int top(boolean onTheRight, boolean goodEffects, boolean badEffects, int margin) {
+        if (!onTheRight || !goodEffects && !badEffects) return margin;
+        return Math.max(margin, (badEffects ? BAD_EFFECTS_BOTTOM : GOOD_EFFECTS_BOTTOM) + EFFECTS_GAP);
+    }
+
+    private static boolean showsEffects(Player player, boolean beneficial) {
+        for (MobEffectInstance effect : player.getActiveEffects()) {
+            if (effect.showIcon() && effect.getEffect().isBeneficial() == beneficial) return true;
+        }
+        return false;
+    }
+
     public static void render(GuiGraphics context, int screenWidth, int screenHeight) {
         Minecraft client = Minecraft.getInstance();
         if (client.player == null) {
@@ -73,8 +94,11 @@ public class SleepingPlayersHud {
         int hudScale = Math.max(1, Math.round(55 * scale / TEXTURE_HEIGHT));
         int hudHeight = TEXTURE_HEIGHT * hudScale;
         int hudWidth = TEXTURE_WIDTH * hudScale;
-        int hudX = Math.round(10 * scale);
-        int hudY = Math.round(10 * scale);
+        int margin = Math.round(10 * scale);
+        boolean onTheRight = MidnightThoughtsConfig.HUD_POSITION_RIGHT
+                .equals(MidnightThoughtsConfig.getInstance().getSleepingPlayersHudPosition());
+        int hudX = left(onTheRight, screenWidth, hudWidth, margin);
+        int hudY = top(onTheRight, showsEffects(client.player, true), showsEffects(client.player, false), margin);
 
         RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, displayAlpha);
         RenderSystem.enableBlend();

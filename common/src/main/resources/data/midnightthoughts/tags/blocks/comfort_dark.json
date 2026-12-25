@@ -11,6 +11,7 @@
     "minecraft:reinforced_deepslate",
     "minecraft:deepslate",
     "minecraft:cobbled_deepslate",
-    "minecraft:tuff"
+    "minecraft:tuff",
+    { "id": "#midnightthoughts:comfort_negative_dark", "required": false }
   ]
 }

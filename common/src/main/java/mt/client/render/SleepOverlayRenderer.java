@@ -6,6 +6,7 @@ import mt.client.manager.WellRestedClientState;
 import mt.client.model.Slide;
 import mt.client.model.SlideCategory;
 import mt.client.service.SlideService;
+import mt.client.ui.engine.FadingText;
 import mt.client.ui.engine.RenderHelper;
 import mt.client.ui.engine.RenderUtils;
 import mt.config.MidnightThoughtsConfig;
@@ -135,7 +136,11 @@ public class SleepOverlayRenderer {
     }
 
     public void tick() {
-        if (!config.isEnableOverlay()) return;
+        if (!config.isEnableOverlay()) {
+            switchOff();
+            return;
+        }
+        slideService.prepare();
         warmTextures();
 
         long now = Util.getMillis();
@@ -153,6 +158,12 @@ public class SleepOverlayRenderer {
         }
     }
 
+    private void switchOff() {
+        if (presence.visible()) onSleepEnd();
+        presence.reset();
+        slideService.release();
+    }
+
     private void warmTextures() {
         if (texturesWarm) return;
         TextureManager textures = Minecraft.getInstance().getTextureManager();
@@ -160,7 +171,7 @@ public class SleepOverlayRenderer {
         textures.getTexture(PROGRESS_TEXTURE);
         textures.getTexture(NIGHTMARE_PROGRESS_TEXTURE);
         for (ResourceLocation moon : MOON_PHASE_TEXTURES) textures.getTexture(moon);
-        SpaceField.warmTextures(textures);
+        if (config.isEnableSpaceObjects()) SpaceField.warmTextures(textures);
         texturesWarm = true;
     }
 
@@ -188,7 +199,7 @@ public class SleepOverlayRenderer {
 
     private void onSleepStart(long now) {
         MTClientNetwork.sendToServer(new RequestMoonPhasePacket());
-        prewarmSummaryHeads();
+        if (config.isEnableDailySummaryScreen()) prewarmSummaryHeads();
         isNightmareOverlay = WellRestedClientState.isNightmareMode();
         startSlides(now);
     }
@@ -290,7 +301,7 @@ public class SleepOverlayRenderer {
                 showProgress ? progressTop : -1, progressHeight, progressScale);
 
         if (isNightmareOverlay) {
-            if (config.isEnableStarDust()) {
+            if (config.isEnableNightmareGlow()) {
                 nightmareField.render(context, w, h, overlayAlpha);
             }
         } else {
@@ -309,14 +320,14 @@ public class SleepOverlayRenderer {
         }
 
         float outgoingAlpha = slides.outgoingAlpha();
-        if (slides.outgoing() != null && outgoingAlpha > 0.01f) {
+        if (slides.outgoing() != null && outgoingAlpha > 0.0f) {
             TextLayout outgoing = outgoingCache.get(slides.outgoing(), font, textAreaWidth, textScale);
             float drift = VIRTUAL_TEXT_DRIFT * baseScale * (1f - outgoingAlpha);
             drawLayout(context, font, outgoing, centerX - drift, textTop, lineHeight, outgoingAlpha * overlayAlpha);
         }
 
         float incomingAlpha = slides.incomingAlpha();
-        if (slides.current() != null && incomingAlpha > 0.01f) {
+        if (slides.current() != null && incomingAlpha > 0.0f) {
             TextLayout currentLayout = currentCache.get(slides.current(), font, textAreaWidth, textScale);
             float drift = VIRTUAL_TEXT_DRIFT * baseScale * (1f - incomingAlpha);
             drawLayout(context, font, currentLayout, centerX + drift, textTop, lineHeight, incomingAlpha * overlayAlpha);
@@ -426,10 +437,7 @@ public class SleepOverlayRenderer {
     }
 
     private void drawLayout(GuiGraphics context, Font font, TextLayout layout, float centerX, int top, int lineHeight, float alpha01) {
-        int a = RenderUtils.alphaByte(config.getTextOpacity() * alpha01);
-        if (a < RenderUtils.MIN_FONT_ALPHA) return;
-        int textColor = (a << 24) | 0xFFFFFF;
-
+        float alpha = config.getTextOpacity() * alpha01;
         float gui = RenderUtils.guiScale();
         int pixel = Math.max(1, Math.round(layout.scale() * gui));
         context.pose().pushPose();
@@ -440,7 +448,7 @@ public class SleepOverlayRenderer {
         for (int i = 0; i < lines.size(); i++) {
             String line = lines.get(i);
             int lineWidth = font.width(line);
-            context.drawString(font, line, -lineWidth / 2, i * lineHeight, textColor, true);
+            FadingText.draw(context, font, line, -lineWidth / 2, i * lineHeight, alpha);
         }
         context.pose().popPose();
     }

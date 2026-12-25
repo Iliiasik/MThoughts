@@ -1,6 +1,7 @@
 package mt.mixin;
 
 import mt.server.WellRestedHolder;
+import mt.server.WellRestedMigration;
 import mt.server.WellRestedState;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
@@ -28,7 +29,7 @@ public abstract class ServerPlayerWellRestedMixin implements WellRestedHolder {
 
     @Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
     private void midnightthoughts$load(CompoundTag tag, CallbackInfo ci) {
-        midnightthoughts$state = WellRestedState.read(tag);
+        midnightthoughts$state = WellRestedState.read(WellRestedMigration.upgrade(tag));
     }
 
     @Inject(method = "restoreFrom", at = @At("TAIL"))

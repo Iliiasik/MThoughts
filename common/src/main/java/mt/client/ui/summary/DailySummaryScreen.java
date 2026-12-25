@@ -45,7 +45,7 @@ public class DailySummaryScreen extends Screen {
     }
 
     private static int maxScale() {
-        return MidnightThoughtsConfig.getInstance().getUi().summaryScale;
+        return MidnightThoughtsConfig.getInstance().getPersonal().summaryScale;
     }
 
     private void calculateLayout() {

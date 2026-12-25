@@ -85,7 +85,9 @@ class SleepPresenceTest {
         SleepPresence presence = new SleepPresence();
         presence.track(START, Phase.WOKE_UP);
         assertEquals(SleepPresence.Change.NONE, presence.track(START + 50, Phase.FELL_ASLEEP));
+        assertEquals(SleepPresence.Change.NONE, presence.track(START + SleepPresence.DEBOUNCE_MS - 1, Phase.ASLEEP));
         assertFalse(presence.visible());
+        assertEquals(SleepPresence.Change.STARTED, presence.track(START + SleepPresence.DEBOUNCE_MS, Phase.ASLEEP));
     }
 
     @Test
@@ -122,5 +124,38 @@ class SleepPresenceTest {
             presence.fade(time, sleeping ? Phase.ASLEEP : Phase.AWAKE, FADE_IN, FADE_OUT);
             assertTrue(presence.presence() >= 0f && presence.presence() <= 1f, "presence at " + time);
         }
+    }
+
+    @Test
+    void switchingTheOverlayOffHidesItAtOnce() {
+        SleepPresence presence = asleep();
+        presence.fade(START + FADE_IN, Phase.ASLEEP, FADE_IN, FADE_OUT);
+        assertTrue(presence.showing());
+
+        presence.reset();
+
+        assertFalse(presence.visible());
+        assertFalse(presence.showing());
+        assertEquals(0f, presence.presence());
+    }
+
+    @Test
+    void switchingTheOverlayBackOnDuringSleepFadesItInAgain() {
+        SleepPresence presence = asleep();
+        presence.fade(START + FADE_IN, Phase.ASLEEP, FADE_IN, FADE_OUT);
+        presence.reset();
+
+        long back = START + 5_000;
+        assertEquals(SleepPresence.Change.STARTED, presence.track(back, Phase.ASLEEP));
+        presence.fade(back + FADE_IN / 2, Phase.ASLEEP, FADE_IN, FADE_OUT);
+        assertEquals(0.5f, presence.presence(), 1e-4f, "it fades in from the moment it was switched on");
+        assertEquals(SleepPresence.Change.NONE, presence.track(back + FADE_IN / 2, Phase.ASLEEP), "and starts only once");
+    }
+
+    @Test
+    void nothingStartsWhileThePlayerIsAwake() {
+        SleepPresence presence = new SleepPresence();
+        assertEquals(SleepPresence.Change.NONE, presence.track(START, Phase.AWAKE));
+        assertFalse(presence.visible());
     }
 }

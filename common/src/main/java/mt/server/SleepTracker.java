@@ -1,5 +1,6 @@
 package mt.server;
 
+import mt.config.MidnightThoughtsConfig;
 import mt.network.packet.SleepingPlayersPacket;
 import mt.platform.MTEvents;
 import mt.platform.MTNetwork;
@@ -57,7 +58,9 @@ public class SleepTracker {
             if (!player.isSpectator()) totalPlayers++;
         }
 
-        if (sleepingCount != lastSleepingCount || totalPlayers != lastTotalPlayers) {
+        if (MidnightThoughtsConfig.getInstance().getUi().hideSleepingPlayersHud) {
+            markPlayerListChanged();
+        } else if (sleepingCount != lastSleepingCount || totalPlayers != lastTotalPlayers) {
             sendSleepingCountToAllPlayers(sleepingCount, totalPlayers);
             lastSleepingCount = sleepingCount;
             lastTotalPlayers = totalPlayers;

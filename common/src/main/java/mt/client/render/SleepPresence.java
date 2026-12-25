@@ -25,7 +25,7 @@ final class SleepPresence {
     Change track(long now, SleepStateManager.Phase phase) {
         if (phase == SleepStateManager.Phase.WOKE_UP) lastSleepEnd = now;
         boolean settled = now - lastSleepEnd >= DEBOUNCE_MS;
-        if (phase == SleepStateManager.Phase.FELL_ASLEEP && !visible && settled) {
+        if (phase.sleeping() && !visible && settled) {
             visible = true;
             updatedAt = now;
             return Change.STARTED;
@@ -35,6 +35,11 @@ final class SleepPresence {
             return Change.ENDED;
         }
         return Change.NONE;
+    }
+
+    void reset() {
+        visible = false;
+        presence = 0f;
     }
 
     boolean visible() {

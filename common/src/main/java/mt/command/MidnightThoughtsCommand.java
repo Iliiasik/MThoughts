@@ -7,8 +7,6 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import mt.MTConstants;
 import mt.config.MidnightThoughtsConfig;
 import mt.network.packet.ComfortInfoPacket;
-import mt.network.packet.SyncAchievementsPacket;
-import mt.platform.MTNetwork;
 import mt.server.AchievementDefinition;
 import mt.server.AchievementLoader;
 import mt.server.ComfortCalculator;
@@ -26,6 +24,7 @@ import net.minecraft.network.chat.TextColor;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
@@ -127,19 +126,28 @@ public final class MidnightThoughtsCommand {
         line(src, header("Comfort Report: ", player));
 
         if (!d.enabled()) {
-            line(src, warning("Comfort is disabled in the config."));
+            line(src, disabled("Comfort"));
             return;
         }
 
         line(src, field("Scan radius", value(d.scanRadius())));
-        line(src, section("Cozy"));
-        for (int i = 0; i <= 4; i++) line(src, categoryLine(d, i));
-        line(src, section("Unsettling"));
-        for (int i = 5; i <= 7; i++) line(src, categoryLine(d, i));
+        reportCategories(src, d, "Adds comfort", 1);
+        reportCategories(src, d, "Takes comfort away", -1);
+        reportCategories(src, d, "Changes nothing", 0);
 
         line(src, field("Total comfort", signed(d.total()).withStyle(ChatFormatting.BOLD)));
         line(src, statusLine("Nightmares", d.nightmare(), d.nightmareEnabled(), d.nightmareThreshold()));
         line(src, statusLine("Sleep blocked", d.sleepBlocked(), d.sleepBlockEnabled(), d.sleepBlockThreshold()));
+    }
+
+    private static void reportCategories(CommandSourceStack src, ComfortCalculator.ComfortDebug d, String title, int sign) {
+        List<MutableComponent> lines = new ArrayList<>();
+        for (int i = 0; i < ComfortInfoPacket.CATEGORIES.length; i++) {
+            if (Integer.signum(d.weights()[i]) == sign) lines.add(categoryLine(d, i));
+        }
+        if (lines.isEmpty()) return;
+        line(src, section(title));
+        lines.forEach(category -> line(src, category));
     }
 
     private static MutableComponent categoryLine(ComfortCalculator.ComfortDebug d, int i) {
@@ -162,20 +170,20 @@ public final class MidnightThoughtsCommand {
     private static String displayName(String id) {
         return switch (id) {
             case "lighting" -> "Lighting";
-            case "carpet" -> "Soft flooring";
+            case "carpet" -> "Carpets";
             case "furniture" -> "Furniture";
             case "decoration" -> "Decoration";
-            case "structure" -> "Solid structure";
-            case "macabre" -> "Macabre blocks";
+            case "structure" -> "Walls and roof";
+            case "macabre" -> "Macabre decor";
             case "hostile" -> "Hostile blocks";
-            case "dark" -> "Darkness";
+            case "dark" -> "Dark stone";
             default -> id;
         };
     }
 
     private static int wellRestedGrant(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         if (!MidnightThoughtsConfig.getInstance().getWellRested().enabled) {
-            fail(ctx, "Well Rested is disabled in the server config.");
+            fail(ctx, "Well Rested is disabled in the config.");
             return 0;
         }
 
@@ -212,7 +220,7 @@ public final class MidnightThoughtsCommand {
         line(src, header("Well Rested: ", player));
 
         if (!MidnightThoughtsConfig.getInstance().getWellRested().enabled) {
-            line(src, warning("Well Rested is disabled in the config."));
+            line(src, disabled("Well Rested"));
             return;
         }
 
@@ -249,7 +257,7 @@ public final class MidnightThoughtsCommand {
     private static int doReloadAchievements(MinecraftServer server) {
         List<AchievementDefinition> achievements = AchievementLoader.reload();
         ConfigEditing.changed(server);
-        MTNetwork.sendToAll(server, new SyncAchievementsPacket(achievements));
+        MTServer.shareAchievements(server);
         return achievements.size();
     }
 
@@ -257,7 +265,7 @@ public final class MidnightThoughtsCommand {
         UserContentInitializer.writeDefaultFiles();
         UserContentInitializer.invalidateCache();
         ConfigEditing.changed(server);
-        MTNetwork.sendToAll(server, UserContentInitializer.buildPacket());
+        MTServer.shareSlides(server);
     }
 
     private static MutableComponent prefix() {
@@ -291,6 +299,10 @@ public final class MidnightThoughtsCommand {
 
     private static MutableComponent field(String label, MutableComponent content) {
         return Component.literal(INDENT).append(text(label + ": ")).append(content);
+    }
+
+    private static MutableComponent disabled(String feature) {
+        return Component.literal(INDENT + feature + " is disabled in the config.").withStyle(ChatFormatting.RED);
     }
 
     private static MutableComponent warning(String message) {

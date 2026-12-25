@@ -1,17 +1,14 @@
 package mt.server;
 
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.util.Collections;
 import java.util.LinkedHashSet;
-import java.util.List;
 import java.util.Set;
 
 public final class WellRestedState {
     static final String KEY = "midnightthoughts";
-    static final String LEGACY_KEY = "ForgeData";
     static final String LEVEL = "mt_well_rested_level";
     static final String TICKS = "mt_well_rested_ticks_remaining";
     static final String PHASE = "mt_well_rested_phase";
@@ -19,7 +16,6 @@ public final class WellRestedState {
     static final String ATTRIBUTES = "mt_well_rested_attributes";
     static final String EFFECTS = "mt_well_rested_effects";
     static final String HEALTH = "Health";
-    private static final List<String> KEYS = List.of(LEVEL, TICKS, PHASE, MVP, ATTRIBUTES, EFFECTS);
     private static final String SEPARATOR = ";";
 
     private boolean running;
@@ -37,9 +33,7 @@ public final class WellRestedState {
     }
 
     public static WellRestedState read(CompoundTag playerTag) {
-        CompoundTag legacy = playerTag.getCompound(LEGACY_KEY);
-        WellRestedState state = load(playerTag.contains(KEY, Tag.TAG_COMPOUND) ? playerTag.getCompound(KEY) : legacy);
-        KEYS.forEach(legacy::remove);
+        WellRestedState state = load(playerTag.getCompound(KEY));
         if (state.running) {
             state.reattach = true;
             state.healthToRestore = playerTag.getFloat(HEALTH);

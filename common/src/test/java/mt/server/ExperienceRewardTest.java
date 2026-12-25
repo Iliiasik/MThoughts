@@ -114,7 +114,7 @@ class ExperienceRewardTest {
 
     @Test
     void changedPointValuesChangeTheExperience() {
-        MidnightThoughtsConfig.getInstance().getMvp().pointsPerBlock = 1;
+        MidnightThoughtsConfig.getInstance().getScoring().pointsPerBlock = 1;
 
         assertEquals(15, experience(500, 0, 0, 0, 0));
     }
