@@ -58,6 +58,12 @@ class ThemeColorsTest {
     }
 
     @Test
+    void theShadowFillsTheEdgeAfterTheText() {
+        assertEquals(0, ThemeColors.TextStyle.shadowed(0x123456).unusedEdge());
+        assertEquals(1, ThemeColors.TextStyle.flat(0x123456).unusedEdge());
+    }
+
+    @Test
     void textNeverBecomesFullyInvisible() {
         ThemeColors.TextStyle style = ThemeColors.TextStyle.flat(0x123456);
         assertEquals(0x123456, style.argb(0f) & 0xFFFFFF);

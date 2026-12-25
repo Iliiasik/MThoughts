@@ -169,17 +169,18 @@ public final class ComfortTooltip {
         float titleHeight = font.lineHeight * titleScale;
         int rowStep = font.lineHeight + 1;
         int contentWidth = (int) Math.ceil(titleWidth);
-        for (Row row : shown.rows()) contentWidth = Math.max(contentWidth, font.width(row.text()));
-        contentWidth = Math.max(contentWidth, font.width(shown.status()));
+        ThemeColors.TextStyle style = ThemeColors.current().tooltip();
+        int unusedEdge = style.unusedEdge();
+        for (Row row : shown.rows()) contentWidth = Math.max(contentWidth, font.width(row.text()) - unusedEdge);
+        contentWidth = Math.max(contentWidth, font.width(shown.status()) - unusedEdge);
         int rowsHeight = shown.rows().size() * rowStep - 1;
         float dividers = (DIVIDER_GAP * 2 + 1) * 2;
         int width = contentWidth + INSET * 2;
-        int height = (int) Math.ceil(INSET * 2 + titleHeight + dividers + rowsHeight + font.lineHeight);
+        int height = (int) Math.ceil(INSET * 2 + titleHeight + dividers + rowsHeight + font.lineHeight - unusedEdge);
         Placement place = place(graphics.guiWidth(), graphics.guiHeight(), width, height);
         int x = place.x();
         int y = place.y();
 
-        ThemeColors.TextStyle style = ThemeColors.current().tooltip();
         int dim = RenderUtils.mix(style.color(), background(), MISSING_MIX);
         int left = x + INSET;
         graphics.pose().pushPose();

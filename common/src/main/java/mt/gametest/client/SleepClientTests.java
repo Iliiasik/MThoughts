@@ -4,6 +4,8 @@ import mt.client.MTClient;
 import mt.client.manager.WellRestedClientState;
 import mt.config.MidnightThoughtsConfig;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.HoverEvent;
+import net.minecraft.network.chat.Style;
 import net.minecraft.world.level.block.Blocks;
 
 import java.util.ArrayList;
@@ -20,6 +22,9 @@ final class SleepClientTests {
     private static final Picture.Area ACTION_BAR = new Picture.Area(0.25, 0.7, 0.75, 0.8);
     private static final Picture.Area TEXT = new Picture.Area(0.25, 0.3, 0.47, 0.7);
     private static final Picture.Area SPACE = new Picture.Area(0.0, 0.25, 0.2, 0.65);
+    private static final Picture.Area CHAT = new Picture.Area(0.0, 0.7, 0.2, 0.85);
+    private static final int CHAT_BOTTOM = 40;
+    private static final int CHAT_TEXT_X = 10;
     private static final int TITLE_TICKS = 200;
     private static final int FADE_FRAMES = 40;
     private static final int CAMERA_NOISE = 3;
@@ -49,7 +54,35 @@ final class SleepClientTests {
         test.then(() -> test.picture("awake"));
     }
 
-    static void messages(ClientTestContext test) {
+    static void chat(ClientTestContext test) {
+        List<Picture> clean = sleepUnderEmptyOverlay(test);
+        test.then(() -> test.minecraft.gui.getChat().addMessage(
+                Component.literal("Message with a tooltip").withStyle(style -> style.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal("Tooltip"))))));
+        checkChat(test, clean, "hidden", false);
+        test.config(config -> config.getSleepOverlay().hideChatWhenSleeping = false);
+        checkChat(test, clean, "option-off", true);
+        test.config(config -> config.getSleepOverlay().hideChatWhenSleeping = true);
+        checkChat(test, clean, "hidden-again", false);
+        ClientTestWorld.getUp(test);
+    }
+
+    private static void checkChat(ClientTestContext test, List<Picture> clean, String name, boolean expected) {
+        test.idle(REACTION);
+        test.then(() -> {
+            test.checkChanged("chat, " + name, clean.getFirst(), test.picture(name), CHAT, expected);
+            if (chatReactsToMouse(test) != expected) {
+                throw new AssertionError(name + ": the chat " + (expected ? "does not react" : "reacts") + " to the mouse");
+            }
+        });
+    }
+
+    private static boolean chatReactsToMouse(ClientTestContext test) {
+        int bottom = test.minecraft.getWindow().getGuiScaledHeight() - CHAT_BOTTOM;
+        Style style = test.minecraft.gui.getChat().getClickedComponentStyleAt(CHAT_TEXT_X, bottom - 1);
+        return style != null && style.getHoverEvent() != null;
+    }
+
+    private static List<Picture> sleepUnderEmptyOverlay(ClientTestContext test) {
         test.config(config -> {
             MidnightThoughtsConfig.SleepOverlaySettings overlay = config.getSleepOverlay();
             overlay.enableStarDust = false;
@@ -60,7 +93,11 @@ final class SleepClientTests {
         });
         ClientTestWorld.fallAsleep(test, false);
         test.idle(VANILLA_DARKENING);
-        List<Picture> clean = test.keep(() -> test.picture("clean"));
+        return test.keep(() -> test.picture("clean"));
+    }
+
+    static void messages(ClientTestContext test) {
+        List<Picture> clean = sleepUnderEmptyOverlay(test);
         showMessages(test);
         checkMessages(test, clean, "hidden", false);
         test.config(config -> config.getSleepOverlay().hideHudMessagesWhenSleeping = false);

@@ -22,6 +22,8 @@ final class ClientTestCatalog {
                     true, MenuClientTests::inWorld),
             new ClientTestCase("sleep.hides_hud", "sleep hides the chat and the crosshair, waking brings them back",
                     true, SleepClientTests::hidesHud),
+            new ClientTestCase("sleep.chat", "the hidden chat is not drawn and does not react to the mouse",
+                    true, SleepClientTests::chat),
             new ClientTestCase("sleep.messages", "titles and the action bar are hidden during sleep and have their own option",
                     true, SleepClientTests::messages),
             new ClientTestCase("sleep.fade_out", "the text and the space objects fade out to the very end",

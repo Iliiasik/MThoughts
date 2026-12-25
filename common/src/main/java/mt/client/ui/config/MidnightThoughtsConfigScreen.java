@@ -696,8 +696,8 @@ public class MidnightThoughtsConfigScreen extends Screen {
         boolean described = lines.size() > titleLines;
         int textWidth = 0;
         for (FormattedCharSequence line : lines) textWidth = Math.max(textWidth, font.width(line));
-        int boxWidth = textWidth + TOOLTIP_PADDING * 2;
-        int boxHeight = lines.size() * TOOLTIP_LINE + (described ? TOOLTIP_FIRST_GAP : 0) - 1 + TOOLTIP_PADDING * 2;
+        int boxWidth = textWidth - 1 + TOOLTIP_PADDING * 2;
+        int boxHeight = lines.size() * TOOLTIP_LINE + (described ? TOOLTIP_FIRST_GAP : 0) - 2 + TOOLTIP_PADDING * 2;
         int x = mouseX + TOOLTIP_OFFSET;
         if (x + boxWidth > width - TOOLTIP_EDGE) x = mouseX - TOOLTIP_OFFSET - boxWidth;
         x = Math.max(TOOLTIP_EDGE, x);

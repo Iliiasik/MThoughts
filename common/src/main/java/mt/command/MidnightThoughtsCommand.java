@@ -126,7 +126,7 @@ public final class MidnightThoughtsCommand {
         line(src, header("Comfort Report: ", player));
 
         if (!d.enabled()) {
-            line(src, warning("Comfort is disabled in the config."));
+            line(src, disabled("Comfort"));
             return;
         }
 
@@ -183,7 +183,7 @@ public final class MidnightThoughtsCommand {
 
     private static int wellRestedGrant(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         if (!MidnightThoughtsConfig.getInstance().getWellRested().enabled) {
-            fail(ctx, "Well Rested is disabled in the server config.");
+            fail(ctx, "Well Rested is disabled in the config.");
             return 0;
         }
 
@@ -220,7 +220,7 @@ public final class MidnightThoughtsCommand {
         line(src, header("Well Rested: ", player));
 
         if (!MidnightThoughtsConfig.getInstance().getWellRested().enabled) {
-            line(src, warning("Well Rested is disabled in the config."));
+            line(src, disabled("Well Rested"));
             return;
         }
 
@@ -299,6 +299,10 @@ public final class MidnightThoughtsCommand {
 
     private static MutableComponent field(String label, MutableComponent content) {
         return Component.literal(INDENT).append(text(label + ": ")).append(content);
+    }
+
+    private static MutableComponent disabled(String feature) {
+        return Component.literal(INDENT + feature + " is disabled in the config.").withStyle(ChatFormatting.RED);
     }
 
     private static MutableComponent warning(String message) {
