@@ -215,7 +215,7 @@ public final class ComfortTooltip {
 
         top = divider(graphics, style, left, top, contentWidth, shownAlpha);
         graphics.pose().pushPose();
-        graphics.pose().translate(left + (contentWidth - font.width(shown.status())) / 2.0f, top, 0);
+        graphics.pose().translate(RenderUtils.centeredX(left, contentWidth, font.width(shown.status())), top, 0);
         text(graphics, font, shown.status(), 0, style.color(), style.shadow(), shownAlpha);
         graphics.pose().popPose();
         graphics.pose().popPose();

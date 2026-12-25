@@ -33,14 +33,14 @@ public class ComfortCalculator {
     private static final TagKey<Block> FURNITURE_TAG = tag("comfort_furniture");
     private static final TagKey<Block> DECOR_TAG = tag("comfort_decoration");
     private static final TagKey<Block> STRUCTURE_TAG = tag("comfort_structure");
-    private static final TagKey<Block> NEGATIVE_MACABRE_TAG = tag("comfort_negative_macabre");
-    private static final TagKey<Block> NEGATIVE_HOSTILE_TAG = tag("comfort_negative_hostile");
-    private static final TagKey<Block> NEGATIVE_DARK_TAG = tag("comfort_negative_dark");
+    private static final TagKey<Block> MACABRE_TAG = tag("comfort_macabre");
+    private static final TagKey<Block> HOSTILE_TAG = tag("comfort_hostile");
+    private static final TagKey<Block> DARK_TAG = tag("comfort_dark");
 
     @SuppressWarnings("unchecked")
     private static final TagKey<Block>[] ALL_TAGS = (TagKey<Block>[]) new TagKey[]{
             LIGHTING_TAG, CARPET_TAG, FURNITURE_TAG, DECOR_TAG, STRUCTURE_TAG,
-            NEGATIVE_MACABRE_TAG, NEGATIVE_HOSTILE_TAG, NEGATIVE_DARK_TAG
+            MACABRE_TAG, HOSTILE_TAG, DARK_TAG
     };
 
     private static final int INSPECT_INTERVAL = 5;

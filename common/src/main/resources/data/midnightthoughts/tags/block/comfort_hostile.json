@@ -12,6 +12,7 @@
     "minecraft:crimson_nylium",
     "minecraft:warped_nylium",
     "minecraft:trial_spawner",
-    "minecraft:vault"
+    "minecraft:vault",
+    { "id": "#midnightthoughts:comfort_negative_hostile", "required": false }
   ]
 }

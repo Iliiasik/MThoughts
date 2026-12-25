@@ -72,7 +72,7 @@ final class PageKit {
             int lineY = top + SECTION_HEIGHT / 2 - SECTION_LINE / 2;
             int line = ConfigStyle.argb(ConfigStyle.TEXT, alpha * SECTION_LINE_ALPHA);
             graphics.fill(x, lineY, center - textWidth / 2 - SECTION_TEXT_GAP, lineY + SECTION_LINE, line);
-            graphics.fill(center + textWidth / 2 + SECTION_TEXT_GAP, lineY, x + w, lineY + SECTION_LINE, line);
+            graphics.fill(center + (textWidth - 1) / 2 + SECTION_TEXT_GAP, lineY, x + w, lineY + SECTION_LINE, line);
             ConfigStyle.text(graphics, font, text, center - textWidth / 2, top + (SECTION_HEIGHT - font.lineHeight) / 2 + 1,
                     ConfigStyle.TEXT, alpha);
         });
@@ -128,7 +128,8 @@ final class PageKit {
         String shown = text.getString();
         int width = font.width(shown);
         block.paint(y,
-                (graphics, x, top, w, alpha, mouseX, mouseY) -> ConfigStyle.text(graphics, font, shown, x + (w - width) / 2, top + 8, ConfigStyle.TEXT, alpha * ConfigStyle.QUIET));
+                (graphics, x, top, w, alpha, mouseX, mouseY) -> ConfigStyle.text(graphics, font, shown, RenderUtils.centeredX(x, w, width), top + 8, ConfigStyle.TEXT,
+                        alpha * ConfigStyle.QUIET));
         return y + ROW;
     }
 

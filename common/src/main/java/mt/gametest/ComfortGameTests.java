@@ -469,6 +469,7 @@ final class ComfortGameTests {
         categories.add(new TestCatalog.Category(id, "Comfort tags from data packs", List.of(
                 "blocks a data pack adds to the cosy and unsettling tags count with the weight of their tag",
                 "a data pack can replace a comfort tag, so the built-in blocks of that tag stop counting",
+                "blocks added to the tag names used before 1.7.3 still count",
                 "removing the data pack restores the built-in tags")));
 
         cases.add(new GameTestCase(id, "added_blocks_count", "Blocks added by a data pack count for comfort", 100, ctx -> {
@@ -480,7 +481,7 @@ final class ComfortGameTests {
                 ctx.equal(0, ctx.comfortAt(player, bed), "comfort before the data pack");
                 TestDataPack.install(ctx.server(), Map.of(
                         "comfort_lighting", TestDataPack.tag(false, "minecraft:gold_block"),
-                        "comfort_negative_dark", TestDataPack.tag(false, "minecraft:diamond_block")));
+                        "comfort_dark", TestDataPack.tag(false, "minecraft:diamond_block")));
                 ctx.equal(0, ctx.comfortAt(player, bed), "a cosy and an unsettling block from the data pack");
                 ctx.clear(bed.head().offset(1, 0, 1));
                 ctx.equal(1, ctx.comfortAt(player, bed), "the gold block in the lighting tag");
@@ -491,6 +492,33 @@ final class ComfortGameTests {
                 TestDataPack.uninstall(ctx.server());
                 ctx.clear(bed.head().offset(-2, 0, 1));
                 ctx.equal(0, ctx.comfortAt(player, bed), "the gold block after the data pack was removed");
+            });
+        }));
+
+        cases.add(new GameTestCase(id, "old_tag_names", "Blocks added to the tag names used before 1.7.3 still count", 100, ctx -> {
+            Bed bed = ctx.bed(10, 10);
+            MockPlayer player = ctx.joinAt("Builder", bed);
+            ctx.then(() -> {
+                ctx.config().getComfort().weights.macabre = -1;
+                ctx.config().getComfort().weights.hostile = -2;
+                ctx.config().getComfort().weights.dark = -4;
+                ctx.place(bed.head().offset(-1, 0, 1), Blocks.GOLD_BLOCK);
+                ctx.place(bed.head().offset(1, 0, 1), Blocks.DIAMOND_BLOCK);
+                ctx.place(bed.head().offset(-2, 0, 1), Blocks.EMERALD_BLOCK);
+                ctx.equal(0, ctx.comfortAt(player, bed), "comfort before the data pack");
+                TestDataPack.install(ctx.server(), Map.of(
+                        "comfort_negative_macabre", TestDataPack.tag(false, "minecraft:gold_block"),
+                        "comfort_negative_hostile", TestDataPack.tag(false, "minecraft:diamond_block"),
+                        "comfort_negative_dark", TestDataPack.tag(false, "minecraft:emerald_block")));
+                ctx.equal(-7, ctx.comfortAt(player, bed), "one block from each old tag");
+                ctx.clear(bed.head().offset(-1, 0, 1));
+                ctx.equal(-6, ctx.comfortAt(player, bed), "the hostile and the dark block");
+                ctx.clear(bed.head().offset(1, 0, 1));
+                ctx.equal(-4, ctx.comfortAt(player, bed), "the dark block alone");
+                ctx.clear(bed.head().offset(-2, 0, 1));
+                ctx.place(bed.head().offset(1, 0, 1), Blocks.OBSIDIAN);
+                ctx.equal(-4, ctx.comfortAt(player, bed), "a built-in dark block next to the data pack");
+                TestDataPack.uninstall(ctx.server());
             });
         }));
 

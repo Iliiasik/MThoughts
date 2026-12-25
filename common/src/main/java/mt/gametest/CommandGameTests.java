@@ -68,6 +68,25 @@ final class CommandGameTests {
             });
         }));
 
+        cases.add(new GameTestCase(ID, "comfort_report_weights", "the comfort report groups categories by their configured weight", 100, ctx -> {
+            MockPlayer player = ctx.join("Curator");
+            ctx.then(() -> {
+                String usual = ctx.opAs(player, "midnightthoughts comfort").output().toString();
+                ctx.check(usual.indexOf("Adds comfort") < usual.indexOf("Carpets")
+                        && usual.indexOf("Carpets") < usual.indexOf("Takes comfort away"), "carpets should add comfort: " + usual);
+                ctx.check(usual.indexOf("Takes comfort away") < usual.indexOf("Dark stone"), "dark stone should take comfort away: " + usual);
+                ctx.check(!usual.contains("Changes nothing"), "an empty group was shown: " + usual);
+                ctx.config().getComfort().weights.carpet = -4;
+                ctx.config().getComfort().weights.dark = 2;
+                ctx.config().getComfort().weights.furniture = 0;
+                String swapped = ctx.opAs(player, "midnightthoughts comfort").output().toString();
+                ctx.check(swapped.indexOf("Dark stone") < swapped.indexOf("Takes comfort away"), "dark stone should add comfort now: " + swapped);
+                ctx.check(swapped.indexOf("Takes comfort away") < swapped.indexOf("Carpets"), "carpets should take comfort away now: " + swapped);
+                ctx.check(swapped.indexOf("Changes nothing") < swapped.indexOf("Furniture") && swapped.contains("Changes nothing"),
+                        "furniture should change nothing now: " + swapped);
+            });
+        }));
+
         cases.add(new GameTestCase(ID, "wellrested_grant", "wellrested grant gives the level and rejects bad levels", 100, ctx -> {
             MockPlayer player = ctx.join("Granted");
             ctx.then(() -> {

@@ -55,6 +55,12 @@ class RenderUtilsMathTest {
     }
 
     @Test
+    void textIsCenteredWithoutTheGapAfterItsLastLetter() {
+        assertEquals(6, RenderUtils.centeredX(0, 81, 70), "6 pixels on both sides of 69 visible ones");
+        assertEquals(5, RenderUtils.centeredX(0, 80, 70), "5 pixels on the left and 6 on the right");
+    }
+
+    @Test
     void shadowedTextSitsOnePixelHigher() {
         assertEquals(10 + 6, RenderUtils.centeredTextY(10, 20, 1f, false));
         assertEquals(10 + 6, RenderUtils.centeredTextY(10, 21, 1f, true));

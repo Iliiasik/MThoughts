@@ -62,12 +62,9 @@ class ResourceIntegrityTest {
             "full_moon", "waning_gibbous", "last_quarter", "waning_crescent",
             "new_moon", "waxing_crescent", "first_quarter", "waxing_gibbous");
 
-    private static final List<String> POSITIVE_TAGS = List.of(
-            "comfort_lighting", "comfort_carpet", "comfort_furniture",
-            "comfort_decoration", "comfort_structure");
-
-    private static final List<String> NEGATIVE_TAGS = List.of(
-            "comfort_negative_macabre", "comfort_negative_hostile", "comfort_negative_dark");
+    private static final List<String> COMFORT_TAGS = List.of(
+            "comfort_lighting", "comfort_carpet", "comfort_furniture", "comfort_decoration", "comfort_structure",
+            "comfort_macabre", "comfort_hostile", "comfort_dark");
 
     private static Path projectDir() {
         String configured = System.getProperty("midnightthoughts.projectDir");
@@ -96,12 +93,6 @@ class ResourceIntegrityTest {
                     : element.getAsString());
         }
         return values;
-    }
-
-    private static List<String> allTags() {
-        List<String> all = new ArrayList<>(POSITIVE_TAGS);
-        all.addAll(NEGATIVE_TAGS);
-        return all;
     }
 
     @Test
@@ -183,7 +174,7 @@ class ResourceIntegrityTest {
 
     @Test
     void everyComfortTagExistsAndIsNotEmpty() throws IOException {
-        for (String tag : allTags()) {
+        for (String tag : COMFORT_TAGS) {
             Path file = tagsDir().resolve(tag + ".json");
             assertTrue(Files.isRegularFile(file), "missing tag " + file);
             assertFalse(tagValues(tag).isEmpty(), "tag " + tag + " is empty");
@@ -192,7 +183,7 @@ class ResourceIntegrityTest {
 
     @Test
     void comfortTagEntriesAreFullyQualified() throws IOException {
-        for (String tag : allTags()) {
+        for (String tag : COMFORT_TAGS) {
             for (String value : tagValues(tag)) {
                 assertTrue(value.startsWith("#") || value.contains(":"),
                         "entry \"" + value + "\" in " + tag + " has no namespace");
@@ -202,7 +193,7 @@ class ResourceIntegrityTest {
 
     @Test
     void noBlockAppearsTwiceInTheSameTag() throws IOException {
-        for (String tag : allTags()) {
+        for (String tag : COMFORT_TAGS) {
             Set<String> seen = new HashSet<>();
             for (String value : tagValues(tag)) {
                 assertTrue(seen.add(value), "duplicate " + value + " in " + tag);
@@ -211,9 +202,9 @@ class ResourceIntegrityTest {
     }
 
     @Test
-    void noBlockIsBothCosyAndUnsettling() throws IOException {
+    void noBlockBelongsToTwoComfortCategories() throws IOException {
         Map<String, List<String>> owners = new HashMap<>();
-        for (String tag : allTags()) {
+        for (String tag : COMFORT_TAGS) {
             for (String value : tagValues(tag)) {
                 owners.computeIfAbsent(value, key -> new ArrayList<>()).add(tag);
             }
@@ -228,6 +219,17 @@ class ResourceIntegrityTest {
 
         assertTrue(conflicts.isEmpty(),
                 "a block scoring in two comfort categories cancels itself out: " + conflicts);
+    }
+
+    @Test
+    void oldTagNamesAreOptionalParts() throws IOException {
+        for (String category : List.of("macabre", "hostile", "dark")) {
+            String json = Files.readString(tagsDir().resolve("comfort_" + category + ".json"), StandardCharsets.UTF_8);
+            JsonObject old = new JsonObject();
+            old.addProperty("id", "#midnightthoughts:comfort_negative_" + category);
+            old.addProperty("required", false);
+            assertTrue(GSON.fromJson(json, JsonObject.class).getAsJsonArray("values").contains(old), category);
+        }
     }
 
     @Test

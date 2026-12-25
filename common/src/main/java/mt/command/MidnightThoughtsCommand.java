@@ -24,6 +24,7 @@ import net.minecraft.network.chat.TextColor;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
@@ -130,14 +131,23 @@ public final class MidnightThoughtsCommand {
         }
 
         line(src, field("Scan radius", value(d.scanRadius())));
-        line(src, section("Cozy"));
-        for (int i = 0; i <= 4; i++) line(src, categoryLine(d, i));
-        line(src, section("Unsettling"));
-        for (int i = 5; i <= 7; i++) line(src, categoryLine(d, i));
+        reportCategories(src, d, "Adds comfort", 1);
+        reportCategories(src, d, "Takes comfort away", -1);
+        reportCategories(src, d, "Changes nothing", 0);
 
         line(src, field("Total comfort", signed(d.total()).withStyle(ChatFormatting.BOLD)));
         line(src, statusLine("Nightmares", d.nightmare(), d.nightmareEnabled(), d.nightmareThreshold()));
         line(src, statusLine("Sleep blocked", d.sleepBlocked(), d.sleepBlockEnabled(), d.sleepBlockThreshold()));
+    }
+
+    private static void reportCategories(CommandSourceStack src, ComfortCalculator.ComfortDebug d, String title, int sign) {
+        List<MutableComponent> lines = new ArrayList<>();
+        for (int i = 0; i < ComfortInfoPacket.CATEGORIES.length; i++) {
+            if (Integer.signum(d.weights()[i]) == sign) lines.add(categoryLine(d, i));
+        }
+        if (lines.isEmpty()) return;
+        line(src, section(title));
+        lines.forEach(category -> line(src, category));
     }
 
     private static MutableComponent categoryLine(ComfortCalculator.ComfortDebug d, int i) {
@@ -160,13 +170,13 @@ public final class MidnightThoughtsCommand {
     private static String displayName(String id) {
         return switch (id) {
             case "lighting" -> "Lighting";
-            case "carpet" -> "Soft flooring";
+            case "carpet" -> "Carpets";
             case "furniture" -> "Furniture";
             case "decoration" -> "Decoration";
-            case "structure" -> "Solid structure";
-            case "macabre" -> "Macabre blocks";
+            case "structure" -> "Walls and roof";
+            case "macabre" -> "Macabre decor";
             case "hostile" -> "Hostile blocks";
-            case "dark" -> "Darkness";
+            case "dark" -> "Dark stone";
             default -> id;
         };
     }

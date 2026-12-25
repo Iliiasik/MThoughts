@@ -179,7 +179,7 @@ final class ConfigStyle {
     static void centered(GuiGraphics graphics, Font font, Fit fit, Component message, int x, int y, int width, int height,
             float alpha) {
         fit.update(font, message, width - 8);
-        text(graphics, font, fit.text(), x + (width - fit.width()) / 2, y + (height - font.lineHeight) / 2 + 1, TEXT, alpha);
+        text(graphics, font, fit.text(), RenderUtils.centeredX(x, width, fit.width()), y + (height - font.lineHeight) / 2 + 1, TEXT, alpha);
     }
 
     static final class Fit {
