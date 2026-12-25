@@ -261,7 +261,8 @@ final class ConfigOptions {
     }
 
     private void section(String key) {
-        PageKit.section(page.block(PageKit.SECTION_HEIGHT, enabled), Component.translatable(SECTION_PREFIX + key));
+        int height = page.isEmpty() ? PageKit.FIRST_SECTION_HEIGHT : PageKit.SECTION_HEIGHT;
+        PageKit.section(page.block(height, enabled), Component.translatable(SECTION_PREFIX + key));
     }
 
     private void add(String name, AbstractWidget control) {

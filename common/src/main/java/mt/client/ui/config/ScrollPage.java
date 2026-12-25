@@ -61,6 +61,10 @@ final class ScrollPage extends AbstractContainerEventHandler implements Pane {
             this.lit = new Reveal(enabled, ConfigStyle.DIM_MS);
         }
 
+        int height() {
+            return height;
+        }
+
         void add(AbstractWidget widget, int x, int y) {
             items.add(new Item(widget, x, y));
         }
@@ -78,6 +82,10 @@ final class ScrollPage extends AbstractContainerEventHandler implements Pane {
         Block block = new Block(height, enabled);
         blocks.add(block);
         return block;
+    }
+
+    boolean isEmpty() {
+        return blocks.isEmpty();
     }
 
     int contentWidth() {

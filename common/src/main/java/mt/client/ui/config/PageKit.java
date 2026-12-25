@@ -20,6 +20,7 @@ final class PageKit {
     static final int GAP = 4;
     static final int TRAILING_SIZE = 16;
     static final int SECTION_HEIGHT = 28;
+    static final int FIRST_SECTION_HEIGHT = 22;
 
     private static final int DESCRIPTION_LINES = 2;
     private static final int LABEL_GAP = 12;
@@ -67,7 +68,7 @@ final class PageKit {
         Font font = Minecraft.getInstance().font;
         String text = title.getString().toUpperCase(Locale.ROOT);
         int textWidth = font.width(text);
-        block.paint(0, (graphics, x, top, w, alpha, mouseX, mouseY) -> {
+        block.paint(block.height() - SECTION_HEIGHT, (graphics, x, top, w, alpha, mouseX, mouseY) -> {
             int center = x + w / 2;
             int lineY = top + SECTION_HEIGHT / 2 - SECTION_LINE / 2;
             int line = ConfigStyle.argb(ConfigStyle.TEXT, alpha * SECTION_LINE_ALPHA);
